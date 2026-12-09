@@ -103,7 +103,7 @@ export function sfx(name) {
 
   switch (name) {
     // UI bus
-    case 'Cursor move': { const o = c.createOscillator(); o.type = 'sine'; try { o.frequency = 800; } catch { o.frequency.value = 800; } const f = makeFilter(c, 'lowpass', 2000, 1); const g = env(c, 0, t, 0.03, 0.15); chain(o, f, g, out); o.start(t); o.stop(t + 0.03); break; }
+    case 'Cursor move': { const o = c.createOscillator(); o.type = 'sine'; try { o.frequency = 800; } catch { o.frequency.value = 800; } const f = makeFilter(c, 'lowpass', 2000, 1); const g = env(c, 0, t, 0.03, 0.15); chain(o, f, g, outUI); o.start(t); o.stop(t + 0.03); break; }
     case 'Confirm': hit(1200, 'sine', 0.08, 0.2); break;
     case 'Cancel': hit(600, 'sine', 0.1, 0.18); break;
     case 'Error': hit(300, 'square', 0.15, 0.25); break;
@@ -136,6 +136,7 @@ export function sfx(name) {
     case 'Recruit joins': { arp([523, 659, 784], 0.15, 0.15, 'sine', 0.2); const chord = [262, 330, 392]; for (const cf of chord) { const co = osc(c, 'sawtooth', cf, t); const cg = env(c, 0, t, 0.3, 0.1); const cf2 = makeFilter(c, 'lowpass', 3000, 1); chain(co, cf2, cg, out); co.stop(t + 0.3); } const bell = osc(c, 'sine', 1200, t); const bg = env(c, 0, t, 0.2, 0.15); bell.connect(bg); bg.connect(out); bell.stop(t + 0.2); break; }
     case 'Spell charge loop': { const o = osc(c, 'sawtooth', 300, t); const f = makeFilter(c, 'lowpass', 800, 2); const g = c.createGain(); g.gain.setValueAtTime(0.12, t); g.gain.setValueAtTime(0.12, t + 0.7); g.gain.linearRampToValueAtTime(0, t + 0.8); chain(o, f, g, out); o.stop(t + 0.8); const lfo = osc(c, 'sine', 0.5, t); const lg = c.createGain(); lg.gain.value = 100; lfo.connect(lg); lg.connect(f.frequency); lfo.stop(t + 0.8); const n = noise(c, 0.4); const nf = makeFilter(c, 'bandpass', 2000, 3); const ng = c.createGain(); ng.gain.setValueAtTime(0.08, t); ng.gain.linearRampToValueAtTime(0, t + 0.4); chain(n, nf, ng, out); n.stop(t + 0.4); break; }
     case 'Turn start chime': hit(1200, 'sine', 0.1, 0.2); break;
+    // Ambience beds (looped in practice; here a fixed burst)
     // Ambience beds (looped in practice; here a fixed burst)
     case 'Wind': { const s = noise(c, 2); const f = makeFilter(c, 'lowpass', 600, 1.5); const g = c.createGain(); g.gain.value = 0.08; chain(s, f, g, out); s.stop(t + 2); break; }
     case 'River': { const s = noise(c, 3); const f = makeFilter(c, 'bandpass', 1200, 1); const g = c.createGain(); g.gain.value = 0.06; chain(s, f, g, out); s.stop(t + 3); break; }
