@@ -209,3 +209,10 @@ One object, created by `src/core/state.js#newState()`, held by `getState()`. Exa
 
 ```js
 { state: { v: 1, chapter: 1, flags: {}, party: [unit], wallet: 500,
+  inventory: { items: { itemId: count } },
+
+  shopStock: { [stage]: [itemId] },
+
+  tavern: { battle: n, offers: [recruitId, recruitId, recruitId] },
+
+  progress: { battle: 0, stage: 0 },
