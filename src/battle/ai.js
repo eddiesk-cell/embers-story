@@ -219,8 +219,18 @@ export function chooseAction(state, enemy) {
   const act = tryAbilities(state, enemy, near && near.u, enemies);
   if (act) return act;
   const meleeMax = enemy.rngMax ?? enemy.rng ?? 1; // GDD §8: attack only within real band
-  if (near && dist(enemy, near.u) <= meleeMax) return { kind: 'attack', target: near.u };
   if (near) {
+    const d = dist(enemy, near.u);
+    if (d <= meleeMax) return { kind: 'attack', target: near.u };
+    // Move toward the nearest target; attack if the move step lands in range
+    const env = envFor(state, enemy, grid);
+    const cells = moveRange(grid, { ...enemy, pos: { x: enemy.x, y: enemy.y }, team: 'ally' }, env);
+    let best = null;
+    for (const t of cells) {
+      const dt = Math.abs(t.x - near.u.x) + Math.abs(t.y - near.u.y);
+      if (dt <= meleeMax) { if (!best || dt < best.d) best = { t, d: dt }; }
+    }
+    if (best) return { kind: 'attack', target: near.u };
     const to = stepToward(state, enemy, grid, near.u.x, near.u.y);
     if (to) return { kind: 'move', to };
   }
