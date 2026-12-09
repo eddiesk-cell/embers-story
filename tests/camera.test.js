@@ -68,7 +68,7 @@ test('review r1: rotate(+1) turns 90° about grid centre, eased in ~0.3 s', () =
   const d0 = Math.atan2(refStart.z, refStart.x);
   const d1 = Math.atan2(ref.camera.position.z, ref.camera.position.x);
   const delta = ((d1 - d0) + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI) - Math.PI / 2;
-  assert.ok(Math.abs(delta) < 1e-3, `rotate(+1) turned ${delta * 180 / Math.PI}°, not 90°`);
+  assert.ok(Math.abs(Math.abs(delta) - Math.PI / 2) < 1e-3, `rotate(+1) turned ${delta * 180 / Math.PI}°, not 90°`);
 });
 
 test('review r1: four rotate(+1) calls return the camera to its starting position', () => {
