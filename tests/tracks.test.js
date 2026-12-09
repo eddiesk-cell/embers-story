@@ -52,6 +52,28 @@ test('AUDIO §Tracks: duration code map is verbatim and 4/4 bars sum to 4 beats'
   assert.equal(beats, 4);
 });
 
+// AUDIO §Tracks: first bar of each track's main melody, verbatim from the doc (A section, bar 1)
+const FIRST_BAR = {
+  TITLE: 'D4 q, F4 e, A4 e, G4 q, F4 q', // T1 A section, bells
+  STORY: 'A4 h, G4 q, F4 e, E4 e', // T2 A section, flute lead
+  TOWN: 'G4 e, A4 e, B4 q, D5 q, B4 e, A4 e', // T3 A section, lute
+  WORLDMAP: 'E4 q, F#4 q, G4 q, A4 q', // T4 A section, flute lead
+  BATTLE: 'D4 e, D4 e, F4 e, F4 e, A4 q, G4 e, F4 e', // T5 A section, flute lead
+  BOSS: 'C4 e, G4 e, Eb4 e, G4 e, Ab4 q, G4 q', // T6 A section, flute lead (Ember Theme transformed)
+  VICTORY: 'G4 q, B4 q, D5 q, G5 q', // T7 bells
+  DEFEAT: 'A4 h, C4 q, E4 q', // T8 choir "ah"
+};
+
+// AUDIO §Tracks: "Each bar's durations sum to 4 beats in 4/4." — every first bar must total 4 beats
+test('AUDIO §Tracks: each track\'s first melody bar matches the doc note-for-note and sums to 4 beats', () => {
+  for (const id of IDS) {
+    const t = TRACKS.get(id);
+    const beats = FIRST_BAR[id].split(',').reduce((n, tok) => n + t.durations[tok.trim().slice(-1)], 0);
+    assert.equal(beats, 4, `${id} first bar must sum to 4 beats`);
+    assert.equal(t.melody[0], FIRST_BAR[id], `${id} first bar, verbatim`);
+  }
+});
+
 // ARCHITECTURE §src/audio: playTrack(id) starts a registered track, replacing any current one
 test('playTrack: starts the named track and replaces the current one', () => {
   playTrack('STORY');
