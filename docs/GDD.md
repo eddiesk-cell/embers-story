@@ -9,36 +9,23 @@ half-block units. All percentages are of a whole; `round()` = round half up. Dam
 
 ## 1. Turn order
 
-Every unit carries **CT (charge time)** and a **Speed** stat. Each game tick adds `Speed` CT to every
-living unit. A unit may act when `CT >= 100`. After acting its CT resets to `0` and a **turn cost** is
-paid, so fast units act more often but never infinitely.
+Every unit carries **CT (charge time)** and a **Speed** stat. Every tick, each living unit gains `Speed`
+CT. A unit acts when `CT >= 100`. Resolution ties break by: higher Speed → lower `y` → lower `x` →
+player units before enemy units.
 
-| Action | CT paid |
-|---|---|
-| Basic attack (melee or ranged, no ability) | −30 |
-| Any ability, item, or job skill | −40 |
-| Move only (no action) | −20 |
-| Wait (end turn in place, set facing) | −50 |
-| Cast a delayed spell (see below) | −40 on cast, spell resolves later |
+After its turn: `CT = CT - 100`, then **+20 if it did not move**, **+20 if it did not act**. So a plain
+Wait keeps 40. Fast units act more often, but the bonuses keep them from acting infinitely.
 
-Tick rate: 1 tick = 100 ms of game time. `CT` is an integer; `Speed` is an integer. Resolution ties
-break by: higher Speed → lower `y` → lower `x` → player units before enemy units.
+Tick rate: 1 tick = 100 ms of game time. `CT` is an integer; `Speed` is an integer.
 
-**Delayed spells.** A spell with a charge time greater than 0 does NOT resolve on cast. It creates a
-`Cast` object with `resolveCT` starting at 0 and its own **Cast Speed**. Each tick the `Cast` gains
-Cast Speed; when it reaches 100 it resolves and its area applies. Cast Speed is set by the ability
-(`Charge` column below × 20, minimum 20). A delayed spell is cancelled if the caster is KO'd or moved
+**Delayed spells.** A spell with a charge time greater than 0 does NOT resolve on cast. Casting creates
+a `Cast` object with its own CT starting at 0 that gains **10 CT per tick**; it resolves when its CT
+reaches the ability's **Charge** value (Charge 30 → 3 ticks, Charge 80 → 8 ticks; a Speed-14 unit acts
+about every 7 ticks). Charge 0 = instant. A delayed spell is cancelled if the caster is KO'd or moved
 before resolution; the MP is not refunded.
 
-**The turn-order list the player sees.** The UI computes, for the next `N = 12` actions:
-
-```
-sim = clone of every unit's (CT, Speed)
-for i in 0..N-1:
-    loop: add Speed of all living units to sim
-    first unit with CT>=100 -> record it, subtract its turn cost for a WAIT (-50),
-                              set its CT to CT-100-(-50) = CT-150, continue
-```
+**The turn-order list the player sees.** The UI computes the next 12 turns by simulating rule 2, assuming
+every unit moves and acts.
 
 This is a simulation, not a prediction of the player's real choice: it assumes every unit eventually
 waits. It is recomputed after every action and shown as a scrolling strip of unit portraits. It is a
@@ -273,7 +260,7 @@ Emberwright and Hearthkeeper; Silkcut by Silkcut and Ashblade. A unit may have 8
 | **Poison** | 4 | −10% HP per turn (rounded down, min 1); −5 Speed | Cleanse, Poison Ward item, Mend on a poisoned ally removes it |
 | **Burn** | 3 | −8% HP per turn; −15% physical damage dealt; cannot charge delayed spells | Cleanse, Cool Balm item |
 | **Slow** | 3 | Speed × 0.5 (floor); CT gains halved | Cleanse, Haste, item Haste Root |
-| **Haste** | 3 | Speed × 1.5; +10 CT per tick instead of Speed | Expires; overwritten by Slow |
+| **Haste** | 3 | Speed × 1.5 (floor) | Expires; overwritten by Slow |
 | **Sleep** | until damaged | CT frozen at current value; hit chance taken from attacker as +20; wakes on any damage or heal | Any damage, Cleanse |
 | **Protect** | 3 | Physical and magic damage taken × 0.5 | Expires |
 | **Regen** | 3 | +6% HP per turn (rounded down, min 1) | Expires |
