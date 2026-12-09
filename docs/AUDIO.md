@@ -507,3 +507,450 @@ A2 w, F2 w, D3 w, E2 w, A2 w, A2 w
 **Drum pattern**: None.
 
 **Loop point**: None. Plays once, fades out over 2 seconds.
+
+## SFX
+
+All sound effects synthesized by code. Each recipe specifies oscillator types, filters, envelopes, and noise sources. All effects are short (< 1 second) except ambience beds.
+
+### UI Sounds
+
+**Cursor move**  
+```javascript
+{
+  osc: { type: "sine", freq: 800, detune: 0 },
+  filter: { type: "lowpass", freq: 2000, Q: 1.0 },
+  envelope: { attack: 0.001, decay: 0.03, sustain: 0.0, release: 0.0 },
+  gain: 0.15,
+  bus: "ui"
+}
+```
+
+**Confirm**  
+```javascript
+{
+  osc: { type: "sine", freq: 1200, detune: 0 },
+  filter: { type: "lowpass", freq: 3000, Q: 0.7 },
+  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "ui"
+}
+```
+
+**Cancel**  
+```javascript
+{
+  osc: { type: "sine", freq: 600, detune: 0 },
+  filter: { type: "lowpass", freq: 1500, Q: 1.0 },
+  envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "ui"
+}
+```
+
+**Error**  
+```javascript
+{
+  osc: { type: "square", freq: 300, detune: 0 },
+  filter: { type: "lowpass", freq: 800, Q: 2.0 },
+  envelope: { attack: 0.01, decay: 0.15, sustain: 0.0, release: 0.0 },
+  gain: 0.3,
+  bus: "ui"
+}
+```
+
+**Menu open**  
+```javascript
+{
+  osc: [
+    { type: "sine", freq: 400, detune: 0, startTime: 0, duration: 0.05 },
+    { type: "sine", freq: 600, detune: 0, startTime: 0.05, duration: 0.05 }
+  ],
+  filter: { type: "lowpass", freq: 2000, Q: 0.8 },
+  envelope: { attack: 0.005, decay: 0.03, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "ui"
+}
+```
+
+### Footsteps
+
+**Grass**  
+```javascript
+{
+  noise: { type: "white", gain: 0.1 },
+  filter: { type: "bandpass", freq: 2000, Q: 2.0 },
+  envelope: { attack: 0.001, decay: 0.02, sustain: 0.0, release: 0.0 },
+  gain: 0.15,
+  bus: "sfx"
+}
+```
+
+**Stone**  
+```javascript
+{
+  noise: { type: "white", gain: 0.15 },
+  filter: { type: "highpass", freq: 1000, Q: 1.5 },
+  envelope: { attack: 0.001, decay: 0.015, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "sfx"
+}
+```
+
+**Wood**  
+```javascript
+{
+  osc: { type: "triangle", freq: 400, detune: 0 },
+  filter: { type: "bandpass", freq: 800, Q: 3.0 },
+  envelope: { attack: 0.002, decay: 0.04, sustain: 0.0, release: 0.0 },
+  gain: 0.18,
+  bus: "sfx"
+}
+```
+
+### Combat Sounds
+
+**Sword swing**  
+```javascript
+{
+  noise: { type: "white", gain: 0.3 },
+  filter: { type: "bandpass", freq: 3000, Q: 1.5 },
+  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Sword hit**  
+```javascript
+{
+  osc: { type: "sawtooth", freq: 150, detune: 0 },
+  noise: { type: "white", gain: 0.4 },
+  filter: { type: "lowpass", freq: 800, Q: 2.0 },
+  envelope: { attack: 0.002, decay: 0.1, sustain: 0.0, release: 0.0 },
+  gain: 0.35,
+  bus: "sfx"
+}
+```
+
+**Arrow loose**  
+```javascript
+{
+  noise: { type: "white", gain: 0.2 },
+  filter: { type: "bandpass", freq: 2500, Q: 2.0 },
+  envelope: { attack: 0.002, decay: 0.05, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "sfx"
+}
+```
+
+**Arrow hit**  
+```javascript
+{
+  osc: { type: "sine", freq: 1200, detune: 0 },
+  noise: { type: "white", gain: 0.3 },
+  filter: { type: "bandpass", freq: 1500, Q: 3.0 },
+  envelope: { attack: 0.001, decay: 0.06, sustain: 0.0, release: 0.0 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Staff hit**  
+```javascript
+{
+  osc: { type: "triangle", freq: 200, detune: 0 },
+  filter: { type: "bandpass", freq: 600, Q: 2.5 },
+  envelope: { attack: 0.003, decay: 0.08, sustain: 0.0, release: 0.0 },
+  gain: 0.3,
+  bus: "sfx"
+}
+```
+
+**Fire**  
+```javascript
+{
+  noise: { type: "brown", gain: 0.4 },
+  filter: { type: "lowpass", freq: 500, Q: 1.5 },
+  envelope: { attack: 0.05, decay: 0.3, sustain: 0.6, release: 0.2 },
+  gain: 0.3,
+  bus: "sfx"
+}
+```
+
+**Ice**  
+```javascript
+{
+  osc: { type: "sine", freq: 2000, detune: 0 },
+  filter: { type: "highpass", freq: 1000, Q: 1.0 },
+  envelope: { attack: 0.01, decay: 0.15, sustain: 0.0, release: 0.0 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Bolt**  
+```javascript
+{
+  osc: { type: "sawtooth", freq: 800, detune: 0 },
+  filter: { type: "bandpass", freq: 1200, Q: 2.0 },
+  envelope: { attack: 0.002, decay: 0.05, sustain: 0.0, release: 0.0 },
+  gain: 0.3,
+  bus: "sfx"
+}
+```
+
+**Heal**  
+```javascript
+{
+  osc: [
+    { type: "sine", freq: 600, detune: 0, startTime: 0, duration: 0.1 },
+    { type: "sine", freq: 800, detune: 0, startTime: 0.1, duration: 0.1 },
+    { type: "sine", freq: 1000, detune: 0, startTime: 0.2, duration: 0.1 }
+  ],
+  filter: { type: "lowpass", freq: 3000, Q: 0.8 },
+  envelope: { attack: 0.01, decay: 0.05, sustain: 0.7, release: 0.2 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Holy**  
+```javascript
+{
+  osc: { type: "sine", freq: 1400, detune: 0 },
+  filter: { type: "bandpass", freq: 2000, Q: 4.0 },
+  envelope: { attack: 0.05, decay: 0.2, sustain: 0.8, release: 0.3 },
+  gain: 0.3,
+  bus: "sfx",
+  reverbSend: 0.6
+}
+```
+
+**Dark**  
+```javascript
+{
+  noise: { type: "brown", gain: 0.5 },
+  filter: { type: "lowpass", freq: 300, Q: 3.0 },
+  envelope: { attack: 0.08, decay: 0.3, sustain: 0.7, release: 0.3 },
+  gain: 0.35,
+  bus: "sfx"
+}
+```
+
+**Poison tick**  
+```javascript
+{
+  osc: { type: "sine", freq: 400, detune: 0 },
+  filter: { type: "bandpass", freq: 600, Q: 3.0 },
+  envelope: { attack: 0.002, decay: 0.04, sustain: 0.0, release: 0.0 },
+  gain: 0.15,
+  bus: "sfx"
+}
+```
+
+**Status cure**  
+```javascript
+{
+  osc: { type: "sine", freq: 1000, detune: 0 },
+  filter: { type: "lowpass", freq: 2500, Q: 0.8 },
+  envelope: { attack: 0.01, decay: 0.1, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "sfx"
+}
+```
+
+**Level up**  
+```javascript
+{
+  osc: [
+    { type: "sine", freq: 600, detune: 0, startTime: 0, duration: 0.15 },
+    { type: "sine", freq: 800, detune: 0, startTime: 0.15, duration: 0.15 },
+    { type: "sine", freq: 1000, detune: 0, startTime: 0.3, duration: 0.2 }
+  ],
+  filter: { type: "lowpass", freq: 3500, Q: 0.7 },
+  envelope: { attack: 0.01, decay: 0.08, sustain: 0.8, release: 0.3 },
+  gain: 0.3,
+  bus: "sfx",
+  reverbSend: 0.4
+}
+```
+
+**KO**  
+```javascript
+{
+  osc: { type: "sawtooth", freq: 100, detune: 0 },
+  filter: { type: "lowpass", freq: 400, Q: 2.5 },
+  envelope: { attack: 0.01, decay: 0.25, sustain: 0.0, release: 0.0 },
+  gain: 0.4,
+  bus: "sfx"
+}
+```
+
+**Revive**  
+```javascript
+{
+  osc: [
+    { type: "sine", freq: 400, detune: 0, startTime: 0, duration: 0.1 },
+    { type: "sine", freq: 600, detune: 0, startTime: 0.1, duration: 0.1 },
+    { type: "sine", freq: 800, detune: 0, startTime: 0.2, duration: 0.15 }
+  ],
+  filter: { type: "lowpass", freq: 2000, Q: 1.0 },
+  envelope: { attack: 0.01, decay: 0.05, sustain: 0.7, release: 0.2 },
+  gain: 0.3,
+  bus: "sfx",
+  reverbSend: 0.5
+}
+```
+
+**Critical hit**  
+```javascript
+{
+  osc: { type: "sawtooth", freq: 200, detune: 0 },
+  noise: { type: "white", gain: 0.5 },
+  filter: { type: "bandpass", freq: 1000, Q: 2.0 },
+  envelope: { attack: 0.002, decay: 0.12, sustain: 0.0, release: 0.0 },
+  gain: 0.4,
+  bus: "sfx"
+}
+```
+
+**Block**  
+```javascript
+{
+  osc: { type: "square", freq: 300, detune: 0 },
+  filter: { type: "highpass", freq: 500, Q: 2.0 },
+  envelope: { attack: 0.002, decay: 0.06, sustain: 0.0, release: 0.0 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Miss**  
+```javascript
+{
+  noise: { type: "white", gain: 0.2 },
+  filter: { type: "bandpass", freq: 1500, Q: 2.5 },
+  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
+  gain: 0.15,
+  bus: "sfx"
+}
+```
+
+**Chest open**  
+```javascript
+{
+  osc: { type: "triangle", freq: 600, detune: 0 },
+  filter: { type: "bandpass", freq: 1200, Q: 2.0 },
+  envelope: { attack: 0.01, decay: 0.1, sustain: 0.0, release: 0.0 },
+  gain: 0.25,
+  bus: "sfx"
+}
+```
+
+**Coin**  
+```javascript
+{
+  osc: { type: "sine", freq: 2000, detune: 0 },
+  filter: { type: "bandpass", freq: 2500, Q: 5.0 },
+  envelope: { attack: 0.001, decay: 0.08, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "sfx"
+}
+```
+
+**Recruit joins**  
+```javascript
+{
+  osc: [
+    { type: "sine", freq: 500, detune: 0, startTime: 0, duration: 0.15 },
+    { type: "sine", freq: 700, detune: 0, startTime: 0.15, duration: 0.15 },
+    { type: "sine", freq: 900, detune: 0, startTime: 0.3, duration: 0.2 }
+  ],
+  filter: { type: "lowpass", freq: 3000, Q: 0.8 },
+  envelope: { attack: 0.01, decay: 0.08, sustain: 0.7, release: 0.2 },
+  gain: 0.3,
+  bus: "sfx",
+  reverbSend: 0.4
+}
+```
+
+**Spell charge loop**  
+```javascript
+{
+  osc: { type: "sawtooth", freq: 300, detune: 0 },
+  filter: { type: "lowpass", freq: 800, Q: 2.0 },
+  envelope: { attack: 0.3, decay: 0.1, sustain: 0.8, release: 0.2 },
+  gain: 0.2,
+  bus: "sfx",
+  loop: true,
+  reverbSend: 0.5
+}
+```
+
+**Turn start chime**  
+```javascript
+{
+  osc: { type: "sine", freq: 1200, detune: 0 },
+  filter: { type: "bandpass", freq: 1500, Q: 3.0 },
+  envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.0 },
+  gain: 0.2,
+  bus: "ui"
+}
+```
+
+### Ambience Beds
+
+**Wind**  
+```javascript
+{
+  noise: { type: "pink", gain: 0.3 },
+  filter: { type: "lowpass", freq: 600, Q: 1.5 },
+  envelope: { attack: 2.0, decay: 0.0, sustain: 0.8, release: 2.0 },
+  gain: 0.2,
+  bus: "ambience",
+  loop: true,
+  reverbSend: 0.3,
+  modulate: { lfoRate: 0.1, lfoDepth: 200 }
+}
+```
+
+**River**  
+```javascript
+{
+  noise: { type: "white", gain: 0.25 },
+  filter: { type: "bandpass", freq: 1200, Q: 1.0 },
+  envelope: { attack: 1.0, decay: 0.0, sustain: 0.9, release: 1.0 },
+  gain: 0.15,
+  bus: "ambience",
+  loop: true,
+  reverbSend: 0.4
+}
+```
+
+**Crackling fire**  
+```javascript
+{
+  noise: { type: "brown", gain: 0.3 },
+  filter: { type: "bandpass", freq: 800, Q: 2.0 },
+  envelope: { attack: 0.5, decay: 0.0, sustain: 0.8, release: 0.5 },
+  gain: 0.2,
+  bus: "ambience",
+  loop: true,
+  reverbSend: 0.3,
+  randomSpikes: { rate: 20, depth: 0.5 }
+}
+```
+
+**Night insects**  
+```javascript
+{
+  noise: { type: "pink", gain: 0.2 },
+  filter: { type: "highpass", freq: 3000, Q: 1.5 },
+  envelope: { attack: 1.0, decay: 0.0, sustain: 0.7, release: 1.0 },
+  gain: 0.15,
+  bus: "ambience",
+  loop: true,
+  reverbSend: 0.3,
+  randomSpikes: { rate: 5, depth: 0.3 }
+}
+```
