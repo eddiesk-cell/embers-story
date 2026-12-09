@@ -24,35 +24,38 @@ export async function create(ctx) {
   scene.background = new THREE.Color(PALETTE.ink);
 
   const disposables = [];
-  const scale = 6.0;
-  const tileSpacing = 2.0 * scale;
-  const cols = KINDS.length;
+  const tileScale = 8.0;
+  const tileSpacing = 1.5 * tileScale;
+  const cols = Math.min(KINDS.length, 6);
+  const rows = Math.ceil(KINDS.length / 6);
   const offsetX = -((cols - 1) * tileSpacing) / 2;
-  const offsetY = 0;
+  const rowOffsetY = (rows - 1) * tileSpacing / 2;
 
-  for (let c = 0; c < cols; c++) {
-    const kind = KINDS[c];
+  for (let i = 0; i < KINDS.length; i++) {
+    const kind = KINDS[i];
     const tex = effectTexture(kind);
+    const row = Math.floor(i / 6);
+    const col = i % 6;
 
-    // Effect texture on transparent plane
-    const geo = new THREE.PlaneGeometry(scale, scale);
+    // Effect texture on transparent plane (128px = 8x of 16px base)
+    const geo = new THREE.PlaneGeometry(tileScale, tileScale);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(offsetX + c * tileSpacing, offsetY, 0);
+    mesh.position.set(offsetX + col * tileSpacing, rowOffsetY - row * tileSpacing, 0);
     scene.add(mesh);
     disposables.push(geo, mat);
 
     // Label below
-    const lblGeo = new THREE.PlaneGeometry(tileSpacing * 0.9, 0.5 * scale);
+    const lblGeo = new THREE.PlaneGeometry(tileSpacing * 0.8, 0.5 * tileScale);
     const lblMat = new THREE.MeshBasicMaterial({ map: labelTexture(kind), transparent: true });
     const lbl = new THREE.Mesh(lblGeo, lblMat);
-    lbl.position.set(offsetX + c * tileSpacing, offsetY - 1.2 * scale, 0.01);
+    lbl.position.set(offsetX + col * tileSpacing, rowOffsetY - row * tileSpacing - 1.0 * tileScale, 0.01);
     scene.add(lbl);
     disposables.push(lblGeo, lblMat);
   }
 
   const cam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-  cam.position.set(0, 0, 100);
+  cam.position.set(0, 0, 120);
   cam.lookAt(0, 0, 0);
 
   let t = 0;
