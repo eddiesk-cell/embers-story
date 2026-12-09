@@ -1,0 +1,5 @@
+.claude/
+node_modules/
+shots/
+graphify-out/
+.DS_Store
