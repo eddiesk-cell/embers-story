@@ -218,8 +218,8 @@ export function chooseAction(state, enemy) {
   // GDD §8 Aggressive (default): special ability if usable, else close to the nearest unit and attack.
   const act = tryAbilities(state, enemy, near && near.u, enemies);
   if (act) return act;
-  const meleeRange = (enemy.rng ?? 1) + 1; // shortcut: allow attack one tile beyond listed rng
-  if (near && dist(enemy, near.u) <= meleeRange) return { kind: 'attack', target: near.u };
+  const meleeMax = enemy.rngMax ?? enemy.rng ?? 1; // GDD §8: attack only within real band
+  if (near && dist(enemy, near.u) <= meleeMax) return { kind: 'attack', target: near.u };
   if (near) {
     const to = stepToward(state, enemy, grid, near.u.x, near.u.y);
     if (to) return { kind: 'move', to };
