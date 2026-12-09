@@ -1,6 +1,7 @@
 // m-data-maps-b1 — B1 tutorial skirmish: village outskirts, dawn (GDD §12 B1).
-// Map 12x12, heights in half-block units. Flat road H 0; stone ledge 4,5-6,5 H 1;
-// haystacks 2,8 / 8,3 / 9,9; shallow water 10,6. Party: Seryn 1,6; Tomas 1,7; Mother Heslop 0,6.
+// Map 12x12. tiles[y][x].h in half-blocks (integers, GDD §2): ledge 4,5-6,5 h 2,
+// haystacks 2,8 / 8,3 / 9,9 h 2 blocked, shallow water 10,6. heights[y][x] = tiles[y][x].h * 0.5
+// (world units, ART §2). Party: Seryn 1,6; Tomas 1,7; Mother Heslop 0,6.
 // Enemies: 3x Compact Soldier Lv1 at 8,4 / 9,6 / 7,9. Reward 300 marks / 120 EXP / 60 JP.
 import { makeRng } from '../../core/rng.js';
 import { PALETTE, grade } from '../../art/palette.js';
@@ -12,9 +13,9 @@ const tiles = Array.from({ length: 12 }, (_, y) =>
   Array.from({ length: 12 }, (_, x) => TILE('road', 0, false)));
 
 // GDD §12 verbatim tiles: [x,y] pairs. tiles[y][x].
-for (let x = 4; x <= 6; x++) tiles[5][x] = TILE('stone', 1.0, false);
-// Haystack obstacles: blocked, height 1.5 (jumpable per GDD §2).
-for (const [x, y] of [[2, 8], [8, 3], [9, 9]]) tiles[y][x] = TILE('hay', 1.5, true);
+for (let x = 4; x <= 6; x++) tiles[5][x] = TILE('stone', 2, false);
+// Haystack obstacles: blocked, 2 half-blocks (jumpable per GDD §2).
+for (const [x, y] of [[2, 8], [8, 3], [9, 9]]) tiles[y][x] = TILE('hay', 2, true);
 // Shallow water, one tile at 10,6 (cost 3, swimmable with jump >= 4 per grid.js).
 tiles[6][10] = TILE('shallowwater', 0, false);
 
@@ -34,7 +35,7 @@ export const B1 = {
   size: [12, 12],
   w: 12, h: 12,
   tiles,
-  heights: tiles,
+  heights: tiles.map(row => row.map(t => ({ ...t, h: t.h * 0.5 }))),
   terrain: 'grass',
   palette,
   partyStart: [
