@@ -209,6 +209,23 @@ function drawShard(g, w, h) {
   px(g, PALETTE['water-light'], 2, 0, 1);
 }
 
+// --- recipe: dust (ART §8 KO — 3 stone-light pixels + one alpha 0.5) ------------
+function drawDust(g, w, h) {
+  px(g, PALETTE['stone-light'], 1, 1, 1);
+  px(g, PALETTE['stone-light'], 2, 1, 1);
+  px(g, PALETTE['stone-light'], 1, 2, 1);
+  px(g, PALETTE['stone-light'], 2, 2, 0.5);
+}
+
+// --- recipe: bubble (ART §8 Poison — 4x4 ring teal-light, white centre) ---------
+function drawBubble(g, w, h) {
+  const ring = [[0,1], [0,2], [1,0], [2,0], [3,1], [3,2], [1,3], [2,3]];
+  for (const [x, y] of ring) {
+    px(g, PALETTE['teal-light'], x, y, 1);
+  }
+  px(g, PALETTE.white, 1, 1, 1);
+}
+
 // --- public API ----------------------------------------------------------------
 const RECIPES = {
   sparks: drawSparks,
@@ -219,6 +236,8 @@ const RECIPES = {
   flash: drawFlash,
   bolt: drawBolt,
   shard: drawShard,
+  dust: drawDust,
+  bubble: drawBubble,
 };
 
 // aliases
@@ -230,6 +249,8 @@ const SIZES = {
   flash: [16, 16],
   bolt: [64, 16],
   shard: [4, 4],
+  dust: [4, 4],
+  bubble: [4, 4],
 };
 
 const cache = new Map();
