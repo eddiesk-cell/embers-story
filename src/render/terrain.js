@@ -64,14 +64,14 @@ export function buildTerrain(map, scene) {
         const variants = terrainTextureVariants(kind, map.id);
         const tex = variants[variant % variants.length];
         if (tex) {
-          mat = new THREE.MeshLambertMaterial({ map: tex, color: 0xb8b8b8 });
+          mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xb8b8b8 });
           matCache.set(key, mat);
           return mat;
         }
       } catch { hasDOM = false; }
     }
     const base = kindColor(kind);
-    mat = new THREE.MeshLambertMaterial({ color: ((base >> 16 & 0xff) * 0.72 << 16) | ((base >> 8 & 0xff) * 0.72 << 8) | (base & 0xff) * 0.72 | 0 });
+    mat = new THREE.MeshBasicMaterial({ color: ((base >> 16 & 0xff) * 0.72 << 16) | ((base >> 8 & 0xff) * 0.72 << 8) | (base & 0xff) * 0.72 | 0 });
     matCache.set(key, mat);
     return mat;
   }
@@ -90,12 +90,15 @@ export function buildTerrain(map, scene) {
       const positions = [];
       const normals = [];
       const uvs = [];
+      const indices = [];
       const groups = [];
       let vertCount = 0;
+      let idxCount = 0;
 
       const topMat = getTopMat(kind, variant);
       const sideMat = getSideMat(kind, variant);
 
+      // Top face: CCW from above (normal +Y)
       positions.push(
         cx - 0.5, cy, cz - 0.5,
         cx - 0.5, cy, cz + 0.5,
@@ -104,7 +107,9 @@ export function buildTerrain(map, scene) {
       );
       normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
       uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
-      groups.push({ start: vertCount, count: 4, matIndex: 0 });
+      indices.push(vertCount, vertCount + 1, vertCount + 2, vertCount, vertCount + 2, vertCount + 3);
+      groups.push({ start: idxCount, count: 6, matIndex: 0 });
+      idxCount += 6;
       vertCount += 4;
 
       const nb = [
@@ -121,7 +126,6 @@ export function buildTerrain(map, scene) {
         const diff = top - nh;
         if (diff <= 0.001) continue;
 
-        const sideStart = vertCount;
         const x0 = cx - 0.5 + nb[d].dx * 0.5;
         const z0 = cz - 0.5 + nb[d].dz * 0.5;
         const x1 = cx + 0.5 + nb[d].dx * 0.5;
@@ -136,7 +140,9 @@ export function buildTerrain(map, scene) {
         }
         normals.push(...nb[d].n, ...nb[d].n, ...nb[d].n, ...nb[d].n);
         uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
-        groups.push({ start: sideStart, count: 4, matIndex: 1 });
+        indices.push(vertCount, vertCount + 1, vertCount + 2, vertCount, vertCount + 2, vertCount + 3);
+        groups.push({ start: idxCount, count: 6, matIndex: 1 });
+        idxCount += 6;
         vertCount += 4;
       }
 
@@ -144,6 +150,8 @@ export function buildTerrain(map, scene) {
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeBoundingSphere();
       geo.addGroup(groups[0].start, groups[0].count, 0);
       if (groups.length > 1) {
         const sideGroup = groups.slice(1).reduce((acc, g) => {
@@ -160,8 +168,8 @@ export function buildTerrain(map, scene) {
       }
 
       const mesh = new THREE.Mesh(geo, [topMat, sideMat]);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
       group.add(mesh);
       blocks.push({ mesh, x, y, kind, geometry: geo });
     }

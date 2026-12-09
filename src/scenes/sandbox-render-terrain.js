@@ -2,68 +2,43 @@ import * as THREE from 'three';
 import { lightRig } from '../render/lights.js';
 import { get } from '../data/maps/index.js';
 import { buildTerrain } from '../render/terrain.js';
+import { battleCamera } from '../render/camera.js';
 
 export async function create(ctx) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1a1a2e');
 
-  const b1 = get('b1');
-  const b4 = get('b4');
+  const mapId = ctx.params.get('map') || 'b1';
+  const map = get(mapId);
 
-  const g1 = new THREE.Group();
-  scene.add(g1);
-  const terrainB1 = buildTerrain(b1, g1);
-  g1.position.set(-7, 0, -6);
+  const w = map.w, h = map.h;
+  const terrain = buildTerrain(map, scene);
+  const rig = lightRig(scene, mapId);
 
-  const g4 = new THREE.Group();
-  scene.add(g4);
-  const terrainB4 = buildTerrain(b4, g4);
-  g4.position.set(6, 0, -7.5);
+  const bc = battleCamera(scene);
+  const cx = (w - 1) / 2, cy = 0, cz = (h - 1) / 2;
+  bc.frame({ x: cx, y: cy, z: cz });
 
-  const rigB1 = lightRig(scene, 'b1');
-  const rigB4 = lightRig(scene, 'b4');
-
-  scene.add(new THREE.AmbientLight('#ffffff', 1.5));
-
-  const sun = new THREE.DirectionalLight('#ffe8c0', 1.5);
-  sun.position.set(10, 20, 10);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -30;
-  sun.shadow.camera.right = 30;
-  sun.shadow.camera.top = 30;
-  sun.shadow.camera.bottom = -30;
-  scene.add(sun);
-
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(100, 100),
-    new THREE.MeshLambertMaterial({ color: '#2a2a3e' })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.6;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const cam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-  cam.position.set(0, 18, 25);
-  cam.lookAt(0, 0, 0);
+  const realCam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+  realCam.position.set(bc.camera.position.x, bc.camera.position.y, bc.camera.position.z);
+  realCam.lookAt(cx, cy, cz);
 
   return {
     scene,
-    camera: cam,
+    camera: realCam,
     update(dt) {
-      terrainB1.update(dt);
-      terrainB4.update(dt);
-      rigB1.update(dt);
-      rigB4.update(dt);
+      terrain.update(dt);
+      rig.update(dt);
+      bc.update(dt);
+      realCam.position.set(bc.camera.position.x, bc.camera.position.y, bc.camera.position.z);
+      realCam.lookAt(cx, cy, cz);
+      realCam.aspect = window.innerWidth / window.innerHeight;
+      realCam.updateProjectionMatrix();
     },
     dispose() {
-      terrainB1.dispose();
-      terrainB4.dispose();
-      rigB1.dispose();
-      rigB4.dispose();
-      ground.geometry.dispose();
-      ground.material.dispose();
+      terrain.dispose();
+      rig.dispose();
+      bc.dispose();
     },
   };
 }
