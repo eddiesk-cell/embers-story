@@ -273,3 +273,4 @@ the HUD reads; the town scene emits progress events; the audio layer listens onl
 - **Format:** JSON of the state object (see Game state), wrapped as `{ v: 1, state }`.
 - **Version:** `v: 1` — bumped on any breaking shape change.
 - **Version mismatch:** `load()` returns `null` on mismatch (never partially merges); the title screen
+  shows Continue greyed with "save from an older version", and New Game starts fresh.
