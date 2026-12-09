@@ -241,3 +241,4 @@ Notes:
 ## Events
 
 Pub/sub bus in `src/core/events.js`: `on(name, fn) -> off()`, `emit(name, payload)`, `clear()`.
+UI, audio and effects never import each other — they subscribe to the bus. The battle engine emits;
