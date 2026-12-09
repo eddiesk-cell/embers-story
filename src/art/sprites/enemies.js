@@ -23,8 +23,8 @@ const CREATURES = {
 // GDD §8: Hollow Warden 3 phases — ember family cloth intensifies per phase.
 const WARDEN_CLOTH = [
   [PALETTE['lava-dark'], PALETTE['lava-mid'], PALETTE['lava-light']],
-  [PALETTE['lava-dark'], PALETTE['lava-mid'], PALETTE['lava-light']],
-  [PALETTE['lava-dark'], PALETTE['lava-light'], PALETTE['ember-glow']],
+  [PALETTE['lava-mid'], PALETTE['lava-light'], PALETTE['ember-glow']],
+  [PALETTE['lava-light'], PALETTE['ember-glow'], PALETTE.holy],
 ];
 
 const cache = new Map();
