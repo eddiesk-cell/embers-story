@@ -57,7 +57,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
 
 **Chord voicing rule**: Pads play 4-note chords in close position around C4 (middle C = 261.6 Hz). Voice leading follows smoothest motion between chords.
 
-**Unison**: When `unison: N` appears alongside a voice array, the engine duplicates the array N times, each detuned by the values in the array, creating N-1 additional chorus voices. `unison: 1` means single voice, no detuning.
+**Unison**: the voice array is the unison spread; `unison: N` equals the number of voices in the array (the engine does not duplicate it). `unison: 1` means a single voice.
 
 **Vibrato**: Strings, flute and choir use an LFO at 5.5 Hz, depth 8 cents, applied to oscillator detune via a ModulationOscillator connected to the detune parameter.
 

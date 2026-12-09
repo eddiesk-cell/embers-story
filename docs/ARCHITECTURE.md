@@ -61,12 +61,16 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 | path | purpose | exports | imports |
 |---|---|---|---|
 | `src/battle/grid.js` | Battle grid: heights, line of sight, jump, pathfinding (GDD §2) | `makeGrid(map) -> Grid`, `moveRange(grid, unit) -> Tile[]`, `reachable(grid, unit, tgt) -> Path|null`, `los(grid, a, b) -> bool`, `facingBonus(att, def) -> number` | `src/core/rng.js` |
-| `src/battle/ct.js` | CT turn order; charge-time abilities (GDD §1) | `tick(units) -> Turn[]`, `nextTurns(units, n) -> Turn[]`, `advance(unit, ticks)` | — |
+| `src/battle/units.js` | converts data (jobs, abilities, enemies) into the battle unit and ability shapes | `ability(nameOrId)`, `fromMember(member, x, y)`, `fromEnemy(id, level, x, y)` | `jobs.js`, `abilities.js`, `enemies.js` |
+| `src/battle/ct.js` | CT turn order; charge-time abilities (GDD §1) | `tick(units) -> Turn[]` (exactly one tick), `endTurn(unit, {moved, acted})`, `nextTurns(units, n) -> Turn[]`, `advance(unit, ticks)` | — |
 | `src/battle/formulas.js` | Damage, hit chance, crit, heal math (GDD §3) | `physicalDamage(att, def) -> int`, `magicalDamage(att, def) -> int`, `hitChance(att, def) -> number`, `applyDamage(unit, dmg) -> int` | `src/data/jobs.js` |
 | `src/battle/status.js` | Status effects: durations, ticks, KO/Down (GDD §6) | `applyStatus(unit, id, turns)`, `tickStatuses(unit) -> expired[]`, `isKO(unit) -> bool` | — |
 | `src/battle/actions.js` | Resolves move / attack / ability / item / wait into state changes (engine calls this; engine keeps only the turn state machine) | `resolve(b, unit, action) -> Result[]`, `canMove(b, unit, tile) -> bool`, `canAct(b, unit, target) -> bool` | `src/battle/grid.js`, `src/battle/formulas.js`, `src/battle/status.js`, `src/battle/ct.js` |
 | `src/battle/ai.js` | Enemy AI: aggro, target scoring, movement, ability choice | `chooseAction(state, enemy) -> Action` | `src/battle/grid.js`, `src/battle/formulas.js`, `src/battle/actions.js` |
 | `src/battle/engine.js` | Battle state machine: setup, turn loop, victory/defeat, tutorial hooks | `startBattle(mapId, party) -> Battle`, `battleUpdate(b, dt)`, `serialize(b) -> object` | `src/battle/grid.js`, `src/battle/ct.js`, `src/battle/ai.js`, `src/battle/actions.js`, `src/battle/status.js` |
+
+World coordinates: tile (x, y) centre is world `(x + 0.5, heights[y][x], y + 0.5)`; the grid starts at the
+world origin; +x is east, +z is south; 1 tile = 1 world unit (ART §2).
 
 ### `src/art/`
 
@@ -89,7 +93,7 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 | path | purpose | exports | imports |
 |---|---|---|---|
 | `src/render/renderer.js` | WebGL renderer setup, resize, shadow config | `createRenderer(canvas) -> THREE.WebGLRenderer`, `resize(renderer, camera)` | `three` |
-| `src/render/postfx.js` | EffectComposer chain: bloom, tilt-shift, fog, vignette, grain (ART §7) | `createPostfx(renderer, scene, camera) -> {setMap(mapId), setSize(w, h), render(dt)}` | `three`, `src/art/palette.js` |
+| `src/render/postfx.js` | EffectComposer chain: bloom, tilt-shift, fog, vignette, grain (ART §7) | `createPostfx(renderer, scene, camera) -> {setMap(mapId), setSize(w, h), setFocus(worldPos), render(dt)}` | `three`, `src/art/palette.js` |
 | `src/render/camera.js` | Scene cameras: battle orbit, town follow, story framing | `battleCamera(scene) -> CameraRig`, `townCamera(scene) -> CameraRig` | `three` |
 | `src/render/lights.js` | Per-map light rigs from ART §6 | `lightRig(scene, mapId) -> {update(dt), dispose()}` | `three`, `src/art/palette.js` |
 | `src/render/terrain.js` | Builds the block map mesh from a MapDef (heights, tile kinds, textures) | `buildTerrain(map, scene) -> {update(), dispose()}` | `three`, `src/art/textures.js` |

@@ -27,8 +27,8 @@ before resolution; the MP is not refunded.
 **The turn-order list the player sees.** The UI computes the next 12 turns by simulating rule 2, assuming
 every unit moves and acts.
 
-This is a simulation, not a prediction of the player's real choice: it assumes every unit eventually
-waits. It is recomputed after every action and shown as a scrolling strip of unit portraits. It is a
+This is a simulation, not a prediction of the player's real choice. It is recomputed after every action
+and shown as a scrolling strip of unit portraits. It is a
 guide; the actual order is whatever the live CT values produce.
 
 **Sleep / Stop / Regress.** `Sleep` freezes CT growth. `Stop` (rare) sets CT to 0 instantly and ends the
@@ -82,6 +82,10 @@ dmg = round(PA * weaponPower / 100 * 100 / (def + 100))     def = PA Def
 
 **Magic damage:** same shape with `MA`, ability Power, and `MA Def`.
 (`dmg = round(MA * abilityPower / 100 * 100 / (mdef + 100))`).
+
+An ability is physical when its job is Ashblade, Longshot or Silkcut (or, for enemies, its element is
+Neutral): it uses PA, PA Def and the ability Power in place of weapon power. All other abilities are
+magical. Heals use MA.
 
 **Hit chance:**
 
@@ -141,6 +145,8 @@ its facing and loses 10 CT.
 Absorb: a unit with an element listed as **absorb** heals for the damage instead (never above max HP).
 Null: takes 0. Immune: takes 0 and gains no status from it.
 
+Per-unit **Resist X** ×0.5 and **Weak ×1.5** to element X; they replace the chart value for that element.
+
 ## 4. Jobs
 
 Exactly 5 jobs exist in Chapter 1. Any unit may switch to any job at any time in the town party menu, for
@@ -176,6 +182,10 @@ Columns: **JP** = JP cost to learn · **MP** = MP cost per use · **Charge** = c
 **Rng** = tile range, min-max · **Rad** = area radius in tiles (0 = single target) · **VT** = vertical
 tolerance in half-blocks (target may differ from caster by ±VT) · **Power** = damage/heal power ·
 **El** = element · **St** = status inflicted on hit · **Kn** = knockback tiles · **Cr** = crit multiplier.
+
+Distance for **Rng** and **Rad** is Manhattan (|dx| + |dy|). An area ability (Rad > 0) targets a TILE
+within Rng and hits every unit within Rad of that tile (its own side included unless the ability says
+allies/enemies only).
 
 Reaction abilities (1 per job) trigger automatically on the trigger condition, once per enemy turn.
 Support abilities (1 per job) are passive while equipped, no MP, no activation.
@@ -368,7 +378,7 @@ rounded.
 | Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | Resist Fire | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
 | Cinder Knight | Human | 6–9 | 160 | 0 | 74 | 0 | 65 | 14 | 12 | 5/3 | 1 | Resist Fire | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
 | Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | Weak Holy | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
-| Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | Resist Fire | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
+| Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | Resist Fire | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) when 2+ units in radius 1, melee otherwise. |
 | Ember Sentinel | Creature | 8–10 | 120 | 40 | 70 | 66 | 60 | 56 | 11 | 4/2 | 1–4 | Resist Fire | **Aggressive**: `Emberflare` on clusters of 2+ allies-enemies, melee otherwise. |
 
 **Enemy abilities** (name · MP · power · element · status · AI use):
@@ -521,9 +531,9 @@ A unit's level is job-independent. Enemies do not change jobs.
 |---|---|---|---|
 | B1 Tutorial skirmish | 300 | 120 | 60 |
 | B2 Forest ravine | 700 | 300 | 150 |
-| B3 River crossing | 1,100 | 520 | 260 |
-| B4 Ruined chapel | 1,800 | 900 | 450 |
-| B5 Ember gate | 3,000 | 1,600 | 800 |
+| B3 River crossing | 1,100 | 900 | 260 |
+| B4 Ruined chapel | 1,800 | 2,300 | 450 |
+| B5 Ember gate | 3,000 | 1,600 | 800 | (+ boss drop 600 marks)
 
 **Enemy drops** (marks on death, independent of the battle reward): Bandit 25 · Compact Crossbow 30 ·
 Emberwolf 45 · Moss Toad 20 · Compact War-priest 55 · Cinder Knight 80 · Ash Wraith 70 · Bridge Troll 110 ·
