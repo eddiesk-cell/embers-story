@@ -101,9 +101,12 @@ test('AUDIO §Engine Architecture: play() builds voices -> filter -> envelope ->
   const ctx = stubAudio();
   const synth = createSynth(ctx);
   synth.play(warmStrings, C4);
-  const oscs = ctx.nodes.filter(n => 'frequency' in n && 'detune' in n);
-  assert.equal(oscs.length, 3, 'warm-strings: 3 voices at unison 3');
-  for (const o of oscs) assert.equal(o.type, 'sawtooth', 'voice type from patch');
+  // AUDIO line 62: vibrato adds one LFO osc at 5.5 Hz -> 4 oscillators total;
+  // count VOICE oscillators only (sawtooth at the played pitch).
+  const oscs = ctx.nodes.filter(n => 'frequency' in n && 'detune' in n && n.type === 'sawtooth' && n.frequency.value === C4);
+  assert.equal(oscs.length, 3, 'warm-strings: 3 voice oscillators (unison 3, does not multiply the array)');
+  const lfos = ctx.nodes.filter(n => 'frequency' in n && 'detune' in n && n.frequency.value === 5.5);
+  assert.equal(lfos.length, 1, 'exactly one vibrato LFO at 5.5 Hz');
   const detunes = oscs.map(o => o.detune.value).sort((a, b) => a - b);
   assert.deepEqual(detunes, [-7, 0, 7], 'detuned unison ±7 cents (patch verbatim)');
   // Chain: oscillator -> filter -> gain envelope -> bus.
@@ -165,8 +168,10 @@ test('AUDIO §Engine Architecture: unison duplicates voices with detune from the
   const ctx = stubAudio();
   const synth = createSynth(ctx);
   synth.play(warmStrings, C4); // unison: 3, detunes [-7, 0, +7]
-  const detunes = ctx.nodes.filter(n => 'detune' in n).map(n => n.detune.value);
-  assert.equal(detunes.length, 3);
+  // Voice oscillators only — vibrato LFO (5.5 Hz) is not a voice.
+  const detunes = ctx.nodes.filter(n => 'detune' in n && n.type === 'sawtooth' && n.frequency.value === C4)
+    .map(n => n.detune.value);
+  assert.equal(detunes.length, 3, 'unison: 3 does not multiply the 3-voice array');
   for (const d of detunes) assert.ok(Math.abs(d) <= 20, `detune ${d} within ±5–20 cents`);
 });
 
