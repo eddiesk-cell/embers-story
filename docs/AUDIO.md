@@ -711,10 +711,10 @@ hat: x.x.x.x.x.x.x.x.
 
 **Main melody** (bells):
 ```
-G4 q, B4 q, D5 q, G5 q, B5 q, D6 q, B5 q, G5 q|
-C5 q, E5 q, G5 q, C6 q, E6 q, G6 q, E6 q, C6 q|
-D5 q, F#5 q, A5 q, D6 q, F#6 q, A6 q, F#6 q, D6 q|
-G5 h, D5 q, B4 q, G4 q, F#4 q, E4 q, D4 q, G4 q|
+G4 q, B4 q, D5 q, G5 q|
+C5 q, E5 q, G5 q, C6 q|
+D5 q, F#5 q, A5 q, D6 q|
+G5 h, D5 q, B4 q|
 ```
 
 **Bass line** (low drone, quarter notes):
