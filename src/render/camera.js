@@ -94,7 +94,7 @@ export function battleCamera(scene) {
     rotate(dir) {
       if (disposed) return;
       rotateFrom = angle;
-      rotateTo = angle + dir * Math.PI / 2;
+      rotateTo = angle;
       rotateT = 0;
     },
     zoom(dir) {
