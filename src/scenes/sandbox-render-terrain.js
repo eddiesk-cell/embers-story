@@ -16,6 +16,7 @@ export async function create(ctx) {
   const rig = lightRig(scene, mapId);
 
   const pitch = 37 * Math.PI / 180, angle = Math.PI / 4;
+  const cx = (w - 1) / 2, cy = 0, cz = (h - 1) / 2;
   const dist = Math.max(w, h) * 2.2;
   const hd = dist * Math.cos(pitch);
   const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
