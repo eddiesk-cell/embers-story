@@ -1,11 +1,14 @@
 // m-battle-ct — CT turn order + charge-time abilities (GDD §1).
 
 // GDD §1 tie-break: higher Speed -> lower y -> lower x -> player before enemy.
-const tieRank = (u) => ({ speed: u.speed ?? 0, y: u.y ?? 0, x: u.x ?? 0, side: u.side });
 const cmp = (a, b) => {
-  const ra = tieRank(a), rb = tieRank(b);
-  return rb.speed - ra.speed || ra.y - rb.y || ra.x - rb.x ||
-    (ra.side === 'player' ? 0 : 1) - (rb.side === 'player' ? 0 : 1);
+  const sa = a.speed ?? 0, sb = b.speed ?? 0;
+  if (sb !== sa) return sb - sa;
+  const ya = a.y ?? 0, yb = b.y ?? 0;
+  if (ya !== yb) return ya - yb;
+  const xa = a.x ?? 0, xb = b.x ?? 0;
+  if (xa !== xb) return xa - xb;
+  return (a.side === 'player' ? 0 : 1) - (b.side === 'player' ? 0 : 1);
 };
 
 // One growth step: living units gain Speed CT (statuses modify that gain);
@@ -21,7 +24,7 @@ function growUnits(units) {
   for (const c of units) {
     if (c.charge === undefined || c.resolved || c.ct === undefined) continue;
     if (c.charge === 0) { c.resolved = true; continue; }
-    if (c.caster && c.caster.hp <= 0) continue; // cancelled if caster KO'd; MP not refunded
+    if (c.caster && (c.caster.hp <= 0 || c.caster.moved)) continue;
     c.ct += 10;
     if (c.ct >= c.charge) c.resolved = true;
   }
@@ -30,53 +33,21 @@ function growUnits(units) {
 const readyUnits = (units) =>
   units.filter((u) => u.charge === undefined && u.hp > 0 && (u.ct ?? 0) >= 100).sort(cmp);
 
-// GDD §1: each living unit gains Speed CT per tick; acts at CT >= 100.
-// opts.moved / opts.acted control the +20 turn-cost bonuses.
-// If opts.moved is set, opts.acted defaults to true (moved implies acted).
-// If opts.moved is not set, opts.acted defaults to false (plain Wait).
-export function tick(units, opts = {}) {
-  const moved = opts.moved ?? false;
-  const acted = opts.acted ?? (opts.moved !== undefined);
-  const bonus = (moved ? 0 : 20) + (acted ? 0 : 20);
-  // Grow cast objects once per call (even when a unit is ready to act).
-  for (const c of units) {
-    if (c.charge === undefined || c.resolved || c.ct === undefined) continue;
-    if (c.charge === 0) { c.resolved = true; continue; }
-    if (c.caster && c.caster.hp <= 0) continue;
-    c.ct += 10;
-    if (c.ct >= c.charge) c.resolved = true;
-  }
-  const ready = readyUnits(units);
-  if (ready.length) {
-    const u = ready[0];
-    u.ct = u.ct - 100 + bonus;
-    return [{ unit: u }];
-  }
-  // Apply status effects once, then grow speed until ready.
-  for (const u of units) {
-    if (u.charge !== undefined || u.hp <= 0) continue;
-    if (u.status === 'regress') { u.ct = Math.floor((u.ct ?? 0) * 0.5); continue; }
-    if (u.status === 'stop') { u.ct = 0; }
-  }
-  let guard = 0;
-  while (guard++ < 1000) {
-    for (const u of units) {
-      if (u.charge !== undefined || u.hp <= 0) continue;
-      if (u.status === 'sleep') continue;
-      if (u.status === 'regress' || u.status === 'stop') continue;
-      u.ct = (u.ct ?? 0) + (u.speed ?? 0);
-    }
-    const grown = readyUnits(units);
-    if (grown.length) {
-      return [{ unit: grown[0] }];
-    }
-    if (!units.some((u) => u.charge === undefined && u.hp > 0 && u.speed > 0)) break;
-  }
-  return [];
+// GDD §1: tick = exactly one tick — every living unit gains Speed once,
+// ready units keep their CT untouched, return ready units unchanged.
+export function tick(units) {
+  growUnits(units);
+  return readyUnits(units).map((u) => ({ unit: u }));
 }
 
+// GDD §1: endTurn — CT = CT - 100 + (moved?0:20) + (acted?0:20)
+export function endTurn(unit, { moved, acted }) {
+  unit.ct = (unit.ct ?? 0) - 100 + (moved ? 0 : 20) + (acted ? 0 : 20);
+}
+
+// GDD §1: nextTurns assumes every unit moves and acts — cost 0 after each turn.
 export function nextTurns(units, n) {
-  const sim = units.map((u) => ({ ...u }));
+  const sim = units.map((u) => ({ ...u, ref: u }));
   const out = [];
   let guard = 0;
   while (out.length < n && guard++ < 10000) {
@@ -86,11 +57,8 @@ export function nextTurns(units, n) {
       .sort(cmp);
     for (const u of ready) {
       u.ct -= 100;
-      u.ct += 20; // did not move
-      u.ct += 20; // did not act
-      if (out.length < n) out.push({ unit: u });
+      if (out.length < n) out.push({ unit: u.ref });
     }
-    // shortcut: bail if nothing can ever grow (all speed 0) — avoids infinite loop.
     if (!ready.length && !sim.some((u) => u.charge === undefined && u.hp > 0 && u.speed > 0)) break;
   }
   return out;
@@ -99,5 +67,5 @@ export function nextTurns(units, n) {
 export function advance(unit, ticks) {
   const u = { ...unit };
   for (let i = 0; i < ticks; i++) growUnits([u]);
-  unit.ct = u.ct; // growth only; no act, no bonuses
+  unit.ct = u.ct;
 }
