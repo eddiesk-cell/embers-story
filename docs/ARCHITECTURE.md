@@ -180,7 +180,9 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 
 Rules: no file over ~400 lines (split rather than grow); imports point downward only — `data` and `core`
 import nothing upward, scenes import everything, no cycles. Every logic file ships as its own
-`tests/<name>.test.js` row above and runs under `node --test`.## Scenes
+`tests/<name>.test.js` row above and runs under `node --test`.
+
+## Scenes
 
 Chapter order (all scenes are modules exporting `create(ctx) -> {scene, camera, update(dt), dispose()}`; scenes swap via `ctx.goto(name)`):
 
