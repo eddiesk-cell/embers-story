@@ -8,11 +8,11 @@ const U = (o = {}) => ({ hp: 10, speed: 5, ct: 0, side: 'player', y: 0, x: 0, ..
 
 // GDD §1: every tick each living unit gains Speed CT; acts when CT >= 100
 test('GDD §1: tick gives Speed CT per tick; unit acts at CT >= 100', () => {
-  const u = U({ speed: 20 });
+  const u = U({ speed: 20, ct: 80 });
   const turns = tick([u]);
   assert.equal(turns.length, 1);
   assert.equal(turns[0].unit, u);
-  assert.equal(u.ct, 100);
+  assert.equal(u.ct, 100); // one tick adds Speed once: 80 + 20 = 100 -> acts
 });
 
 // GDD §1: after acting CT = CT - 100, +20 if did not move, +20 if did not act
