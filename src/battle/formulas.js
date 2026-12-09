@@ -1,9 +1,6 @@
 // m-battle-formulas — Damage, hit chance, crit, heal math (GDD §3)
-import { JOBS } from '../data/jobs.js';
 
 // GDD §3 elemental chart. Attacker element -> Target element -> multiplier.
-// shortcut: only the 6x6 chart from GDD §3; Absorb/Null/Immune handled via resists/weak lists.
-const ELEMENTS = ['Fire', 'Ice', 'Bolt', 'Holy', 'Dark', 'Neutral'];
 const CHART = {
   Fire:  { Fire: 0.5, Ice: 1.5, Bolt: 1.0, Holy: 0.5, Dark: 1.0, Neutral: 1.0 },
   Ice:   { Fire: 0.5, Ice: 0.5, Bolt: 1.0, Holy: 1.0, Dark: 1.0, Neutral: 1.0 },
@@ -12,11 +9,15 @@ const CHART = {
   Dark:  { Fire: 1.0, Ice: 1.0, Bolt: 1.0, Holy: 2.0, Dark: 0.25, Neutral: 1.0 },
 };
 
-// GDD §3 elemental multiplier: resists -> 0.5, weak -> 1.5, else chart lookup.
+// GDD §3 elemental handling: absorb -> negative (heals), null/immune -> 0,
+// resists -> 0.5, weak -> 1.5, else chart lookup by attacker+target element.
 function elementMul(attEl, def) {
-  if (attEl && def.resists?.includes(attEl)) return 0.5;
-  if (attEl && def.weak?.includes(attEl)) return 1.5;
-  return (CHART[attEl] || {})[ELEMENTS[5]] ?? 1.0;
+  if (!attEl || attEl === 'Neutral') return 1.0;
+  if (def.absorb?.includes(attEl)) return -1.0;
+  if (def.null?.includes(attEl) || def.immune?.includes(attEl)) return 0;
+  if (def.resists?.includes(attEl)) return 0.5;
+  if (def.weak?.includes(attEl)) return 1.5;
+  return CHART[attEl]?.[def.element ?? 'Neutral'] ?? 1.0;
 }
 
 // GDD §3: dmg = round(PA * weaponPower / 100 * 100 / (def + 100))
@@ -27,7 +28,9 @@ export function physicalDamage(att, def) {
 // GDD §3: dmg = round(MA * abilityPower / 100 * 100 / (mdef + 100)), then elemental multiplier
 export function magicalDamage(att, def) {
   const base = Math.round(att.MA * (att.power ?? 100) / 100 * 100 / ((def.mdef ?? 0) + 100));
-  return Math.round(base * elementMul(att.element, def));
+  const mul = elementMul(att.element, def);
+  if (mul < 0) return -Math.round(base * -mul); // absorb: heal for the damage (negative = heal)
+  return Math.round(base * mul);
 }
 
 // GDD §3: hit = Accuracy - Evasion + FacingBonus + HeightBonus, clamped 20-97
