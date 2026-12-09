@@ -1,0 +1,58 @@
+// m-battle-formulas — Damage, hit chance, crit, heal math (GDD §3)
+import { JOBS } from '../data/jobs.js';
+
+// GDD §3 elemental chart. Attacker element -> Target element -> multiplier.
+// shortcut: only the 6x6 chart from GDD §3; Absorb/Null/Immune handled via resists/weak lists.
+const ELEMENTS = ['Fire', 'Ice', 'Bolt', 'Holy', 'Dark', 'Neutral'];
+const CHART = {
+  Fire:  { Fire: 0.5, Ice: 1.5, Bolt: 1.0, Holy: 0.5, Dark: 1.0, Neutral: 1.0 },
+  Ice:   { Fire: 0.5, Ice: 0.5, Bolt: 1.0, Holy: 1.0, Dark: 1.0, Neutral: 1.0 },
+  Bolt:  { Fire: 1.5, Ice: 0.5, Bolt: 0.5, Holy: 1.0, Dark: 1.0, Neutral: 1.0 },
+  Holy:  { Fire: 1.0, Ice: 1.0, Bolt: 1.0, Holy: 0.25, Dark: 2.0, Neutral: 1.0 },
+  Dark:  { Fire: 1.0, Ice: 1.0, Bolt: 1.0, Holy: 2.0, Dark: 0.25, Neutral: 1.0 },
+};
+
+// GDD §3 elemental multiplier: resists -> 0.5, weak -> 1.5, else chart lookup.
+function elementMul(attEl, def) {
+  if (attEl && def.resists?.includes(attEl)) return 0.5;
+  if (attEl && def.weak?.includes(attEl)) return 1.5;
+  return (CHART[attEl] || {})[ELEMENTS[5]] ?? 1.0;
+}
+
+// GDD §3: dmg = round(PA * weaponPower / 100 * 100 / (def + 100))
+export function physicalDamage(att, def) {
+  return Math.round(att.PA * (att.weaponPower ?? 100) / 100 * 100 / ((def.pdef ?? 0) + 100));
+}
+
+// GDD §3: dmg = round(MA * abilityPower / 100 * 100 / (mdef + 100)), then elemental multiplier
+export function magicalDamage(att, def) {
+  const base = Math.round(att.MA * (att.power ?? 100) / 100 * 100 / ((def.mdef ?? 0) + 100));
+  return Math.round(base * elementMul(att.element, def));
+}
+
+// GDD §3: hit = Accuracy - Evasion + FacingBonus + HeightBonus, clamped 20-97
+export function hitChance(att, def) {
+  const ev = Math.floor((def.speed ?? 0) / 2);
+  const facing = att.facing === 'back' ? 20 : att.facing === 'front' ? -10 : 0;
+  const dh = (att.h ?? 0) - (def.h ?? 0);
+  const height = Math.max(-15, Math.min(15, dh * 5));
+  return Math.max(20, Math.min(97, (att.accuracy ?? 90) - ev + facing + height));
+}
+
+// GDD §3: crit% = 5 + (attackerSpeed - targetSpeed) / 2, clamped 5-40
+export function critChance(att, def) {
+  return Math.max(5, Math.min(40, 5 + ((att.speed ?? 0) - (def.speed ?? 0)) / 2));
+}
+
+// GDD §3: heal = round(magicPower * (MA + 40) / 100), capped at 60% of max HP
+export function healAmount(power, ma, maxHp) {
+  return Math.min(Math.round(power * (ma + 40) / 100), Math.floor(maxHp * 0.6));
+}
+
+// Apply damage to unit, returns applied amount. Crit multiplies by 1.5.
+export function applyDamage(unit, dmg, opts = {}) {
+  const final = opts.crit ? Math.round(dmg * 1.5) : dmg;
+  const applied = Math.min(final, unit.hp);
+  unit.hp = Math.max(0, unit.hp - applied);
+  return applied;
+}
