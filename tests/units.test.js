@@ -133,7 +133,7 @@ test('fromMember with job "ashblade" — job "Ashblade", base PA as pa', () => {
 
 test('fromMember with custom stats overrides job base', () => {
   const u = fromMember({
-    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 62, mp: 12,
+    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 55, mp: 10,
     abilities: { learned: [] },
     stats: { PA: 80, MA: 30, PAD: 50, MAD: 35, HP: 60, MP: 15, Spd: 18 },
   }, 1, 2);
@@ -141,13 +141,23 @@ test('fromMember with custom stats overrides job base', () => {
   assert.equal(u.ma, 30);
   assert.equal(u.paDef, 50);
   assert.equal(u.maDef, 35);
-  assert.equal(u.hp, 62);
+  assert.equal(u.hp, 55);
   assert.equal(u.maxHp, 60);
-  assert.equal(u.mp, 12);
+  assert.equal(u.mp, 10);
   assert.equal(u.maxMp, 15);
   assert.equal(u.speed, 18);
   assert.equal(u.x, 1);
   assert.equal(u.y, 2);
+});
+
+test('fromMember clamps hp when member hp exceeds maxHp', () => {
+  const u = fromMember({
+    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 70, mp: 12,
+    abilities: { learned: [] },
+    stats: { PA: 80, MA: 30, PAD: 50, MAD: 35, HP: 60, MP: 15, Spd: 18 },
+  }, 0, 0);
+  assert.equal(u.hp, 60);
+  assert.equal(u.maxHp, 60);
 });
 
 test('fromMember maps learned ability ids through ability()', () => {
