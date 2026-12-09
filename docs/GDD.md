@@ -397,8 +397,8 @@ enemy max HP; best ability = 1.3–1.7× basic.
 | Ashblade | Lv5 | Soldier | 54 | 38.6% | 80 | 57.1% | 1.48 |
 | Longshot | Lv1 | Soldier | 37 | 26.4% | 55 | 39.3% | 1.49 |
 | Longshot | Lv5 | Soldier | 45 | 32.1% | 68 | 48.6% | 1.51 |
-| Hearthkeeper | Lv1 | Soldier | 36 | 25.7% | 52 | 37.1% | 1.44 |
-| Hearthkeeper | Lv5 | Soldier | 40 | 28.6% | 65 | 46.4% | 1.62 |
+| Hearthkeeper | Lv1 | Soldier | 36 | 25.7% | 51 | 36.4% | 1.42 |
+| Hearthkeeper | Lv5 | Soldier | 40 | 28.6% | 66 | 47.1% | 1.65 |
 | Emberwright | Lv1 | Soldier | 35 | 25.0% | 52 | 37.1% | 1.49 |
 | Emberwright | Lv5 | Soldier | 39 | 27.9% | 66 | 47.1% | 1.69 |
 | Silkcut | Lv1 | Soldier | 39 | 27.9% | 58 | 41.4% | 1.49 |
@@ -407,11 +407,11 @@ enemy max HP; best ability = 1.3–1.7× basic.
 | Ashblade | Lv5 | Cinder | 64 | 40.0% | 97 | 60.6% | 1.52 |
 | Longshot | Lv1 | Cinder | 44 | 27.5% | 66 | 41.2% | 1.50 |
 | Longshot | Lv5 | Cinder | 54 | 33.8% | 81 | 50.6% | 1.50 |
-| Hearthkeeper | Lv1 | Cinder | 43 | 26.9% | 57 | 35.6% | 1.33 |
+| Hearthkeeper | Lv1 | Cinder | 43 | 26.9% | 56 | 35.0% | 1.30 |
 | Hearthkeeper | Lv5 | Cinder | 48 | 30.0% | 72 | 45.0% | 1.50 |
-| Emberwright | Lv1 | Cinder | 42 | 26.2% | 58 | 36.2% | 1.38 |
-| Emberwright | Lv5 | Cinder | 47 | 29.4% | 73 | 45.6% | 1.55 |
-| Silkcut | Lv1 | Cinder | 47 | 29.4% | 69 | 43.1% | 1.47 |
+| Emberwright | Lv1 | Cinder | 43 | 26.9% | 58 | 36.2% | 1.35 |
+| Emberwright | Lv5 | Cinder | 47 | 29.4% | 72 | 45.0% | 1.53 |
+| Silkcut | Lv1 | Cinder | 47 | 29.4% | 70 | 43.8% | 1.49 |
 | Silkcut | Lv5 | Cinder | 60 | 37.5% | 90 | 56.2% | 1.50 |
 
 All 20 rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
