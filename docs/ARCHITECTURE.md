@@ -264,3 +264,4 @@ the HUD reads; the town scene emits progress events; the audio layer listens onl
 | `story:flag` | `{ flag }` | story scene |
 | `money:change` | `{ delta, total }` | state |
 | `audio:track` | `{ track }` | audio layer (consumed only) |
+
