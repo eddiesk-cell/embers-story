@@ -215,7 +215,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Mend | Active | 80 | 6 | 0 | 1–5 | 0 | 3 | 110 | Holy | — | 0 | — | Heal one ally. |
 | Cleanse | Active | 120 | 6 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 0 | — | Heal one ally and remove all bad statuses. |
 | Ward | Active | 150 | 8 | 0 | 1–5 | 1 | 3 | 0 | Holy | Protect 3 | 0 | — | Area: grants Protect to all allies in radius 1. |
-| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 110 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
+| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
 | Renewal | Active | 350 | 16 | 40 | 0–6 | 2 | 4 | 100 | Holy | Regen 3 | 0 | — | Delayed area heal-over-time: heals 100 power on entry and 40 per turn for 3 turns. |
 | Last Rite | Active | 400 | 22 | 0 | 1–5 | 0 | 3 | 0 | Holy | Revive | 0 | — | Revive a KO'd ally at 50% HP; costs MP even on failure. |
 | Aegis Call | Reaction | 250 | 0 | 0 | 1–4 | 0 | 3 | 0 | Holy | Protect 2 | 0 | — | When an ally within 4 is KO'd, grant that ally Protect 2 before the KO check. Once per battle. |
@@ -225,12 +225,12 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Ember Bolt | Active | 80 | 5 | 0 | 1–5 | 0 | 2 | 100 | Fire | — | 0 | — | Single-target Fire damage. |
+| Ember Bolt | Active | 80 | 5 | 0 | 1–5 | 0 | 2 | 160 | Fire | — | 0 | — | Single-target Fire damage. |
 | Emberflare | Active | 200 | 11 | 0 | 1–5 | 1 | 2 | 105 | Fire | Burn 3 | 0 | — | Area Fire burst, may Burn. |
 | Cinder Wall | Active | 250 | 13 | 30 | 1–6 | 2 | 3 | 60 | Fire | — | 0 | — | Delayed: leaves a 2-tile-radius wall of fire for 3 turns; units entering take 60 Fire damage and Burn. |
 | Frost Lance | Active | 250 | 12 | 0 | 1–5 | 0 | 2 | 130 | Ice | Slow 2 | 0 | — | Ice damage that Slows. |
 | Gale Thrust | Active | 300 | 14 | 0 | 1–4 | 1 | 2 | 110 | Bolt | — | 2 | — | Bolt burst that knocks the target back 2 tiles. |
-| Emberfall | Active | 450 | 26 | 60 | 0–7 | 3 | 4 | 105 | Fire | Burn 4 | 0 | 1.5 | Delayed heavy strike: after 60 ticks, 105 Fire damage in radius 3, high Burn chance. |
+| Emberfall | Active | 450 | 26 | 60 | 0–7 | 3 | 4 | 340 | Fire | Burn 4 | 0 | 1.5 | Delayed heavy strike: after 60 ticks, 340 Fire damage in radius 3, high Burn chance. |
 | Heat Shell | Reaction | 250 | 0 | 0 | 0 | 1 | 0 | 70 | Fire | — | 0 | — | When hit in melee, the attacker takes 70 Fire damage. Once per turn. |
 | Kindled Blood | Support | 300 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit's Fire abilities cost 3 less MP and have +10 power; the team takes 5 less damage from Burn ticks. |
 
@@ -243,7 +243,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Shadow Step | Active | 200 | 8 | 0 | 1–4 | 0 | 2 | 0 | Neutral | Haste 2 | 0 | — | Teleport to an empty tile within 4 and gain Haste 2. |
 | Fan of Knives | Active | 300 | 13 | 0 | 1–2 | 2 | 1 | 90 | Neutral | — | 0 | — | Hits every target in radius 2 around Silkcut. |
 | Shadowbind | Active | 350 | 15 | 0 | 1–5 | 0 | 2 | 80 | Dark | Stop 1 | 0 | — | Dark damage; target's CT resets to 0. |
-| Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 150 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
+| Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 160 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
 | Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slower the caster 2 turns. Once per turn. |
 | Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra mark (once per battle). |
 
