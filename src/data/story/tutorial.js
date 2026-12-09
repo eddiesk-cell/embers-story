@@ -13,7 +13,7 @@ const TUTORIAL = [
 
 TUTORIAL.autoreviveHpPercent = 30;
 TUTORIAL.autoreviveUses = 1;
-TUTORIAL.canLoseDuring = 'T1-T8';
+TUTORIAL.cannotLoseDuring = 'T1-T8';
 TUTORIAL.doneFlagAfter = 'T9';
 
 export { TUTORIAL };
