@@ -9,6 +9,7 @@ import { PALETTE, grade } from '../../art/palette.js';
 // shortcut: GDD §12 names terrain kinds only; ids here follow src/battle/grid.js COST keys.
 const TILE = (terrain, h = 0, blocked = false) => ({ terrain, h, blocked });
 
+// GDD §2 heights in half-blocks (integers); renderer heights = h * 0.5 world units (ART §2).
 const tiles = Array.from({ length: 14 }, (_, y) =>
   Array.from({ length: 14 }, (_, x) => TILE('grass', x < 6 ? 1 : 2, false)));
 
@@ -23,8 +24,10 @@ for (let x = 6; x <= 7; x++) {
   tiles[11][x] = TILE('shallowwater', 0, false);
 }
 
-// 4 rock obstacles (blocked, height 1.5 — jumpable per GDD §2).
-for (const [x, y] of [[2, 3], [3, 11], [9, 2], [12, 6]]) tiles[y][x] = TILE('stone', 1.5, true);
+// 4 rock obstacles (blocked; height 2 half-blocks for drawing).
+for (const [x, y] of [[2, 3], [3, 11], [9, 2], [12, 6]]) tiles[y][x] = TILE('stone', 2, true);
+
+const heights = tiles.map((row) => row.map((t) => t.h * 0.5));
 
 // Palette bias per ART.md §1: dusk grade (grade-b3 tint #ffb090, exp 0.95, fog 0.015).
 const palette = {
@@ -42,7 +45,7 @@ export const B3 = {
   size: [14, 14],
   w: 14, h: 14,
   tiles,
-  heights: tiles,
+  heights,
   terrain: 'grass',
   palette,
   partyStart: [
@@ -51,6 +54,12 @@ export const B3 = {
     { id: 'marrow', name: 'Marrow', job: 'Hearthkeeper', start: { x: 0, y: 8 } },
     { id: 'wren', name: 'Wren', job: 'Guest', start: { x: 2, y: 7 }, guest: true,
       move: 5, jump: 2, hp: 60, attacks: false },
+  ],
+  // Spare starts: every tile of the party-spread rectangle 0,6-1,9 not used by a
+  // named member (row order); the battle scene places recruits here.
+  spareStarts: [
+    { x: 0, y: 6 }, { x: 0, y: 9 },
+    { x: 1, y: 6 }, { x: 1, y: 8 }, { x: 1, y: 9 },
   ],
   enemies: [
     { id: 'compact-soldier', name: 'Compact Soldier', lv: 4, n: 1, start: { x: 10, y: 3 } },
