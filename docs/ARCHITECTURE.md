@@ -221,3 +221,4 @@ One object, created by `src/core/state.js#newState()`, held by `getState()`. Exa
 Each unit (`party[i]`):
 ```js
 { id: "seryn", name: "Seryn", job: "ashblade",
+  level: 1, exp: 0,
