@@ -1,13 +1,17 @@
 // m-data-maps-b1 — B1 tutorial skirmish: village outskirts, dawn (GDD §12 B1).
 // Map 12x12. tiles[y][x].h in half-blocks (integers, GDD §2): ledge 4,5-6,5 h 2,
 // haystacks 2,8 / 8,3 / 9,9 h 2 blocked, shallow water 10,6. heights[y][x] = tiles[y][x].h * 0.5
-// (world units, ART §2). Party: Seryn 1,6; Tomas 1,7; Mother Heslop 0,6.
+// (plain numbers, world units, ART §2); kinds[y][x] = ART §2 render kind (road->dirt, hay->sand,
+// shallowwater->water). Party: Seryn 1,6; Tomas 1,7; Mother Heslop 0,6.
 // Enemies: 3x Compact Soldier Lv1 at 8,4 / 9,6 / 7,9. Reward 300 marks / 120 EXP / 60 JP.
 import { makeRng } from '../../core/rng.js';
 import { PALETTE, grade } from '../../art/palette.js';
 
 // shortcut: GDD §12 names terrain kinds only; terrain ids here follow src/battle/grid.js COST keys.
 const TILE = (terrain, h = 0, blocked = false) => ({ terrain, h, blocked });
+
+// Reviewer rule: render kind per ART §2 (terrain.js reads {size, heights, kinds}).
+const KIND = { road: 'dirt', stone: 'stone', hay: 'sand', shallowwater: 'water', deepwater: 'water', wood: 'dirt', bridge: 'dirt', rubble: 'stone', rock: 'stone', torch: 'stone', lava: 'lava', grass: 'grass', moss: 'moss', sand: 'sand' };
 
 const tiles = Array.from({ length: 12 }, (_, y) =>
   Array.from({ length: 12 }, (_, x) => TILE('road', 0, false)));
@@ -35,13 +39,14 @@ export const B1 = {
   size: [12, 12],
   w: 12, h: 12,
   tiles,
-  heights: tiles.map(row => row.map(t => ({ ...t, h: t.h * 0.5 }))),
+  heights: tiles.map(row => row.map(t => t.h * 0.5)),
+  kinds: tiles.map(row => row.map(t => KIND[t.terrain])),
   terrain: 'grass',
   palette,
   partyStart: [
     { id: 'seryn', name: 'Seryn', job: 'Ashblade', start: { x: 1, y: 6 } },
     { id: 'tomas', name: 'Tomas', job: 'Ashblade', start: { x: 1, y: 7 } },
-    { id: 'heslop', name: 'Mother Heslop', job: 'Hearthkeeper', start: { x: 0, y: 6 } },
+    { id: 'heslop', name: 'Mother Heslop', job: 'Emberwright', start: { x: 0, y: 6 } },
   ],
   enemies: [
     { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 8, y: 4 } },
