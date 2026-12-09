@@ -135,13 +135,88 @@ test('GDD §2 no corner cutting: blocked diagonally, AI does not squeeze through
   }
 });
 
-// GDD §8 Boss — phase 2 at HP <= 60% (156/260): speed +6, summons; AI still acts.
-test('GDD §8 Hollow Warden phase 2 trigger HP<=60%: returns an action, does not crash', () => {
-  const boss = { id: 'boss', kind: 'Hollow Warden', side: 'enemy', hp: 150, maxHp: 260, mp: 120, maxMp: 120,
-    x: 7, y: 2, move: 5, jump: 3, rngMin: 1, rngMax: 6, ai: 'Boss script', phase: 2 };
-  const p = U({ x: 7, y: 8, side: 'player' });
-  const a = chooseAction(S([boss, p]), boss);
-  assert.ok(['move', 'attack', 'ability', 'wait'].includes(a.kind));
+// GDD §8 Emberwolf — Flanker: pathfinds to the tile behind its target and attacks the back.
+test('GDD §8 Emberwolf Flanker: moves to the tile behind the target, not adjacent-front', () => {
+  const e = { id: 'wolf', kind: 'Emberwolf', side: 'enemy', hp: 62, maxHp: 62, mp: 0, maxMp: 0,
+    x: 8, y: 4, move: 6, jump: 4, rng: 1, ai: 'Flanker' };
+  // player at 5,5 facing north; the back tile is 5,6 (opposite facing)
+  const p = U({ x: 5, y: 5, side: 'player', facing: 'N' });
+  const map = { w: 12, h: 12, height: () => 0 };
+  const a = chooseAction(S([e, p], { map }), e);
+  assert.equal(a.kind, 'move');
+  const dist = Math.abs(a.to.x - p.x) + Math.abs(a.to.y - p.y);
+  assert.ok(dist <= 1, 'ends adjacent to target');
+  // must land on the back tile (5,6), not the front (5,4)
+  assert.deepEqual({ x: a.to.x, y: a.to.y }, { x: 5, y: 6 }, 'lands on the tile behind the target');
+});
+
+// GDD §8 Ash Wraith — Aggressive: Chill Touch (Ice) first action of battle, then melee if adjacent.
+test('GDD §8 Ash Wraith: first action of battle is Chill Touch, not melee', () => {
+  const e = { id: 'wraith', kind: 'Ash Wraith', side: 'enemy', hp: 58, maxHp: 58, mp: 26, maxMp: 26,
+    x: 8, y: 4, move: 5, jump: 4, rngMin: 1, rngMax: 4, ai: 'Aggressive',
+    abilities: [{ name: 'Chill Touch', mp: 0, power: 100, rngMin: 1, rngMax: 1, target: 'enemy', status: 'Slow 2' }] };
+  const p = U({ x: 7, y: 4, side: 'player' });
+  const a = chooseAction(S([e, p], { firstTurn: true }), e);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Chill Touch');
+});
+
+// GDD §8 Ash Wraith — after its first action, melee if adjacent (no Chill Touch spam).
+test('GDD §8 Ash Wraith: after first action and adjacent, melee attack', () => {
+  const e = { id: 'wraith', kind: 'Ash Wraith', side: 'enemy', hp: 58, maxHp: 58, mp: 26, maxMp: 26,
+    x: 8, y: 4, move: 5, jump: 4, rngMin: 1, rngMax: 4, ai: 'Aggressive',
+    abilities: [{ name: 'Chill Touch', mp: 0, power: 100, rngMin: 1, rngMax: 1, target: 'enemy', status: 'Slow 2' }] };
+  const p = U({ x: 7, y: 4, side: 'player' });
+  const a = chooseAction(S([e, p], { firstTurn: false }), e);
+  assert.equal(a.kind, 'attack');
+  assert.equal(a.target, p);
+});
+
+// GDD §8 Bridge Troll — Area blocker: holds a chokepoint; Ground Slam (radius 1) when 2+ units in radius.
+test('GDD §8 Bridge Troll: holds chokepoint tile when no unit is in radius 1', () => {
+  const e = { id: 'troll', kind: 'Bridge Troll', side: 'enemy', hp: 140, maxHp: 140, mp: 0, maxMp: 0,
+    x: 6, y: 4, move: 4, jump: 2, rng: 1, ai: 'Area blocker', holdTile: { x: 6, y: 4 },
+    abilities: [{ name: 'Ground Slam', mp: 0, power: 120, rngMin: 1, rngMax: 1, rad: 1 }] };
+  const p = U({ x: 10, y: 4, side: 'player' }); // far away
+  const a = chooseAction(S([e, p]), e);
+  assert.equal(a.kind, 'wait');
+});
+
+// GDD §8 Bridge Troll — Ground Slam when a unit is within radius 1 (troll at 6,4; player at 6,3 = dist 1).
+test('GDD §8 Bridge Troll: uses Ground Slam when a unit is within radius 1', () => {
+  const e = { id: 'troll', kind: 'Bridge Troll', side: 'enemy', hp: 140, maxHp: 140, mp: 0, maxMp: 0,
+    x: 6, y: 4, move: 4, jump: 2, rng: 1, ai: 'Area blocker', holdTile: { x: 6, y: 4 },
+    abilities: [{ name: 'Ground Slam', mp: 0, power: 120, rngMin: 1, rngMax: 1, rad: 1 }] };
+  const p = U({ x: 6, y: 3, side: 'player' });
+  const a = chooseAction(S([e, p]), e);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Ground Slam');
+  assert.equal(a.target, p);
+});
+
+// GDD §8 Ember Sentinel — Aggressive: Emberflare on clusters (2+ enemies clustered in radius 1), melee otherwise.
+test('GDD §8 Ember Sentinel: Emberflare when 2+ party units stand in its radius', () => {
+  const e = { id: 'sent', kind: 'Ember Sentinel', side: 'enemy', hp: 120, maxHp: 120, mp: 40, maxMp: 40,
+    x: 8, y: 4, move: 4, jump: 2, rngMin: 1, rngMax: 4, ai: 'Aggressive',
+    abilities: [{ name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 }] };
+  // two party units both within radius 1 of the sentinel at 8,4
+  const p1 = U({ x: 7, y: 4, side: 'player' });
+  const p2 = U({ x: 8, y: 3, side: 'player' });
+  const a = chooseAction(S([e, p1, p2]), e);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Emberflare');
+});
+
+// GDD §8 Ember Sentinel — melee otherwise (only one unit in radius, rest out of Emberflare range).
+test('GDD §8 Ember Sentinel: melee when only one unit is in range', () => {
+  const e = { id: 'sent', kind: 'Ember Sentinel', side: 'enemy', hp: 120, maxHp: 120, mp: 40, maxMp: 40,
+    x: 8, y: 4, move: 4, jump: 2, rngMin: 1, rngMax: 4, ai: 'Aggressive',
+    abilities: [{ name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 }] };
+  const p1 = U({ x: 7, y: 4, side: 'player' }); // adjacent, in radius
+  const p2 = U({ x: 2, y: 4, side: 'player' }); // distance 6, beyond rngMax 5
+  const a = chooseAction(S([e, p1, p2]), e);
+  assert.equal(a.kind, 'attack');
+  assert.equal(a.target, p1);
 });
 
 // Edge: no living enemies other than this one and no players -> must not crash, returns wait.
