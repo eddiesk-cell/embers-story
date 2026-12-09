@@ -207,7 +207,7 @@ test('GDD §8 Bridge Troll: melee attack when only one player is adjacent', () =
   assert.equal(a.target, p);
 });
 
-// GDD §8 Ember Sentinel — Aggressive: Emberflare on clusters (2+ enemies clustered in radius 1), melee otherwise.
+// GDD §8 Ember Sentinel — Aggressive: Emberflare on clusters (2+ party units clustered in radius 1), melee otherwise.
 test('GDD §8 Ember Sentinel: Emberflare when 2+ party units stand in its radius', () => {
   const e = { id: 'sent', kind: 'Ember Sentinel', side: 'enemy', hp: 120, maxHp: 120, mp: 40, maxMp: 40,
     x: 8, y: 4, move: 4, jump: 2, rngMin: 1, rngMax: 4, ai: 'Aggressive',
@@ -218,6 +218,14 @@ test('GDD §8 Ember Sentinel: Emberflare when 2+ party units stand in its radius
   const a = chooseAction(S([e, p1, p2]), e);
   assert.equal(a.kind, 'ability');
   assert.equal(a.ability, 'Emberflare');
+  // a.at is a tile 1..5 from the sentinel whose radius-1 blast covers both p1 and p2
+  const d = Math.abs(a.at.x - e.x) + Math.abs(a.at.y - e.y);
+  assert.ok(d >= 1 && d <= 5, `at must be 1..5 from sentinel, got ${d} -> (${a.at.x},${a.at.y})`);
+  for (const p of [p1, p2]) {
+    const pd = Math.abs(a.at.x - p.x) + Math.abs(a.at.y - p.y);
+    assert.ok(pd <= 1, `blast radius 1 from (${a.at.x},${a.at.y}) must cover (${p.x},${p.y})`);
+  }
+  assert.ok(a.target === p1 || a.target === p2, 'target must be one of the clustered units');
 });
 
 // GDD §8 Ember Sentinel — melee otherwise (only one unit in radius, rest out of Emberflare range).
@@ -314,12 +322,36 @@ test('GDD §8 Hollow Warden leash: move stays within 2 tiles of its gate', () =>
   }
 });
 
-// Edge: dead enemy units are ignored for target scoring.
+// Edge: dead enemy units are ignored for target scoring. A turn is move AND act (GDD §1): the engine calls
+// chooseAction twice — first a move toward the nearest living unit, then the act from the new tile.
 test('Edge: KO units are ignored as targets', () => {
   const e = soldier(5, 5);
   const dead = U({ x: 6, y: 5, hp: 0, side: 'player' });
   const alive = U({ x: 3, y: 5, hp: 5, side: 'player' });
-  const a = chooseAction(S([e, dead, alive]), e);
-  assert.equal(a.kind, 'attack');
-  assert.equal(a.target, alive);
+  const first = chooseAction(S([e, dead, alive]), e);
+  assert.equal(first.kind, 'move');
+  assert.deepEqual({ x: first.to.x, y: first.to.y }, { x: 4, y: 5 }, 'moves adjacent to alive, never toward dead');
+  e.x = first.to.x; e.y = first.to.y; e.moved = true;
+  const second = chooseAction(S([e, dead, alive]), e);
+  assert.equal(second.kind, 'attack');
+  assert.equal(second.target, alive);
+});
+
+// Edge: out of range never attacks — the turn is move toward the target (GDD §1 move AND act).
+test('Edge: out of range means move, not attack', () => {
+  const e = soldier(5, 5);
+  const p = U({ x: 8, y: 5, side: 'player' }); // 3 tiles away, range 1
+  const a = chooseAction(S([e, p]), e);
+  assert.equal(a.kind, 'move');
+  assert.notEqual(a.kind, 'attack');
+});
+
+// Edge: no second move — already moved, still out of range -> wait, facing the player (east).
+test('Edge: already moved and out of range means wait facing the target', () => {
+  const e = soldier(5, 5);
+  e.moved = true;
+  const p = U({ x: 8, y: 5, side: 'player' }); // still 3 tiles away
+  const a = chooseAction(S([e, p]), e);
+  assert.equal(a.kind, 'wait');
+  assert.equal(a.facing, 'E');
 });
