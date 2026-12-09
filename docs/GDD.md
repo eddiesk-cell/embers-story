@@ -158,11 +158,11 @@ Stat ceilings at level 10 (base + 9 × growth):
 
 | Job | PA | MA | PAD | MAD | HP | MP | Spd |
 |---|---|---|---|---|---|---|---|
-| Ashblade | 84 | 31 | 91 | 48 | 143 | 30 | 21 |
-| Longshot | 79 | 29 | 71 | 46 | 115 | 30 | 34 |
+| Ashblade | 102 | 31 | 91 | 48 | 143 | 30 | 21 |
+| Longshot | 93 | 29 | 71 | 46 | 115 | 30 | 34 |
 | Hearthkeeper | 43 | 94 | 58 | 88 | 100 | 103 | 22 |
 | Emberwright | 45 | 98 | 56 | 75 | 89 | 116 | 23 |
-| Silkcut | 84 | 33 | 73 | 50 | 113 | 43 | 47 |
+| Silkcut | 102 | 33 | 73 | 50 | 113 | 43 | 47 |
 
 Starting party: **Seryn** (Ashblade, the hero) from the start. **Tomas** (Ashblade, player-controlled) and
 **Mother Heslop** (Emberwright, player-controlled) fight in B1 only; Tomas stays in town afterwards.
