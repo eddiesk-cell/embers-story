@@ -14,5 +14,5 @@ export const S7 = [
   { speaker: 'Seryn', expression: 'neutral', text: 'I know, Tomas. I\'m holding it.' },
   { speaker: 'Narrator', expression: 'neutral', text: 'The band stands watch over the flame. The fire is loose in the world.' },
   { speaker: 'Hollow Warden', expression: 'neutral', direction: 'far away, echo', text: 'Tend it well. Something older is waking.' },
-  { speaker: 'Narrator', expression: 'neutral', text: 'The fire is loose in the world. Now it must be kept.' },
+  { speaker: 'Narrator', expression: 'neutral', text: 'END OF CHAPTER ONE.' },
 ];
