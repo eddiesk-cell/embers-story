@@ -143,8 +143,8 @@ Null: takes 0. Immune: takes 0 and gains no status from it.
 
 ## 4. Jobs
 
-Exactly 5 jobs exist in Chapter 1. Any unit may switch to any job it has enough JP for (§9). Switching
-resets CT to 0 and clears job-scoped buffs.
+Exactly 5 jobs exist in Chapter 1. Any unit may switch to any job at any time in the town party menu, for
+free, outside battle (§9). Switching resets CT to 0 and clears job-scoped buffs.
 
 | Job | Role | Base stats (Lv1) | Growth per level (PA/MA/PAD/MAD/HP/MP/Spd) | Move | Jump | Equipment |
 |---|---|---|---|---|---|---|
@@ -185,7 +185,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Cleave | Active | 100 | 6 | 0 | 1 | 1 | 1 | 130 | Neutral | — | 0 | — | Hits the target and one adjacent tile. |
-| Guard Break | Active | 150 | 8 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 3 | 0 | — | Low damage, cuts target PAD 25% for 3 turns. |
+| Guard Break | Active | 150 | 8 | 0 | 1 | 0 | 1 | 100 | Neutral | PAD −25% 3 | 0 | — | Low damage, cuts target PAD 25% for 3 turns. |
 | Ember Cleave | Active | 250 | 12 | 0 | 1 | 1 | 1 | 150 | Fire | — | 0 | — | Cleave that deals Fire damage and may Burn. |
 | Bulwark Slam | Active | 300 | 14 | 0 | 1–2 | 1 | 1 | 120 | Neutral | — | 1 | — | Jumps to a tile 2 away, hits its area, knocks back 1. |
 | Second Wind | Active | 200 | 10 | 0 | 0 | 0 | 0 | 30% max HP | Neutral | Haste 2 | 0 | — | Self-heal and gain Haste for 2 turns. |
@@ -245,14 +245,18 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Shadowbind | Active | 350 | 15 | 0 | 1–5 | 0 | 2 | 80 | Dark | Stop 1 | 0 | — | Dark damage; target's CT resets to 0. |
 | Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 160 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
 | Hour of Reckoning | Active | 500 | 26 | 0 | 1 | 0 | 1 | 230 | Dark | — | 0 | 2.5 | Silkcut ultimate: single strike at 230 power; always crits if the target is below 50% HP. |
-| Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slower the caster 2 turns. Once per turn. |
+| Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slow the caster 2 turns. Once per turn. |
 | Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra mark (once per battle). |
 
-**Ability learn rules.** An ability is learned once its JP cost is paid; it is then permanently owned by
-that unit and usable in ANY job that lists the ability's job tag as allowed. Job tags: Ashblade abilities
-are usable by Ashblade and Silkcut; Longshot by Longshot and Silkcut; Hearthkeeper by Hearthkeeper; Emberwright by
-Emberwright and Hearthkeeper; Silkcut by Silkcut and Ashblade. A unit may have 8 equipped at once (6 active +
-1 reaction + 1 support); unequipped learned abilities stay learnable and re-equippable free.
+**Ability learn rules.** JP is earned into the unit's **current job**: the job the unit holds when the EXP
+is gained. A unit learns a job's abilities with that job's JP — the abilities of its current job are
+learned from that job's JP pool. Learning is manual in the party menu, costs the listed JP, and is
+permanent; the learned abilities stay with the unit even after it switches jobs.
+
+In battle a unit equips: the learned **actives** of its current job, plus the learned actives of **one
+secondary job** (the player chooses it in the party menu), plus **one** learned reaction and **one** learned
+support, which may come from any job. Unequipped learned abilities stay learnable and can be re-equipped
+free.
 
 ## 6. Status effects
 
