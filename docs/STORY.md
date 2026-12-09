@@ -16,7 +16,7 @@ names for the roles the GDD refers to as Hero, Recruit 1/2/3, Guest, Boss.
 - **The Cindren Compact** — the Ashwarden war machine: heavy infantry, crossbows and war-priests.
 - **The Freehearth League** — towns and villages that keep their own hearths. Poorly armed, brave.
 - **The Kindled** — creatures stirred awake by raw ember-light: emberwolves, cinder crawlers,
-  ash-ghounds. They fight for whoever's fire burns brightest.
+  ash-hounds. They fight for whoever's fire burns brightest.
 - The chapter covers one season's worst month: the Compact has taken Ashvale's ember and is
   marching on the Freehearth villages along the river road.
 - Themes: what fire costs, who is allowed to hold it, and the difference between guarding a
@@ -68,7 +68,8 @@ Voice: "They gave me away. I will keep what is given to no one."
 
 **Minor characters**
 - **Mother Heslop** — the hearth-keeper of Ashvale, age 70. Tends the last ember in the village.
-- **Tomas** — Seryn's brother, a militiaman of Ashvale, age 24. Warm, reckless, dies in the opening loss.
+- **Tomas** — Seryn's brother, a militiaman of Ashvale, age 24. Warm, reckless, wounded in B1;
+  stays in Redwells to guard the town. Alive; greets the band at the ending.
 - **Old Garren** — Redwells' smith, age 60. Gruff, keeps the Freehearth armory, sells the band their steel.
 - **The Courier** — a hooded rider of the Freehearth League who carries news between towns.
 
@@ -117,13 +118,25 @@ needs `grin`; the Hollow Warden needs `neutral, angry, sad` only — its face ne
 - **The Courier (minor)** — skin #8D5524; hair black #1C1C1C (hidden under hood); eyes brown #5A3820;
   face hidden in shadow, only mouth visible; marks: none; outfit: league cloak #3F5D3A, dust-grey
   travel wraps #6B6560.
+- **Compact soldier (generic)** — helmet iron-grey #4A4F55 covering the head; face entirely in
+  shadow, no features visible except the mouth; skin: shadow #1A1A1C; eyes: none (hidden); marks:
+  none; outfit: iron plate #3A3F45, ember-red tabard #7A2A22. Expressions needed: **neutral, angry,
+  surprised** (mouth-only — jaw drops for surprise, tightens for anger).
 
 Expression rendering note for the art agent: draw each expression as a variant of the same base
 head; only eyes, brows and mouth change. Keep 1-pixel outlines; no anti-aliasing.
 
+## Name pools
+
+For tavern recruits (randomly generated named units). 24 given names, mixed genders, same world
+style. Surnames are drawn from the town or region (e.g. "of Ashvale", "Redwells", "River-town").
+
+- Aldric, Bran, Cael, Doria, Edda, FJorn, Greta, Halvar, Ingrid, Jory, Kira, Leofric
+- Maren, Niall, Orla, Petyr, Quill, Rowan, Sigrid, Torval, Una, Varik, Wenda, Yorn
+
 ## Scenes
 
-Eight scenes: the opening (before B1), one between each battle, and the ending. Dialogue format:
+Seven scenes: the opening (before B1), one between each battle, and the ending. Dialogue format:
 `Speaker (expression): line`. Locations follow the chapter skeleton (biomes, the town, the world map).
 
 ### S1 — The Ember Taken
@@ -153,7 +166,7 @@ Mother Heslop (sad): Go on, girl. Hold the line.
 Seryn (neutral): I always do.
 Narrator (neutral): Battle B1 begins. The tutorial skirmish.
 
-### S2 — Ash and the Second Ember
+### S2 — Redwells, and the Road to the Ravine
 
 Location: town of Redwells — smithy yard, morning (town hub).
 Present: Seryn, Kestrel, Tomas (wounded, bandaged), Old Garren, Mother Heslop.
@@ -166,11 +179,11 @@ Tomas (angry): Then we take it back.
 Seryn (neutral): With what? Two of us and a militia spear.
 Old Garren (neutral): There's a forge in the river towns. Ash works there. Ember-touched.
 Kestrel (grin): The one who lit the whole quay when the Compact came asking?
-Old Garren (neutral): That one. Stubborn as mule. Kind as bread.
+Old Garren (neutral): That one. Stubborn as a mule. Kind as bread.
 Mother Heslop (sad): If the gate falls, the river towns fall with it.
 Seryn (neutral): Then we go to the gate. All of us.
-Tomas (sad): I'm coming too.
-Seryn (neutral): You're coming anywhere I say, brother.
+Tomas (neutral): I'm staying. Redwells needs hands and the wounded need someone.
+Seryn (neutral): Good. Guard the town, brother. That's an order.
 Kestrel (grin): I know every deer-path to the ravine. That's how we get there quiet.
 Old Garren (neutral): Take this. Sharpened yesterday. For whoever's brave enough.
 Seryn (neutral): I'll take it.
@@ -197,7 +210,27 @@ The Courier (neutral): She will. Then she'll thank you. They always do.
 Seryn (neutral): Move out. Dusk at the ford.
 Narrator (neutral): The world map opens. Travel east along the river road to the crossing.
 
-### S4 — The Burned Letter
+### S4 — The Deserter
+
+Location: world map — the river road, roadside camp (travel beat between B3 and B4).
+Present: Seryn, Kestrel, Marrow, Ash; Vess (arrives from the treeline).
+Staging: the band rests beside the campfire at map centre; Vess steps out of the dark at the east
+edge, hands open, showing the Compact seal on a chain. Kestrel nocks an arrow; Vess holds still.
+
+Narrator (neutral): A stranger walks out of the dark with both hands open.
+Vess (neutral): Compact deserter. The seal on my neck bought what it bought. I'm returning it.
+Kestrel (neutral): Lower the bow, bird. He's carrying the order's seal on his own neck.
+Ash (neutral): That's a forge-brand. That man worked the Compact's fires.
+Vess (neutral): I wrote the ration lists. Every name on them was a town I signed shut.
+Marrow (neutral): Then carry the rest of them. You look like you need bandages.
+Vess (neutral): There's a chapel two miles east. Draven's captain keeps a dispatch there —
+the one that undoes his story. I know the route. I know the keys.
+Seryn (neutral): Then we walk into that chapel together.
+Vess (neutral): You'd have a rogue. I've debts no one's collecting. Collect them here.
+Kestrel (grin): Four of us now. That's a band.
+Narrator (neutral): The world map opens. Travel east to the ruined chapel.
+
+### S5 — The Burned Letter
 
 Location: ruined chapel, night (after B4; story beat before B5).
 Present: Seryn, Kestrel, Marrow, Ash, Vess; Sister Ilyra (revealed, taken prisoner).
@@ -225,7 +258,7 @@ Vess (neutral): Then we go say hello. I know the gate keys. That's all you need 
 Marrow (neutral): Bandages packed. Whatever walks out of there, I'll be behind it.
 Narrator (neutral): The band rises. The road to the Ember Gate opens at dawn.
 
-### S5 — What the Gate Kept
+### S6 — What the Gate Kept
 
 Location: burning fortress gate, firelight (after B5; story beat before the ending).
 Present: Seryn, Kestrel, Marrow, Ash, Vess, Wren; the Hollow Warden (fallen, dimming).
@@ -247,12 +280,13 @@ Wren (neutral): The League's seal. For Ash. And the keepers' charter. For all of
 Seryn (neutral): Chapter one ends. The fire is loose in the world again.
 Narrator (neutral): Somewhere far away, a second ember answers — and something older wakes to it.
 
-### S6 — The Road Back (ending scene)
+### S7 — The Road Back (ending scene)
 
 Location: town of Redwells — hearth-shrine, night (chapter-end scene).
-Present: Seryn, Kestrel, Marrow, Ash, Vess, Wren, Mother Heslop, Old Garren, villagers.
+Present: Seryn, Kestrel, Marrow, Ash, Vess, Wren, Mother Heslop, Old Garren, Tomas, villagers.
 Staging: the band stands before the empty shrine; Mother Heslop holds the relit ember; villagers
-gather behind; Garren at the shrine's side; Wren steps forward with the charter scroll.
+gather behind; Tomas stands with the militia guard near the shrine's side; Wren steps forward
+with the charter scroll.
 
 Mother Heslop (neutral): The ember is lit again. Nine generations. One more dawn.
 Old Garren (neutral): The Forge-master's chariot came at dusk. The river towns stand.
@@ -262,10 +296,9 @@ Marrow (neutral): Ash, your hands. They're still glowing.
 Ash (neutral): It's the ember. It answers now. It'll always answer. That's the price.
 Vess (neutral): The Compact will come for it again. Draven doesn't surrender beliefs.
 Seryn (neutral): Then we'll be ready. We keep it ourselves, all of us, together.
-Mother Heslop (sad): Your brother would have liked this night, Seryn.
-Seryn (sad): He'd have claimed half the credit.
-Tomas (neutral) *(memory, off-screen)*: Told you. Hold the line. That's all any of us can do.
+Tomas (neutral): Told you. Hold the line. That's all any of us can do.
 Seryn (neutral): I know, Tomas. I'm holding it.
+Mother Heslop (neutral): He would have liked this night, all of them.
 Narrator (neutral): The band stands watch over the flame. The fire is loose in the world.
 Hollow Warden's voice *(far away, echo)*: Tend it well. Something older is waking.
 Narrator (neutral): END OF CHAPTER ONE.
@@ -351,26 +384,22 @@ Defeat:
 ### B4 — Ruined chapel (ruins at night; defeat the leader)
 
 Pre-battle:
-- Vess (neutral): The leader's in the nave. I know his route. I know his keys.
-- Seryn (neutral): Then we take the chapel. Quiet first, then loud.
-- Compact soldier (neutral): The chapel holds the dispatch. We hold the chapel.
-- Marrow (neutral): Everyone hold something today. Just not the same thing.
+Vess (neutral): The leader's in the nave. I know her route. I know her keys.
+Seryn (neutral): Then we take the chapel. Quiet first, then loud.
+Compact soldier (neutral): The chapel holds the dispatch. We hold the chapel.
+Vess (neutral): Everyone hold something today. Just not the same thing.
 
 Mid-battle triggers:
-- on the leader (Draven's captain) first spotted: Vess (neutral): That's the one who signed the ration list.
+- on the leader (Sister Ilyra) first spotted: Vess (neutral): That's the one who signed the ration list.
 - on Vess at half HP: Vess (neutral): Door's that way. I'm not going through it.
 - on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
-- on the leader below half HP: Compact captain (surprised): You're not supposed to be here.
-- on the leader's defeat: Vess (neutral): The dispatch is his. That's the confession.
+- on the leader below half HP: Ilyra (surprised): You're not supposed to be here.
+- on the leader's defeat: Vess (neutral): The dispatch is hers. That's the confession.
 
 Victory:
-- Vess (neutral): I carried this for nine years. Now I carry it for them.
-- Seryn (neutral): Read it to us. All of it.
-- Vess (neutral): "The embers are not fuel. The Gate is a door. Keep it shut."
-- Ilyra (neutral) *(revealed, taken)*: You read fast for a sergeant.
-- Ash (angry): The door is open. You let it open.
-- Ilyra (neutral): We opened what was given to us. That is all anyone was ever given.
-- Seryn (neutral): Then we close it. At the gate. At dawn.
+- Ilyra (sad): The dispatch was kept safe. I kept it safe.
+- Seryn (neutral): Then we carry it to the gate. At dawn.
+- Vess (neutral): The chapel's quiet now. Let's go.
 
 Defeat:
 - Vess (neutral): Back to the chapel doors. Rest. Then we try the door again.
@@ -381,25 +410,21 @@ Defeat:
 Pre-battle:
 - Ash (neutral): The gate's burning. Its fire answers mine. That's the price I carry.
 - Vess (neutral): Keys are mine. Gates open. Warden's a different problem.
-- Seryn (neutral): We open the gate. We take the ember. We tend it. That's the whole war.
+- Draven (neutral): I rationed the fire because it must be spent. I was wrong. Spend it well.
+- Draven (neutral): Wake it, old friend. I'll watch from the road.
 - Hollow Warden (neutral) *(from the gate)*: They gave me away. I will keep what is given to no one.
 - Kestrel (grin): Big stone. Big fire. Same as always — we pick it apart.
 
 Mid-battle triggers:
 - on the Warden's first phase break (phase 2): Hollow Warden (angry): You are keepers. Keepers trade. Keepers burn.
 - on the Warden's second phase break (phase 3): Hollow Warden (angry): I was tended once. Tended, and then traded.
-- on the Guest-equivalent (Wren) hurt: Wren (sad): The ember's warm. It likes you. That's good. That's good.
 - on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
 - on the Warden below a quarter HP: Hollow Warden (sad): ...you carry it gently. For keepers.
 
 Victory (costly):
-- Hollow Warden (sad): The door was never the gate. It was the keeping.
-- Seryn (neutral): Then we keep it. With you.
 - Hollow Warden (sad): Nine generations of keepers. I am the last. Take the ember. Tend it.
-- Marrow (neutral): Come with us. Rest is a good place to start.
+- Seryn (neutral): Then we keep it. With you.
 - Ash (sad): The ember's quiet now. It's waiting for someone kind.
-- Seryn (neutral): Then everyone's kind. That's the law now. Keepers, not owners.
-- Kestrel (grin): That's going on a banner.
 
 Defeat:
 - Hollow Warden (neutral): Come back when your fire is steadier. Keepers will return.
