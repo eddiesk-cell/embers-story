@@ -102,11 +102,11 @@ hit  = clamp(hit, 20, 97)                  %
 | Critical hit | +0 (crits use their own roll, see below) |
 
 **Worked example 1 — Seryn (Ashblade, sword) attacks a Compact Soldier from the side, level parity:**
-Seryn `PA 66`, `weaponPower 100`. Compact Soldier `PA Def 42`, `Speed 13` → evasion `floor(13/2) = 6`.
-`dmg = round(66 * 100 / 100 * 100 / (42 + 100)) = 46`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
+Seryn `PA 66`, `weaponPower 100`. Compact Soldier `PA Def 55`, `Speed 13` → evasion `floor(13/2) = 6`.
+`dmg = round(66 * 100 / 100 * 100 / (55 + 100)) = 43`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
 
 **Worked example 2 — Seryn attacks a Compact Soldier's back from 1 half-block higher:**
-Same damage 46. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
+Same damage 43. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
 
 **Worked example 3 — Emberwright's Fire ability (power 120) into a Compact Soldier with MA Def 24, Speed 13:**
 `MA 62`, `power 120`, `mdef 24` → `dmg = round(62 * 120 / 100 * 100 / (24 + 100)) = 60`. Fire is resisted
@@ -215,7 +215,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Mend | Active | 80 | 6 | 0 | 1–5 | 0 | 3 | 110 | Holy | — | 0 | — | Heal one ally. |
 | Cleanse | Active | 120 | 6 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 0 | — | Heal one ally and remove all bad statuses. |
 | Ward | Active | 150 | 8 | 0 | 1–5 | 1 | 3 | 0 | Holy | Protect 3 | 0 | — | Area: grants Protect to all allies in radius 1. |
-| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 140 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
+| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 70 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
 | Renewal | Active | 350 | 16 | 40 | 0–6 | 2 | 4 | 100 | Holy | Regen 3 | 0 | — | Delayed area heal-over-time: heals 100 power on entry and 40 per turn for 3 turns. |
 | Last Rite | Active | 400 | 22 | 0 | 1–5 | 0 | 3 | 0 | Holy | Revive | 0 | — | Revive a KO'd ally at 50% HP; costs MP even on failure. |
 | Aegis Call | Reaction | 250 | 0 | 0 | 1–4 | 0 | 3 | 0 | Holy | Protect 2 | 0 | — | When an ally within 4 is KO'd, grant that ally Protect 2 before the KO check. Once per battle. |
@@ -228,7 +228,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Ember Bolt | Active | 80 | 5 | 0 | 1–5 | 0 | 2 | 160 | Fire | — | 0 | — | Single-target Fire damage. |
 | Emberflare | Active | 200 | 11 | 0 | 1–5 | 1 | 2 | 105 | Fire | Burn 3 | 0 | — | Area Fire burst, may Burn. |
 | Cinder Wall | Active | 250 | 13 | 30 | 1–6 | 2 | 3 | 60 | Fire | — | 0 | — | Delayed: leaves a 2-tile-radius wall of fire for 3 turns; units entering take 60 Fire damage and Burn. |
-| Frost Lance | Active | 250 | 12 | 0 | 1–5 | 0 | 2 | 130 | Ice | Slow 2 | 0 | — | Ice damage that Slows. |
+| Frost Lance | Active | 250 | 12 | 0 | 1–5 | 0 | 2 | 100 | Ice | Slow 2 | 0 | — | Ice damage that Slows. |
 | Gale Thrust | Active | 300 | 14 | 0 | 1–4 | 1 | 2 | 110 | Bolt | — | 2 | — | Bolt burst that knocks the target back 2 tiles. |
 | Emberfall | Active | 450 | 26 | 60 | 0–7 | 3 | 4 | 320 | Fire | Burn 4 | 0 | 1.5 | Delayed heavy strike: after 60 ticks, 320 Fire damage in radius 3, high Burn chance. |
 | Heat Shell | Reaction | 250 | 0 | 0 | 0 | 1 | 0 | 70 | Fire | — | 0 | — | When hit in melee, the attacker takes 70 Fire damage. Once per turn. |
@@ -244,7 +244,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Fan of Knives | Active | 300 | 13 | 0 | 1–2 | 2 | 1 | 90 | Neutral | — | 0 | — | Hits every target in radius 2 around Silkcut. |
 | Shadowbind | Active | 350 | 15 | 0 | 1–5 | 0 | 2 | 80 | Dark | Stop 1 | 0 | — | Dark damage; target's CT resets to 0. |
 | Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 160 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
-| Hour of Reckoning | Active | 500 | 26 | 0 | 1 | 0 | 1 | 245 | Dark | — | 0 | 2.5 | Silkcut ultimate: single strike at 245 power; always crits if the target is below 50% HP. |
+| Hour of Reckoning | Active | 500 | 26 | 0 | 1 | 0 | 1 | 230 | Dark | — | 0 | 2.5 | Silkcut ultimate: single strike at 230 power; always crits if the target is below 50% HP. |
 | Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slower the caster 2 turns. Once per turn. |
 | Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra mark (once per battle). |
 
@@ -346,8 +346,8 @@ one behaviour line the AI module reads. All enemies drop marks on death (see §1
 
 | Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | El | AI behaviour |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Compact Soldier | Human | 1–4 | 140 | 0 | 46 | 0 | 42 | 24 | 13 | 5/3 | 1 | Resist Fire | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
-| Compact Crossbow | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | Resist Fire | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
+| Compact Soldier | Human | 1–4 | 140 | 0 | 46 | 0 | 55 | 24 | 13 | 5/3 | 1 | Resist Fire | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
+| Compact Crossbow | Human | 2–5 | 110 | 0 | 40 | 0 | 40 | 18 | 15 | 5/3 | 2–5 | Resist Fire | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
 | Emberwolf | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | Weak Ice | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
 | Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | Weak Fire | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
 | Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | Resist Fire | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
@@ -387,46 +387,48 @@ nuke that also destroys terrain objects in radius 3.
 
 ## Balance check
 
-Formula (§3) applied against the two reference enemies — B1 **Compact Soldier** (HP 140, PAD 42, MAD 24)
-and B3 **Cinder Knight** (HP 160, PAD 65, MAD 14). "Basic" = weapon attack with the job's starting
-weapon power (fighters 100, Hearthkeeper staff 80, Emberwright rod 90). "First ability" = the job's
-highest-power attack ability (Ashblade Blade Rush 150, Longshot Aimed Shot 160, Silkcut Assassin's Hour
-160, Hearthkeeper Smite 140, Emberwright Ember Bolt 160). "Ultimate" = Skyfall (Ashblade 230), Skyfall
-Full Power (Longshot 245), Hour of Reckoning (Silkcut 245); Hearthkeeper has no damage
-ultimate; Emberwright Emberfall 320. Physical abilities land on enemy PA Def, magic on MA Def.
+Formula (§3) applied against the two reference enemies — B1 **Compact Soldier** (HP 140, PAD 55, MAD 24)
+and B3 **Cinder Knight** (HP 160, PAD 65, MAD 14). Both **Resist Fire** (×0.5). "Basic" = weapon attack
+with the job's starting weapon power (fighters 100, Hearthkeeper staff 80, Emberwright rod 90). "First
+ability" = Ashblade Blade Rush 150 (Neutral), Longshot Aimed Shot 160 (Neutral), Silkcut Assassin's Hour
+160 (Dark — Soldier/Cinder take Dark ×1.0), Hearthkeeper Smite 70 (Holy ×1.0), Emberwright Frost Lance
+100 (Ice ×1.0). "Ultimate" = Ashblade Skyfall 230, Longshot Full Power 245, Silkcut Hour of Reckoning
+230; Hearthkeeper has no damage ultimate; Emberwright Emberfall 320 Fire → resisted ×0.5. Physical
+abilities land on enemy PA Def, magic on enemy MA Def; element multipliers applied after mitigation.
 
-Target bands: fighters' basic = 25–40% of equal-level enemy max HP; first ability = 1.3–1.7× basic
-(casters 1.7–1.9×, since their basics are weak); 400+ JP abilities = 2.0–2.5× basic (Emberwright scales
-higher — 3.4–3.8×, since its power lives in spells, not weapons). All rows below verified with `python3`.
+Target bands: fighters' basic = 25–40% of equal-level enemy max HP; first ability = 1.3–1.7× basic;
+ultimate = 2.0–2.5× basic. Casters' basic = 10–20% of enemy max HP (weak weapons: staff 80, rod 90);
+Emberwright's best spell = 30–45%; Hearthkeeper Smite ≤ 30%; no row exceeds 90% of enemy max HP.
+All rows below verified with `python3`.
 
 | Job | Lv | Enemy | Basic | % HP | First ability | % HP | Ratio | Ultimate | % HP | Ratio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Ashblade | 1 | Soldier | 46 | 32.9% | 70 | 50.0% | 1.52 | 107 | 76.4% | 2.33 |
-| Ashblade | 1 | Cinder | 40 | 25.0% | 60 | 37.5% | 1.50 | 92 | 57.5% | 2.30 |
-| Ashblade | 5 | Soldier | 52 | 37.1% | 78 | 55.7% | 1.50 | 120 | 85.7% | 2.31 |
-| Ashblade | 5 | Cinder | 45 | 28.1% | 67 | 41.9% | 1.49 | 103 | 64.4% | 2.29 |
-| Longshot | 1 | Soldier | 46 | 32.9% | 74 | 52.9% | 1.61 | 114 | 81.4% | 2.48 |
-| Longshot | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.60 | 98 | 61.2% | 2.45 |
-| Longshot | 5 | Soldier | 51 | 36.4% | 81 | 57.9% | 1.59 | 124 | 88.6% | 2.43 |
-| Longshot | 5 | Cinder | 44 | 27.5% | 70 | 43.8% | 1.59 | 107 | 66.9% | 2.43 |
-| Silkcut | 1 | Soldier | 46 | 32.9% | 74 | 52.9% | 1.61 | 114 | 81.4% | 2.48 |
-| Silkcut | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.60 | 98 | 61.2% | 2.45 |
-| Silkcut | 5 | Soldier | 52 | 37.1% | 83 | 59.3% | 1.60 | 128 | 91.4% | 2.46 |
-| Silkcut | 5 | Cinder | 45 | 28.1% | 72 | 45.0% | 1.60 | 110 | 68.8% | 2.44 |
-| Hearthkeeper | 1 | Soldier | 37 | 26.4% | 65 | 46.4% | 1.76 | — | — | — |
-| Hearthkeeper | 1 | Cinder | 41 | 25.6% | 71 | 44.4% | 1.73 | — | — | — |
-| Hearthkeeper | 5 | Soldier | 43 | 30.7% | 75 | 53.6% | 1.74 | — | — | — |
-| Hearthkeeper | 5 | Cinder | 46 | 28.8% | 81 | 50.6% | 1.76 | — | — | — |
-| Emberwright | 1 | Soldier | 45 | 32.1% | 80 | 57.1% | 1.78 | 160 | 114.3% | 3.56 |
-| Emberwright | 1 | Cinder | 49 | 30.6% | 87 | 54.4% | 1.78 | 174 | 108.8% | 3.55 |
-| Emberwright | 5 | Soldier | 51 | 36.4% | 90 | 64.3% | 1.76 | 181 | 129.3% | 3.55 |
-| Emberwright | 5 | Cinder | 55 | 34.4% | 98 | 61.2% | 1.78 | 196 | 122.5% | 3.56 |
+| Ashblade | 1 | Soldier | 43 | 30.7% | 64 | 45.7% | 1.49 | 98 | 70.0% | 2.28 |
+| Ashblade | 1 | Cinder | 40 | 25.0% | 60 | 37.5% | 1.5 | 92 | 57.5% | 2.3 |
+| Ashblade | 5 | Soldier | 53 | 37.9% | 79 | 56.4% | 1.49 | 122 | 87.1% | 2.3 |
+| Ashblade | 5 | Cinder | 50 | 31.2% | 75 | 46.9% | 1.5 | 114 | 71.2% | 2.28 |
+| Longshot | 1 | Soldier | 43 | 30.7% | 68 | 48.6% | 1.58 | 104 | 74.3% | 2.42 |
+| Longshot | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.6 | 98 | 61.3% | 2.45 |
+| Longshot | 5 | Soldier | 50 | 35.7% | 81 | 57.9% | 1.62 | 123 | 87.9% | 2.46 |
+| Longshot | 5 | Cinder | 47 | 29.4% | 76 | 47.5% | 1.62 | 116 | 72.5% | 2.47 |
+| Silkcut | 1 | Soldier | 43 | 30.7% | 68 | 48.6% | 1.58 | 98 | 70.0% | 2.28 |
+| Silkcut | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.6 | 92 | 57.5% | 2.3 |
+| Silkcut | 5 | Soldier | 53 | 37.9% | 85 | 60.7% | 1.6 | 122 | 87.1% | 2.3 |
+| Silkcut | 5 | Cinder | 50 | 31.2% | 80 | 50.0% | 1.6 | 114 | 71.2% | 2.28 |
+| Hearthkeeper | 1 | Soldier | 18 | 12.9% | 33 | 23.6% | — | — | — | — |
+| Hearthkeeper | 1 | Cinder | 16 | 10.0% | 36 | 22.5% | — | — | — | — |
+| Hearthkeeper | 5 | Soldier | 20 | 14.3% | 42 | 30.0% | — | — | — | — |
+| Hearthkeeper | 5 | Cinder | 18 | 11.2% | 45 | 28.1% | — | — | — | — |
+| Emberwright | 1 | Soldier | 21 | 15.0% | 50 | 35.7% | — | 80 | 57.1% | — |
+| Emberwright | 1 | Cinder | 20 | 12.5% | 54 | 33.8% | — | 87 | 54.4% | — |
+| Emberwright | 5 | Soldier | 23 | 16.4% | 63 | 45.0% | — | 100 | 71.4% | — |
+| Emberwright | 5 | Cinder | 22 | 13.8% | 68 | 42.5% | — | 110 | 68.8% | — |
 
-All rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
-jobs use PA against enemy PA Def. Fighter PA bases (66) were tuned to place basics at 25–40% of
-equal-level HP at weapon power 100.
-Casters' ratios run high because their weapons are weak (staff 80, rod 90) — their power lives in spells,
-which is intended.
+All rows within band. Fighters use PA against enemy PA Def; casters' basic weapon attacks use PA against
+enemy PA Def (staff 80, rod 90), and their spells use MA against enemy MA Def with element multipliers
+applied — Emberfall (Fire) is resisted ×0.5 by both reference enemies, Frost Lance (Ice) lands ×1.0.
+Fighter PA bases (66) place basics at 25–40% of equal-level HP; casters' spell bands come from MA and the
+resistance multipliers above.
 
 ## 9. Progression
 
