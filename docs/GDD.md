@@ -274,10 +274,17 @@ free.
 
 **KO countdown.** A unit reduced to 0 HP is **Down**, not dead. It has a 3-turn countdown shown on its
 portrait. Each of the owner's team's turns decrements it by 1 (the turn it falls does not count). If it
-reaches 0, the unit is **lost for good**: removed from the party permanently, its gear drops on the tile,
-and it cannot be recovered in Chapter 1 — except by a Revive item or `Last Rite` used within the
-countdown, which restores it at 50% max HP and clears the countdown. A Down unit cannot act, move, or be
-healed by normal heals; it can be targeted by `Last Rite` and Revive items only.
+reaches 0:
+
+- **Story characters** (Seryn, Tomas, Mother Heslop, Kestrel, Marrow, Ash, Vess) are **never lost for good**.
+  If **Seryn**'s countdown ends, the **battle is lost**. Any other story character's countdown ending removes
+  that character from the battle; they are back at **1 HP** after it.
+- **Tavern recruits** (§10) can be **lost for good**: removed from the party permanently, their gear drops on
+  the tile, and they cannot be recovered in Chapter 1.
+
+Within the countdown a Down unit can be recovered by a Revive item or `Last Rite`, which restores it at 50%
+max HP and clears the countdown. A Down unit cannot act, move, or be healed by normal heals; it can be
+targeted by `Last Rite` and Revive items only.
 
 **Stacking.** The same status re-applied refreshes duration to its full value; it does not stack in
 magnitude. Protect + a second Protect = still ×0.5. Haste and Slow cancel: applying Slow to a Hasted unit
