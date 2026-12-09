@@ -48,10 +48,11 @@ test('GDD §12 B4: defeating the leader ends the battle immediately', () => {
   assert.equal(b.phase, 'victory');
 });
 
-// GDD §6: KO countdown — Seryn countdown ending loses the battle
+// GDD §6: KO countdown — Seryn countdown ending loses the battle (post-tutorial)
 test('GDD §6: Seryn KO countdown reaching 0 loses the battle', () => {
   const b = startBattle('B1', party, enemies);
   b.phase = 'playing';
+  b.tutorial.active = false; // post-tutorial: player can lose (GDD §11 line 581)
   const seryn = b.units.find(u => u.id === 'seryn');
   seryn.hp = 0;
   seryn.koCountdown = 0; // already at zero
@@ -59,20 +60,20 @@ test('GDD §6: Seryn KO countdown reaching 0 loses the battle', () => {
   assert.equal(b.phase, 'defeat');
 });
 
-// GDD §6: KO countdown — other story character removed, returns at 1 HP after battle
+// GDD §6: KO countdown — non-Seryn story character removed from battle during it
 test('GDD §6: non-Seryn story character countdown ends removes them from battle', () => {
   const b = startBattle('B1', party, enemies);
   b.phase = 'playing';
+  b.tutorial.active = false; // post-tutorial: player can lose (GDD §11 line 581)
   const tomas = b.units.find(u => u.id === 'tomas');
   tomas.hp = 0;
   tomas.koCountdown = 1;
-  // decrement on team turn
   b.units.filter(u => u.side === 'player' && u.hp > 0)
     .forEach(u => { if (u.id !== 'tomas') u.koCountdown--; });
   tomas.koCountdown = 0;
   battleUpdate(b, 100);
-  const t = b.units.find(u => u.id === 'tomas');
-  assert.equal(t.hp, 1); // back at 1 HP after removal
+  // removed from b.units during the battle (GDD §6)
+  assert.equal(b.units.find(u => u.id === 'tomas'), undefined);
 });
 
 // GDD §12 B3: Guest KO = lose condition
