@@ -190,6 +190,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Bulwark Slam | Active | 300 | 14 | 0 | 1–2 | 1 | 1 | 120 | Neutral | — | 1 | — | Jumps to a tile 2 away, hits its area, knocks back 1. |
 | Second Wind | Active | 200 | 10 | 0 | 0 | 0 | 0 | 30% max HP | Neutral | Haste 2 | 0 | — | Self-heal and gain Haste for 2 turns. |
 | Blade Rush | Active | 400 | 18 | 0 | 1–3 | 0 | 1 | 150 | Neutral | — | 1 | 2.0 | Charge a straight line up to 3 tiles, strike, knock back. |
+| Skyfall | Active | 500 | 22 | 0 | 3–7 | 2 | 4 | 250 | Bolt | — | 0 | — | Ashblade ultimate: strikes a chosen tile from above at 250 power; ignores height and cover. |
 | Riposte | Reaction | 200 | 0 | 0 | 1 | 0 | 1 | 90 | Neutral | — | 0 | — | On being hit in melee, immediately counter-attack for 90 power. Once per turn. |
 | Iron Skin | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +10 PAD, and the first hit each battle deals 5 less. |
 
@@ -202,6 +203,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Flare Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Fire | Burn 2 | 0 | — | Explodes on impact, area radius 1, may Burn. |
 | Frost Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Ice | Slow 2 | 0 | — | Explodes on impact, area radius 1, may Slow. |
 | Skyfall | Active | 400 | 20 | 0 | 3–7 | 2 | 4 | 150 | Bolt | — | 0 | — | Strikes a chosen tile from above; ignores height and cover. |
+| Skyfall, Full Power | Active | 500 | 26 | 40 | 3–7 | 2 | 4 | 230 | Bolt | — | 0 | — | Longshot ultimate: delayed heavy strike from above at 230 power; ignores height and cover. |
 | Vanish Step | Active | 300 | 8 | 0 | 0 | 0 | 0 | 0 | Neutral | Haste 3 | 0 | — | Teleport up to 4 tiles to any visible empty tile and gain Haste 3. |
 | Cover Fire | Reaction | 200 | 0 | 0 | 2–6 | 0 | 2 | 70 | Neutral | — | 0 | — | When an ally within 6 tiles is hit, shoot the attacker for 70 power. Once per turn. |
 | Hawk Eye | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +15 to this unit's hit chance with bows, and ignores 5 of the target's evasion. |
@@ -348,7 +350,7 @@ one behaviour line the AI module reads. All enemies drop marks on death (see §1
 | Emberwolf | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | Weak Ice | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
 | Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | Weak Fire | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
 | Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | Resist Fire | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
-| Cinder Knight | Human | 6–9 | 160 | 0 | 74 | 0 | 18 | 13 | 12 | 5/3 | 1 | Resist Fire | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
+| Cinder Knight | Human | 6–9 | 160 | 0 | 74 | 0 | 65 | 14 | 12 | 5/3 | 1 | Resist Fire | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
 | Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | Weak Holy | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
 | Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | Resist Fire | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
 | Ember Sentinel | Creature | 8–10 | 120 | 40 | 70 | 66 | 60 | 56 | 11 | 4/2 | 1–4 | Resist Fire | **Aggressive**: `Emberflare` on clusters of 2+ allies-enemies, melee otherwise. |
