@@ -2,13 +2,13 @@ import { PALETTE } from '../palette.js';
 
 const W = 32, H = 48;
 
-// ART §3 job table: cloth trio, silhouette extras per job
+// ART §3 job table. Cloth trio [dark, mid, light] matching body.js
 const JOBS = {
-  ashblade: { cloth: [PALETTE['cloth-navy'], PALETTE.blue, PALETTE['blue-light']], steel: PALETTE['stone-light'], extra: 'cape' },
-  longshot: { cloth: [PALETTE['cloth-green'], PALETTE.teal, PALETTE['teal-light']], leather: PALETTE['wood-mid'], extra: 'quiver' },
-  hearthkeeper: { cloth: [PALETTE['gold-light'], PALETTE.holy, PALETTE.paper], gold: PALETTE.gold, extra: 'robe' },
-  emberwright: { cloth: [PALETTE['cloth-plum'], PALETTE.purple, PALETTE['purple-light']], trim: PALETTE['lava-mid'], extra: 'hat' },
-  silkcut: { cloth: [PALETTE.ink, PALETTE.slate, PALETTE['stone-mid']], red: PALETTE.red, extra: 'lowhood' },
+  ashblade: { cloth: [PALETTE['cloth-navy'], PALETTE.blue, PALETTE['blue-light']], steel: PALETTE['stone-light'] },
+  longshot: { cloth: [PALETTE['cloth-green'], PALETTE.teal, PALETTE['teal-light']], leather: PALETTE['wood-mid'] },
+  hearthkeeper: { cloth: [PALETTE['gold-light'], PALETTE.holy, PALETTE.paper], gold: PALETTE.gold },
+  emberwright: { cloth: [PALETTE['cloth-plum'], PALETTE.purple, PALETTE['purple-light']], trim: PALETTE['lava-mid'] },
+  silkcut: { cloth: [PALETTE.ink, PALETTE.slate, PALETTE['stone-mid']], red: PALETTE.red },
 };
 
 const VIEWS = { front: 0, back: 1, left: 2, right: 3 };
@@ -36,162 +36,156 @@ function px(g, x, y, w, h, color) {
   g.fillRect(x, y, w, h);
 }
 
-// 1 px outline always, then fill with 4-tone shading (top-left light)
-function box(g, x, y, w, h, fill, shade) {
+// 1 px #16101c outline, then 4-tone fill (light left, dark right)
+function box(g, x, y, w, h, fill) {
   px(g, x - 1, y - 1, w + 2, 1, PALETTE.black);
   px(g, x - 1, y + h, w + 2, 1, PALETTE.black);
   px(g, x - 1, y, 1, h, PALETTE.black);
   px(g, x + w, y, 1, h, PALETTE.black);
   px(g, x, y, w, h, fill);
-  // 4 tones: light strip on top-left, dark on bottom-right
-  if (shade) {
-    px(g, x, y, 1, h, lighten(shade));
-    px(g, x + w - 1, y + 1, 1, h - 1, darken(shade));
-  }
+  // 4 tones: light column left, dark column right
+  px(g, x, y, 1, h, lighten(fill));
+  px(g, x + w - 1, y + 1, 1, h - 2, darken(fill));
 }
 
-function drawAshbladeOutfit(g, j, view) {
+// Body silhouette matching body.js exactly
+function drawBodySilhouette(g) {
+  // Head 10x10 at (11,5)
+  px(g, 11, 5, 10, 10, PALETTE['stone-mid']);
+  // Body 12x14 at (10,15)
+  px(g, 10, 15, 12, 14, PALETTE['stone-mid']);
+  // Arms 2 px at (8,16) and (22,16)
+  px(g, 8, 16, 2, 9, PALETTE['stone-mid']);
+  px(g, 22, 16, 2, 9, PALETTE['stone-mid']);
+  // Legs from y29, 2 px each at (12,29) and (17,29)
+  px(g, 12, 29, 2, 13, PALETTE['stone-mid']);
+  px(g, 17, 29, 2, 13, PALETTE['stone-mid']);
+}
+
+// Ashblade: helmet y2-9 x10-21 with 1 px visor slit at y8, shoulder plates 2 px wider, 2 px cape
+function drawAshbladeOutfit(g, j, view, back) {
   const [dark, mid, light] = j.cloth;
   const x = 10, y = 15, w = 12, h = 14;
-  const back = view === VIEWS.back;
   const narrow = view === VIEWS.front ? 1 : 0;
 
-  // Broad shoulder plate (steel over cloth)
-  box(g, x + narrow, y, w - narrow, 4, j.steel, j.steel);
-  // Cloth underneath
-  box(g, x + narrow, y + 4, w - narrow, h - 4, dark, dark);
-  // Cape 2 px
-  const capeY = back ? 16 : 16;
-  px(g, 8, capeY, 2, 14, darken(dark));
-  px(g, 22, capeY, 2, 14, back ? darken(dark) : dark);
+  // Broad shoulder plates: 2 px wider each side
+  box(g, x - 2 + narrow, y - 1, w + 4 - narrow, 4, j.steel);
+
+  // Cloth torso underneath
+  box(g, x + narrow, y + 3, w - narrow, h - 3, dark);
+
+  // 2 px cape behind
+  if (back) {
+    px(g, 8, 16, 2, 16, darken(dark));
+    px(g, 22, 16, 2, 16, darken(dark));
+  }
 }
 
 function drawAshbladeHelm(g, j, view) {
-  if (view === VIEWS.back) return;
-  // Helmet with 1 px visor slit
-  px(g, 10, 4, 12, 6, j.steel);
-  px(g, 11, 5, 10, 1, lighten(j.steel));
-  px(g, 13, 8, 6, 1, PALETTE.black);
+  const back = view === VIEWS.back;
+  // Helmet y2-9, x10-21
+  box(g, 10, 2, 12, 8, j.steel);
+  // 1 px visor slit at y8 (front only)
+  if (!back) {
+    px(g, 13, 8, 6, 1, PALETTE.black);
+  }
 }
 
-function drawLongshotOutfit(g, j, view) {
+// Longshot: slim tunic, hood framing face, 6x8 quiver on back with 3 fletchings
+function drawLongshotOutfit(g, j, view, back) {
   const [dark, mid, light] = j.cloth;
   const x = 10, y = 15, w = 12, h = 14;
-  const back = view === VIEWS.back;
   const narrow = view === VIEWS.front ? 1 : 0;
 
   // Slim tunic
-  box(g, x + narrow, y, w - narrow, h, dark, dark);
-  px(g, x + narrow, y, 1, h, lighten(dark));
-  px(g, x + 3, y + 1, w - 5, 3, mid);
+  box(g, x + narrow, y, w - narrow, h, dark);
 
-  // Hood (back only shows full hood)
+  // Hood y3-15 x9-22, open at front
   if (back) {
-    px(g, 10, 4, 12, 7, darken(dark));
-    px(g, 11, 5, 10, 1, mid);
+    box(g, 9, 3, 14, 12, darken(dark));
   } else {
-    // Hood front (slim, not covering face)
-    px(g, 10, 4, 12, 4, darken(dark));
-    px(g, 11, 4, 10, 1, mid);
+    box(g, 9, 3, 14, 5, darken(dark));
+    // Open at front - show face opening
+    px(g, 12, 8, 8, 1, darken(dark));
   }
 
-  // Quiver box 6x8 on back with 3 fletchings
+  // 6x8 quiver on back with 3 fletchings above shoulder
   if (back) {
-    px(g, 13, 17, 6, 8, j.leather);
-    px(g, 13, 17, 6, 1, lighten(j.leather));
-    px(g, 14, 14, 1, 3, PALETTE.paper);
-    px(g, 16, 13, 1, 4, PALETTE.paper);
-    px(g, 18, 14, 1, 3, PALETTE.paper);
+    box(g, 13, 17, 6, 8, j.leather);
+    px(g, 14, 13, 1, 4, PALETTE.paper);
+    px(g, 16, 12, 1, 5, PALETTE.paper);
+    px(g, 18, 13, 1, 4, PALETTE.paper);
   }
 }
 
-function drawHearthkeeperOutfit(g, j, view) {
+// Warden/Hearthkeeper: light robe to y42 with gold trim, hood DOWN with 2 px roll at neck
+function drawHearthkeeperOutfit(g, j, view, back) {
   const [light, holy, paper] = j.cloth;
-  const x = 10, y = 15, w = 12, h = 14;
-  const back = view === VIEWS.back;
-  const narrow = view === VIEWS.front ? 1 : 0;
+  const x = 10, y = 15, w = 12, h = 27; // extends to y42
 
-  // Light robe to ankles
-  box(g, x + narrow, y, w - narrow, h, holy, holy);
-  px(g, x + narrow, y, 1, h, lighten(holy));
-  px(g, x + 3, y + 1, w - 5, 3, paper);
+  // Robe to y42
+  box(g, x, y, w, h, holy);
 
-  // 1 px shoulder cape
-  px(g, 9, y, 1, 8, j.gold);
-  px(g, 22, y, 1, 8, j.gold);
+  // Gold trim at hem
+  px(g, x, y + h - 2, w, 2, j.gold);
 
-  // Hood down (front shows hood shape)
-  if (!back) {
-    px(g, 10, 4, 12, 3, darken(holy));
-    px(g, 11, 4, 10, 1, lighten(paper));
-  }
+  // Hood DOWN: 2 px roll at the neck
+  px(g, 11, 14, 10, 2, darken(holy));
 }
 
-function drawEmberwrightOutfit(g, j, view) {
+// Emberwright: robe to y42 with lava-mid hem, pointed hat triangle 8x10 above head + 12 px brim
+function drawEmberwrightOutfit(g, j, view, back) {
   const [dark, purple, light] = j.cloth;
-  const x = 10, y = 15, w = 12, h = 14;
-  const back = view === VIEWS.back;
-  const narrow = view === VIEWS.front ? 1 : 0;
+  const x = 10, y = 15, w = 12, h = 27; // extends to y42
 
-  // Robe
-  box(g, x + narrow, y, w - narrow, h, dark, dark);
-  px(g, x + narrow, y, 1, h, lighten(dark));
-  px(g, x + 3, y + 1, w - 5, 3, purple);
+  // Robe to y42
+  box(g, x, y, w, h, dark);
 
-  // Trim lava-mid/ember-glow
-  px(g, x + narrow, y + h - 2, w - narrow, 1, j.trim);
+  // Lava-mid hem
+  px(g, x, y + h - 2, w, 2, j.trim);
 }
 
 function drawEmberwrightHelm(g, j, view) {
-  if (view === VIEWS.back) return;
-  // Pointed hat (triangle 8x10)
+  // Pointed hat: triangle 8 wide x 10 tall above head (y-5 to y4), plus 12 px brim at y4
+  // Draw triangle above head
   for (let r = 0; r < 10; r++) {
     const half = Math.max(1, Math.round((r / 9) * 4));
-    px(g, 16 - half, 15 - 10 + r, half * 2, 1, r % 3 === 0 ? lighten(j.cloth[1]) : j.cloth[1]);
+    px(g, 16 - half, r - 5, half * 2, 1, r % 3 === 0 ? lighten(j.cloth[1]) : j.cloth[1]);
   }
-  px(g, 10, 14, 12, 1, darken(j.cloth[2]));
+  // 12 px brim at y4
+  box(g, 10, 4, 12, 2, darken(j.cloth[1]));
 }
 
-function drawSilkcutOutfit(g, j, view) {
+// Silkcut: low hood y3-11 with 2 px gold-light eye slit at y9, short cape, red scarf
+function drawSilkcutOutfit(g, j, view, back) {
   const [ink, slate, stone] = j.cloth;
   const x = 10, y = 15, w = 12, h = 14;
-  const back = view === VIEWS.back;
   const narrow = view === VIEWS.front ? 1 : 0;
 
   // Leather jerkin
-  box(g, x + narrow, y, w - narrow, h, darken(stone), stone);
-  px(g, x + narrow, y, 1, h, lighten(stone));
-
-  // Short cape
-  px(g, 9, y, 1, 6, darken(ink));
-  px(g, 22, y, 1, 6, darken(ink));
+  box(g, x + narrow, y, w - narrow, h, stone);
 
   // Red scarf
   px(g, x + narrow, y, w - narrow, 2, j.red);
+
+  // Short cape
+  if (!back) {
+    px(g, 9, y, 1, 6, darken(ink));
+    px(g, 22, y, 1, 6, darken(ink));
+  }
 }
 
 function drawSilkcutHelm(g, j, view) {
-  if (view === VIEWS.back) return;
-  // Low hood with 2 px gold-light eye slit
-  px(g, 10, 4, 12, 6, darken(j.cloth[0]));
-  px(g, 11, 5, 10, 2, j.cloth[0]);
-  px(g, 13, 9, 2, 2, PALETTE['gold-light']);
-  px(g, 17, 9, 2, 2, PALETTE['gold-light']);
-}
-
-function drawBodySilhouette(g) {
-  // Grey body for compositing reference
-  const headX = 11, headY = 5, headW = 10, headH = 10;
-  const bodyX = 10, bodyY = 15, bodyW = 12, bodyH = 14;
-
-  px(g, headX, headY, headW, headH, PALETTE['stone-mid']);
-  px(g, bodyX, bodyY, bodyW, bodyH, PALETTE['stone-mid']);
-  // Arms 2 px each
-  px(g, bodyX + bodyW, bodyY + 1, 2, 9, PALETTE['stone-mid']);
-  px(g, bodyX - 2, bodyY + 1, 2, 9, PALETTE['stone-mid']);
-  // Legs 2 px each
-  px(g, 12, 29, 2, 13, PALETTE['stone-mid']);
-  px(g, 17, 29, 2, 13, PALETTE['stone-mid']);
+  const back = view === VIEWS.back;
+  // Low hood y3-11
+  if (back) {
+    box(g, 9, 3, 14, 8, darken(j.cloth[0]));
+  } else {
+    box(g, 9, 3, 14, 6, darken(j.cloth[0]));
+    // 2 px gold-light eye slit at y9
+    px(g, 13, 9, 2, 2, PALETTE['gold-light']);
+    px(g, 17, 9, 2, 2, PALETTE['gold-light']);
+  }
 }
 
 function render(jobId, slot, view, frame) {
@@ -200,40 +194,41 @@ function render(jobId, slot, view, frame) {
   c.width = W; c.height = H;
   const g = c.getContext('2d');
 
-  // Draw grey body silhouette first (so fit is visible)
+  // Body row: grey silhouette only
   if (slot === 'body') {
     drawBodySilhouette(g);
     return c;
   }
 
-  // Draw the outfit/helm layer
+  // Bob for idle frames 2-3
   const bob = (frame === 2 || frame === 3) ? 1 : 0;
 
   if (slot === 'armor') {
     g.save();
     g.translate(0, bob);
-    switch (j.extra) {
-      case 'cape': drawAshbladeOutfit(g, j, view); break;
-      case 'quiver': drawLongshotOutfit(g, j, view); break;
-      case 'robe': drawHearthkeeperOutfit(g, j, view); break;
-      case 'hat': drawEmberwrightOutfit(g, j, view); break;
-      case 'lowhood': drawSilkcutOutfit(g, j, view); break;
+    const back = view === VIEWS.back;
+    switch (jobId) {
+      case 'ashblade': drawAshbladeOutfit(g, j, view, back); break;
+      case 'longshot': drawLongshotOutfit(g, j, view, back); break;
+      case 'hearthkeeper': drawHearthkeeperOutfit(g, j, view, back); break;
+      case 'emberwright': drawEmberwrightOutfit(g, j, view, back); break;
+      case 'silkcut': drawSilkcutOutfit(g, j, view, back); break;
     }
     g.restore();
   } else if (slot === 'helm') {
     g.save();
     g.translate(0, bob);
-    switch (j.extra) {
-      case 'cape': drawAshbladeHelm(g, j, view); break;
-      case 'quiver': break; // hood drawn in outfit
-      case 'robe': break; // hood drawn in outfit
-      case 'hat': drawEmberwrightHelm(g, j, view); break;
-      case 'lowhood': drawSilkcutHelm(g, j, view); break;
+    switch (jobId) {
+      case 'ashblade': drawAshbladeHelm(g, j, view); break;
+      case 'longshot': break; // hood in outfit
+      case 'hearthkeeper': break; // hood roll in outfit
+      case 'emberwright': drawEmberwrightHelm(g, j, view); break;
+      case 'silkcut': drawSilkcutHelm(g, j, view); break;
     }
     g.restore();
   }
 
-  // Mirror for left/right views
+  // Mirror for left/right
   if (view === VIEWS.left || view === VIEWS.right) {
     const src = document.createElement('canvas');
     src.width = W; src.height = H;
