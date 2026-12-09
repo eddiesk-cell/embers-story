@@ -234,3 +234,4 @@ Notes:
   `tut`, `tutorialDone`, etc.); `progress.battle` = last battle completed (0 before B1);
   `progress.stage` = shop stage unlocked (GDD §10 table); `chapter` stays 1.
 - `jp` is per job, earned into the current job; learned abilities are permanent and survive job switch;
+  `secondaryJob` is the one extra job whose learned actives can be equipped (GDD §9).
