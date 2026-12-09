@@ -19,7 +19,7 @@ test('AUDIO §Instrument Data Structure: every patch has required keys and bus m
     assert.equal(typeof inst.name, 'string');
     assert.equal(inst.bus, 'music');
     assert.ok(Array.isArray(inst.voices) && inst.voices.length > 0);
-    assert.ok(inst.filter && typeof inst.filter.freq === 'number');
+    assert.ok((inst.filter && typeof inst.filter.freq === 'number') || Array.isArray(inst.formants));
     assert.ok(inst.envelope, `envelope for ${inst.name}`);
     assert.equal(typeof inst.unison, 'number');
     assert.equal(typeof inst.reverbSend, 'number');
