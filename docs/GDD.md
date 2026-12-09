@@ -190,7 +190,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Bulwark Slam | Active | 300 | 14 | 0 | 1–2 | 1 | 1 | 120 | Neutral | — | 1 | — | Jumps to a tile 2 away, hits its area, knocks back 1. |
 | Second Wind | Active | 200 | 10 | 0 | 0 | 0 | 0 | 30% max HP | Neutral | Haste 2 | 0 | — | Self-heal and gain Haste for 2 turns. |
 | Blade Rush | Active | 400 | 18 | 0 | 1–3 | 0 | 1 | 150 | Neutral | — | 1 | 2.0 | Charge a straight line up to 3 tiles, strike, knock back. |
-| Skyfall | Active | 500 | 22 | 0 | 3–7 | 2 | 4 | 250 | Bolt | — | 0 | — | Ashblade ultimate: strikes a chosen tile from above at 250 power; ignores height and cover. |
+| Skyfall | Active | 500 | 22 | 0 | 3–7 | 2 | 4 | 230 | Bolt | — | 0 | — | Ashblade ultimate: strikes a chosen tile from above at 230 power; ignores height and cover. |
 | Riposte | Reaction | 200 | 0 | 0 | 1 | 0 | 1 | 90 | Neutral | — | 0 | — | On being hit in melee, immediately counter-attack for 90 power. Once per turn. |
 | Iron Skin | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +10 PAD, and the first hit each battle deals 5 less. |
 
@@ -202,8 +202,8 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Twin Arrow | Active | 200 | 9 | 0 | 2–5 | 0 | 2 | 80 ×2 | Neutral | — | 0 | — | Fires two arrows at the same target; two independent rolls. |
 | Flare Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Fire | Burn 2 | 0 | — | Explodes on impact, area radius 1, may Burn. |
 | Frost Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Ice | Slow 2 | 0 | — | Explodes on impact, area radius 1, may Slow. |
-| Skyfall | Active | 400 | 20 | 0 | 3–7 | 2 | 4 | 150 | Bolt | — | 0 | — | Strikes a chosen tile from above; ignores height and cover. |
-| Skyfall, Full Power | Active | 500 | 26 | 40 | 3–7 | 2 | 4 | 230 | Bolt | — | 0 | — | Longshot ultimate: delayed heavy strike from above at 230 power; ignores height and cover. |
+| Aimed Shot | Active | 400 | 20 | 0 | 3–7 | 0 | 2 | 175 | Neutral | — | 2.0 | — | Charged long shot at the weakest point: 175 power, always hits from behind or the side. |
+| Skyfall, Full Power | Active | 500 | 26 | 40 | 3–7 | 2 | 4 | 270 | Bolt | — | 0 | — | Longshot ultimate: delayed heavy strike from above at 270 power; ignores height and cover. |
 | Vanish Step | Active | 300 | 8 | 0 | 0 | 0 | 0 | 0 | Neutral | Haste 3 | 0 | — | Teleport up to 4 tiles to any visible empty tile and gain Haste 3. |
 | Cover Fire | Reaction | 200 | 0 | 0 | 2–6 | 0 | 2 | 70 | Neutral | — | 0 | — | When an ally within 6 tiles is hit, shoot the attacker for 70 power. Once per turn. |
 | Hawk Eye | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +15 to this unit's hit chance with bows, and ignores 5 of the target's evasion. |
@@ -215,7 +215,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Mend | Active | 80 | 6 | 0 | 1–5 | 0 | 3 | 110 | Holy | — | 0 | — | Heal one ally. |
 | Cleanse | Active | 120 | 6 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 0 | — | Heal one ally and remove all bad statuses. |
 | Ward | Active | 150 | 8 | 0 | 1–5 | 1 | 3 | 0 | Holy | Protect 3 | 0 | — | Area: grants Protect to all allies in radius 1. |
-| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
+| Smite | Active | 250 | 12 | 0 | 1–5 | 0 | 3 | 140 | Holy | — | 1 | — | Holy damage, knocks back 1. Double damage vs Dark. |
 | Renewal | Active | 350 | 16 | 40 | 0–6 | 2 | 4 | 100 | Holy | Regen 3 | 0 | — | Delayed area heal-over-time: heals 100 power on entry and 40 per turn for 3 turns. |
 | Last Rite | Active | 400 | 22 | 0 | 1–5 | 0 | 3 | 0 | Holy | Revive | 0 | — | Revive a KO'd ally at 50% HP; costs MP even on failure. |
 | Aegis Call | Reaction | 250 | 0 | 0 | 1–4 | 0 | 3 | 0 | Holy | Protect 2 | 0 | — | When an ally within 4 is KO'd, grant that ally Protect 2 before the KO check. Once per battle. |
@@ -230,7 +230,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Cinder Wall | Active | 250 | 13 | 30 | 1–6 | 2 | 3 | 60 | Fire | — | 0 | — | Delayed: leaves a 2-tile-radius wall of fire for 3 turns; units entering take 60 Fire damage and Burn. |
 | Frost Lance | Active | 250 | 12 | 0 | 1–5 | 0 | 2 | 130 | Ice | Slow 2 | 0 | — | Ice damage that Slows. |
 | Gale Thrust | Active | 300 | 14 | 0 | 1–4 | 1 | 2 | 110 | Bolt | — | 2 | — | Bolt burst that knocks the target back 2 tiles. |
-| Emberfall | Active | 450 | 26 | 60 | 0–7 | 3 | 4 | 340 | Fire | Burn 4 | 0 | 1.5 | Delayed heavy strike: after 60 ticks, 340 Fire damage in radius 3, high Burn chance. |
+| Emberfall | Active | 450 | 26 | 60 | 0–7 | 3 | 4 | 320 | Fire | Burn 4 | 0 | 1.5 | Delayed heavy strike: after 60 ticks, 320 Fire damage in radius 3, high Burn chance. |
 | Heat Shell | Reaction | 250 | 0 | 0 | 0 | 1 | 0 | 70 | Fire | — | 0 | — | When hit in melee, the attacker takes 70 Fire damage. Once per turn. |
 | Kindled Blood | Support | 300 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit's Fire abilities cost 3 less MP and have +10 power; the team takes 5 less damage from Burn ticks. |
 
@@ -244,6 +244,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Fan of Knives | Active | 300 | 13 | 0 | 1–2 | 2 | 1 | 90 | Neutral | — | 0 | — | Hits every target in radius 2 around Silkcut. |
 | Shadowbind | Active | 350 | 15 | 0 | 1–5 | 0 | 2 | 80 | Dark | Stop 1 | 0 | — | Dark damage; target's CT resets to 0. |
 | Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 160 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
+| Hour of Reckoning | Active | 500 | 26 | 0 | 1 | 0 | 1 | 245 | Dark | — | 0 | 2.5 | Silkcut ultimate: single strike at 245 power; always crits if the target is below 50% HP. |
 | Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slower the caster 2 turns. Once per turn. |
 | Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra mark (once per battle). |
 
@@ -292,8 +293,8 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Ash Bow | Bow | Longshot, Silkcut | 2–5 | 100 | Neutral | — | 260 |
 | Longstrike Bow | Bow | Longshot, Silkcut | 3–6 | 125 | Neutral | min range 3 | 1,500 |
 | Hearthkeeper Staff | Staff | Hearthkeeper | 1–4 | 80 | Holy | +15% heal power when worn by Hearthkeeper | 300 |
-| Ember Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 80 | Fire | Ember abilities cost 2 less MP | 1,200 |
-| Frost Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 80 | Ice | Ice abilities cost 2 less MP | 1,200 |
+| Ember Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 90 | Fire | Ember abilities cost 2 less MP | 1,200 |
+| Frost Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 90 | Ice | Ice abilities cost 2 less MP | 1,200 |
 | Knife | Knife | all | 1 | 70 | Neutral | +2 Speed when equipped | 120 |
 | Steel Axe | Axe | Ashblade | 1 | 145 | Neutral | −3 Speed | 900 |
 
