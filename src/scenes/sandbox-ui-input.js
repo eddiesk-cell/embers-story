@@ -1,7 +1,7 @@
 // Sandbox for src/ui/input.js: a lit block grid, mouse picking and the battle cursor (ART §9).
 
 import * as THREE from 'three';
-import { bindInput, tileAt, HIGHLIGHT, DIRS } from '../ui/input.js';
+import { bindInput, tileAt, makeCursor, HIGHLIGHT, DIRS } from '../ui/input.js';
 
 function label(text, scale = 1) {
   const c = document.createElement('canvas');
@@ -87,21 +87,14 @@ export async function create(ctx) {
   const pathTile = highlight('path', 2, 3);
   pathTile.material.opacity = 0.25;
 
-  // ART §9 cursor: 16x16 px animated arrow, paper outline / ink / gold-light tip,
-  // bobs 1 px over 400 ms, drawn above the active tile.
-  const cc = document.createElement('canvas');
-  cc.width = 16; cc.height = 16;
-  const cg = cc.getContext('2d');
-  cg.fillStyle = '#efe6d8';
-  cg.beginPath(); cg.moveTo(3, 2); cg.lineTo(13, 8); cg.lineTo(3, 14); cg.closePath(); cg.fill();
-  cg.strokeStyle = '#241c2c'; cg.lineWidth = 1; cg.stroke();
-  cg.fillStyle = '#f0d070'; cg.fillRect(12, 7, 2, 2);
-  const ctex = new THREE.CanvasTexture(cc);
-  ctex.magFilter = ctex.minFilter = THREE.NearestFilter;
+  // ART §9 cursor sprite from input.js: 16x16 animated arrow, paper/ink/gold-light,
+  // bobs 1 px over 400 ms.
+  const ctex = makeCursor();
   const cursor = new THREE.Mesh(
     new THREE.PlaneGeometry(0.8, 0.8),
     new THREE.MeshBasicMaterial({ map: ctex, transparent: true, depthTest: false }),
   );
+  cursor.visible = false;
   scene.add(cursor);
   disposables.push(ctex, cursor.geometry, cursor.material);
 
@@ -126,16 +119,23 @@ export async function create(ctx) {
 
   const input = bindInput(ctx.canvas, {
     tileAt: (x, y) => tileAt(x, y, { getScene: () => scene, getCamera: () => cam, height: 0.5 }),
+    grid: { w: W, h: H },
   });
 
   window.__emberInput = input;
 
   let t = 0;
+  let facingText = '-';
   input.on('move', (e) => {
+    if (e.facing) { facingText = e.facing; return; }
     if (!e.tile) return;
     setLabel(readout, `tile ${e.tile.x},${e.tile.y} h${e.tile.h}`, 1.2);
   });
-  setLabel(readout, 'move the mouse over a tile', 1.2);
+  input.on('confirm', () => setLabel(readout, 'confirm', 1.2));
+  input.on('cancel', () => setLabel(readout, 'cancel', 1.2));
+  input.on('rotate', (e) => setLabel(readout, `rotate ${e.dir > 0 ? '+1' : '-1'}`, 1.2));
+  input.on('zoom', (e) => setLabel(readout, `zoom ${e.dir > 0 ? '+1' : '-1'}`, 1.2));
+  setLabel(readout, 'arrows/wasd move the cursor', 1.2);
   setLabel(facing, 'facing -', 0.8);
 
   function update(dt) {
@@ -155,7 +155,7 @@ export async function create(ctx) {
       cursor.position.y += 0.9 + Math.sin((t % 0.4) / 0.4 * Math.PI * 2) * 0.06;
     }
 
-    setLabel(facing, `facing ${input.facing() ?? '-'}`, 0.8);
+    setLabel(facing, `facing ${input.facing() ?? facingText}`, 0.8);
   }
 
   return {
