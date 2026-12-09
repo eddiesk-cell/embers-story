@@ -53,7 +53,7 @@ for (const [x, y] of [[4, 4], [11, 4], [4, 8], [11, 8], [6, 10], [9, 10]]) {
 const heights = tiles.map((row) => row.map((t) => t.h * 0.5));
 // ART §2 render look per tile (src/render/terrain.js reads {size, heights, kinds}).
 const KINDS = { grass: 'grass', dirt: 'dirt', stone: 'stone', moss: 'moss', sand: 'sand',
-  water: 'water', lava: 'lava', road: 'dirt', hay: 'sand', wood: 'dirt',
+  water: 'water', lava: 'lava', road: 'dirt', hay: 'sand', wood: 'dirt', ground: 'stone',
   shallowwater: 'water', deepwater: 'water', rubble: 'stone', rock: 'stone', torch: 'stone' };
 const kinds = tiles.map((row) => row.map((t) => KINDS[t.terrain]));
 
