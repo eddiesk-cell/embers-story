@@ -131,7 +131,7 @@ head; only eyes, brows and mouth change. Keep 1-pixel outlines; no anti-aliasing
 For tavern recruits (randomly generated named units). 24 given names, mixed genders, same world
 style. Surnames are drawn from the town or region (e.g. "of Ashvale", "Redwells", "River-town").
 
-- Aldric, Bran, Cael, Doria, Edda, FJorn, Greta, Halvar, Ingrid, Jory, Kira, Leofric
+- Aldric, Bran, Cael, Doria, Edda, Fjorn, Greta, Halvar, Ingrid, Jory, Kira, Leofric
 - Maren, Niall, Orla, Petyr, Quill, Rowan, Sigrid, Torval, Una, Varik, Wenda, Yorn
 
 ## Scenes
@@ -219,7 +219,7 @@ edge, hands open, showing the Compact seal on a chain. Kestrel nocks an arrow; V
 
 Narrator (neutral): A stranger walks out of the dark with both hands open.
 Vess (neutral): Compact deserter. The seal on my neck bought what it bought. I'm returning it.
-Kestrel (neutral): Lower the bow, bird. He's carrying the order's seal on his own neck.
+Kestrel (neutral): Lower it, bird. He's carrying the order's seal on his own neck.
 Ash (neutral): That's a forge-brand. That man worked the Compact's fires.
 Vess (neutral): I wrote the ration lists. Every name on them was a town I signed shut.
 Marrow (neutral): Then carry the rest of them. You look like you need bandages.
@@ -227,7 +227,7 @@ Vess (neutral): There's a chapel two miles east. Draven's captain keeps a dispat
 the one that undoes his story. I know the route. I know the keys.
 Seryn (neutral): Then we walk into that chapel together.
 Vess (neutral): You'd have a rogue. I've debts no one's collecting. Collect them here.
-Kestrel (grin): Four of us now. That's a band.
+Kestrel (grin): Five of us now.
 Narrator (neutral): The world map opens. Travel east to the ruined chapel.
 
 ### S5 — The Burned Letter
@@ -298,7 +298,6 @@ Vess (neutral): The Compact will come for it again. Draven doesn't surrender bel
 Seryn (neutral): Then we'll be ready. We keep it ourselves, all of us, together.
 Tomas (neutral): Told you. Hold the line. That's all any of us can do.
 Seryn (neutral): I know, Tomas. I'm holding it.
-Mother Heslop (neutral): He would have liked this night, all of them.
 Narrator (neutral): The band stands watch over the flame. The fire is loose in the world.
 Hollow Warden's voice *(far away, echo)*: Tend it well. Something older is waking.
 Narrator (neutral): END OF CHAPTER ONE.
@@ -335,12 +334,12 @@ Defeat:
 
 Pre-battle:
 - Kestrel (grin): Deer-path ahead. Compact crossbows in the ravine. I'll pick them off.
-- Seryn (neutral): Stay high. Marrow, keep us standing.
+- Seryn (neutral): Stay high. Kestrel, keep us standing.
 - Compact soldier (neutral): The ravine closes. Give up the road or give up the fight.
-- Marrow (neutral): Nobody's giving up anything today.
+- Kestrel (grin): Nobody's giving up anything today.
 
 Mid-battle triggers:
-- on Marrow at half HP: Marrow (neutral): I'm fine. Stay down. Breathe.
+- on Kestrel at half HP: Kestrel (neutral): I'm fine. Stay down. Breathe.
 - on first Kindled (emberwolf) appearing: Kestrel (surprised): The wolves — they're lit from inside!
 - on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
 - on half the enemies down: Compact soldier (angry): Fall back! Fall back to the clinic!
@@ -349,7 +348,7 @@ Victory:
 - Marrow (neutral): Clinic's here. Refugees. I'm staying — you go on without me.
 - Seryn (neutral): Come with us, Marrow.
 - Marrow (neutral): Bandages first. Then I'm yours.
-- Kestrel (grin): Told you she'd join. I've got three left.
+- Kestrel (grin): I've got three left.
 
 Defeat:
 - Marrow (neutral): Back to town. Bandages. We'll do it again.
@@ -384,10 +383,10 @@ Defeat:
 ### B4 — Ruined chapel (ruins at night; defeat the leader)
 
 Pre-battle:
-Vess (neutral): The leader's in the nave. I know her route. I know her keys.
-Seryn (neutral): Then we take the chapel. Quiet first, then loud.
-Compact soldier (neutral): The chapel holds the dispatch. We hold the chapel.
-Vess (neutral): Everyone hold something today. Just not the same thing.
+- Vess (neutral): The leader's in the nave. I know her route. I know her keys.
+- Seryn (neutral): Then we take the chapel. Quiet first, then loud.
+- Compact soldier (neutral): The chapel holds the dispatch. We hold the chapel.
+- Vess (neutral): Everyone hold something today. Just not the same thing.
 
 Mid-battle triggers:
 - on the leader (Sister Ilyra) first spotted: Vess (neutral): That's the one who signed the ration list.
@@ -410,8 +409,7 @@ Defeat:
 Pre-battle:
 - Ash (neutral): The gate's burning. Its fire answers mine. That's the price I carry.
 - Vess (neutral): Keys are mine. Gates open. Warden's a different problem.
-- Draven (neutral): I rationed the fire because it must be spent. I was wrong. Spend it well.
-- Draven (neutral): Wake it, old friend. I'll watch from the road.
+- Draven (neutral): The fire must be kept from everyone. Wake it, old friend. I'll watch from the road.
 - Hollow Warden (neutral) *(from the gate)*: They gave me away. I will keep what is given to no one.
 - Kestrel (grin): Big stone. Big fire. Same as always — we pick it apart.
 
@@ -451,7 +449,7 @@ the narrator carries any step not covered by a mentor. Short, friendly, no jargo
 
 ## Ending
 
-Chapter-end scene: S6 — The Road Back (see Scenes). The hook is planted there and repeated here:
+Chapter-end scene: S7 — The Road Back (see Scenes). The hook is planted there and repeated here:
 
 - The band relights Ashvale's hearth with the reclaimed ember; the Freehearth charter declares
   "keepers, not owners"; the Hollow Warden's last words echo — *"Something older is waking."*
