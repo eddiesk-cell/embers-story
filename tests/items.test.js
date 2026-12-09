@@ -151,13 +151,13 @@ test('GDD §7: byKind unknown kind is the empty-array edge; kinds partition ITEM
   }
 });
 
-test('GDD §7: prices are positive marks; cheapest is Knife 120, dearest is Ember Mail 1600', () => {
+test('GDD §7: prices are positive marks; cheapest is Salve 60, dearest is Guard Plate 1800', () => {
   for (const item of ITEMS) {
     assert.ok(Number.isInteger(item.price) && item.price > 0,
       `${item.name} must have a positive integer price`);
   }
   const cheapest = ITEMS.reduce((a, b) => (a.price <= b.price ? a : b));
   const dearest = ITEMS.reduce((a, b) => (a.price >= b.price ? a : b));
-  assert.equal(cheapest.name, 'Knife', 'tie-free min: Knife at 120');
-  assert.equal(dearest.name, 'Ember Mail', 'tie-free max: Ember Mail at 1600');
+  assert.equal(cheapest.name, 'Salve', 'tie-free min: Salve at 60');
+  assert.equal(dearest.name, 'Guard Plate', 'tie-free max: Guard Plate at 1800');
 });
