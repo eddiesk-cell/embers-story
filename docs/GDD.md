@@ -165,7 +165,7 @@ resets CT to 0 and clears job-scoped buffs.
 |---|---|---|---|---|---|---|
 | **Ashblade** | Sword fighter, front line | PA 60 · MA 22 · PAD 55 · MAD 30 · HP 62 · MP 12 · Spd 12 | +4 / +1 / +4 / +2 / +9 / +2 / +1 | 5 | 3 | Sword, Axe, Knife, Shield, Heavy armor, Helm, Acc |
 | **Longshot** | Archer, ranged striker | PA 52 · MA 20 · PAD 44 · MAD 28 · HP 52 · MP 12 · Spd 16 | +3 / +1 / +3 / +2 / +7 / +2 / +2 | 5 | 3 | Bow, Knife, Crossbow, Light armor, Helm, Acc |
-| **Warden** | Healer / support | PA 34 · MA 58 · PAD 40 · MAD 52 · HP 46 · MP 40 · Spd 13 | +1 / +4 / +2 / +4 / +6 / +7 / +1 | 4 | 2 | Knife, Staff, Rod, Light armor, Helm, Acc |
+| **Hearthkeeper** | Healer / support | PA 34 · MA 58 · PAD 40 · MAD 52 · HP 46 · MP 40 · Spd 13 | +1 / +4 / +2 / +4 / +6 / +7 / +1 | 4 | 2 | Knife, Staff, Rod, Light armor, Helm, Acc |
 | **Emberwright** | Fire/element caster (the "ember" theme) | PA 36 · MA 62 · PAD 38 · MAD 48 · HP 44 · MP 44 · Spd 14 | +1 / +4 / +2 / +3 / +5 / +8 / +1 | 4 | 2 | Rod, Knife, Staff, Light armor, Helm, Acc |
 | **Silkcut** | Rogue / thief, flanker | PA 55 · MA 24 · PAD 46 · MAD 32 · HP 50 · MP 16 · Spd 20 | +4 / +1 / +3 / +2 / +7 / +3 / +3 | 6 | 4 | Knife, Sword, Bow, Light armor, Helm, Acc |
 
@@ -175,12 +175,12 @@ Stat ceilings at level 10 (base + 9 × growth):
 |---|---|---|---|---|---|---|---|
 | Ashblade | 96 | 31 | 91 | 48 | 143 | 30 | 21 |
 | Longshot | 79 | 29 | 71 | 46 | 115 | 30 | 34 |
-| Warden | 43 | 94 | 58 | 88 | 100 | 103 | 22 |
+| Hearthkeeper | 43 | 94 | 58 | 88 | 100 | 103 | 22 |
 | Emberwright | 45 | 98 | 56 | 75 | 89 | 116 | 23 |
 | Silkcut | 91 | 33 | 73 | 50 | 113 | 43 | 47 |
 
 Starting party: **Hero** = Ashblade. **Recruit 1**, **Recruit 2**, **Recruit 3** join after B1, B3 and B5
-respectively with the job assigned in STORY.md; if unspecified, use Warden, Emberwright, Silkcut.
+respectively with the job assigned in STORY.md; if unspecified, use Hearthkeeper, Emberwright, Silkcut.
 ## 5. Abilities
 
 Columns: **JP** = JP cost to learn · **MP** = MP cost per use · **Charge** = charge time in ticks
@@ -218,7 +218,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Cover Fire | Reaction | 200 | 0 | 0 | 2–6 | 0 | 2 | 70 | Neutral | — | 0 | — | When an ally within 6 tiles is hit, shoot the attacker for 70 power. Once per turn. |
 | Hawk Eye | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +15 to this unit's hit chance with bows, and ignores 5 of the target's evasion. |
 
-### Warden
+### Hearthkeeper
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -259,8 +259,8 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 
 **Ability learn rules.** An ability is learned once its JP cost is paid; it is then permanently owned by
 that unit and usable in ANY job that lists the ability's job tag as allowed. Job tags: Ashblade abilities
-are usable by Ashblade and Silkcut; Longshot by Longshot and Silkcut; Warden by Warden; Emberwright by
-Emberwright and Warden; Silkcut by Silkcut and Ashblade. A unit may have 8 equipped at once (6 active +
+are usable by Ashblade and Silkcut; Longshot by Longshot and Silkcut; Hearthkeeper by Hearthkeeper; Emberwright by
+Emberwright and Hearthkeeper; Silkcut by Silkcut and Ashblade. A unit may have 8 equipped at once (6 active +
 1 reaction + 1 support); unequipped learned abilities stay learnable and re-equippable free.
 
 ## 6. Status effects
@@ -301,9 +301,9 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Ember Sword | Sword | Ashblade, Silkcut | 1 | 130 | Fire | +10 power vs Ice targets | 1,400 |
 | Ash Bow | Bow | Longshot, Silkcut | 2–5 | 100 | Neutral | — | 260 |
 | Longstrike Bow | Bow | Longshot, Silkcut | 3–6 | 125 | Neutral | min range 3 | 1,500 |
-| Warden Staff | Staff | Warden | 1–4 | 80 | Holy | +15% heal power when worn by Warden | 300 |
-| Ember Rod | Rod | Emberwright, Warden | 1–5 | 90 | Fire | Ember abilities cost 2 less MP | 1,200 |
-| Frost Rod | Rod | Emberwright, Warden | 1–5 | 90 | Ice | Ice abilities cost 2 less MP | 1,200 |
+| Hearthkeeper Staff | Staff | Hearthkeeper | 1–4 | 80 | Holy | +15% heal power when worn by Hearthkeeper | 300 |
+| Ember Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 90 | Fire | Ember abilities cost 2 less MP | 1,200 |
+| Frost Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 90 | Ice | Ice abilities cost 2 less MP | 1,200 |
 | Knife | Knife | all | 1 | 70 | Neutral | +2 Speed when equipped | 120 |
 | Steel Axe | Axe | Ashblade | 1 | 145 | Neutral | −3 Speed | 900 |
 
@@ -311,18 +311,18 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 
 | Name | Slot | Job | PAD | MAD | Notes | Price |
 |---|---|---|---|---|---|---|
-| Cloth Robe | Armor | Warden, Emberwright | 4 | 14 | — | 180 |
+| Cloth Robe | Armor | Hearthkeeper, Emberwright | 4 | 14 | — | 180 |
 | Leather Jerkin | Armor | Ashblade, Longshot, Silkcut | 14 | 6 | — | 220 |
 | Ember Mail | Armor | all | 18 | 10 | Immune to Burn | 1,600 |
-| Warden Plate | Armor | Ashblade, Warden | 26 | 12 | −1 Move | 1,800 |
+| Hearthkeeper Plate | Armor | Ashblade, Hearthkeeper | 26 | 12 | −1 Move | 1,800 |
 
 ### Helmets
 
 | Name | Slot | Job | PAD | MAD | Notes | Price |
 |---|---|---|---|---|---|---|
 | Leather Cap | Helm | all | 3 | 3 | — | 90 |
-| Iron Helm | Helm | Ashblade, Warden | 7 | 5 | — | 350 |
-| Cowl of Cinders | Helm | Emberwright, Warden | 4 | 12 | +1 Jump | 1,100 |
+| Iron Helm | Helm | Ashblade, Hearthkeeper | 7 | 5 | — | 350 |
+| Cowl of Cinders | Helm | Emberwright, Hearthkeeper | 4 | 12 | +1 Jump | 1,100 |
 
 ### Accessories
 
@@ -378,20 +378,20 @@ one behaviour line the AI module reads. All enemies drop gil on death (see §10)
 | Ember Sentinel | Emberflare | 11 | 0 | 1–5 | 1 | 130 | Fire | Burn 2 | 2+ enemies clustered in radius 1 |
 | Ember Sentinel | Emberfall | 26 | 60 | 0–7 | 3 | 180 | Fire | Burn 4 | Player group within 5 and HP < 60% |
 
-### B5 Boss — the Ember Warden (3 phases)
+### B5 Boss — the Hollow Warden (3 phases)
 
 | Phase | Trigger | Change | New ability |
 |---|---|---|---|
 | 1 | Start | Stats below. Uses `Emberflare` and `Cinder Wall`. | — |
 | 2 | HP ≤ 60% | Speed +6, gains `Protect` on itself, summon 2 Cinder Bandits at fixed tiles. | `Cinder Wall` every 3rd turn. |
-| 3 | HP ≤ 25% | Speed +6, immune to Burn, `Emberfall` every 2nd turn, aura: all units within 3 take 6 Fire damage per turn. | `Emberfall`, `Warden's Wrath`. |
+| 3 | HP ≤ 25% | Speed +6, immune to Burn, `Emberfall` every 2nd turn, aura: all units within 3 take 6 Fire damage per turn. | `Emberfall`, `Hearthkeeper's Wrath`. |
 
 | Stat | Value |
 |---|---|
 | HP 260 · MP 120 · PA 88 · MA 92 · PAD 70 · MAD 62 · Spd 17 | Move 5 · Jump 3 · Rng 1–6 |
 | AI | **Boss script**: phase 1 rotates `Emberflare` (target the healer if visible) → melee → `Ember Bolt`. Phase 2 and 3 follow the table above; it never moves more than 2 tiles from its gate. |
 
-`Warden's Wrath` · MP 30 · Charge 80 · Rng 0–8 · Rad 3 · Power 220 · Fire · Burn 5 · Boss-only delayed
+`Hearthkeeper's Wrath` · MP 30 · Charge 80 · Rng 0–8 · Rad 3 · Power 220 · Fire · Burn 5 · Boss-only delayed
 nuke that also destroys terrain objects in radius 3.
 
 ## 9. Progression
@@ -459,10 +459,10 @@ Ember Sentinel 130 · Boss 600. `Pickpocket` (§5) adds 1 extra gil per hit from
 
 | Stage (after battle) | Weapons | Armor / Helmets | Accessories | Items |
 |---|---|---|---|---|
-| After B1 | Iron Sword, Ash Bow, Knife, Warden Staff | Leather Jerkin, Cloth Robe, Leather Cap | Haste Band | Salve, Mana Dew, Cleanse Balm, Cool Balm |
+| After B1 | Iron Sword, Ash Bow, Knife, Hearthkeeper Staff | Leather Jerkin, Cloth Robe, Leather Cap | Haste Band | Salve, Mana Dew, Cleanse Balm, Cool Balm |
 | After B2 | Ember Sword, Longstrike Bow, Steel Axe, Ember Rod | Ember Mail, Iron Helm | Ember Charm, Life Charm | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
-| After B3 | Frost Rod, Warden Staff | Warden Plate, Cowl of Cinders | Haste Band, Ember Charm | Greater Salve, Mana Dew, Cleanse Balm, Haste Root, Phoenix Feather, Poison Ward |
-| After B4 | Ember Sword, Longstrike Bow, Ember Rod, Frost Rod | Ember Mail, Warden Plate, Iron Helm, Cowl of Cinders | Ember Charm, Life Charm, Haste Band | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
+| After B3 | Frost Rod, Hearthkeeper Staff | Hearthkeeper Plate, Cowl of Cinders | Haste Band, Ember Charm | Greater Salve, Mana Dew, Cleanse Balm, Haste Root, Phoenix Feather, Poison Ward |
+| After B4 | Ember Sword, Longstrike Bow, Ember Rod, Frost Rod | Ember Mail, Hearthkeeper Plate, Iron Helm, Cowl of Cinders | Ember Charm, Life Charm, Haste Band | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
 
 Shop stock is cumulative and never removes an item once unlocked. Selling: any owned item sells for 50% of
 its price, rounded down.
@@ -522,7 +522,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Enemies | 3× Cinder Bandit Lv1 at `8,4`, `9,6`, `7,9`. |
 | Objective | Defeat all (guided, §11). |
 | Reward | 300 gil, 120 EXP, 60 JP. |
-| After | **Recruit 1 joins** (scripted, Warden). Town hub unlocks. |
+| After | **Recruit 1 joins** (scripted, Hearthkeeper). Town hub unlocks. |
 
 ### B2 — Forest ravine (mossy ravine, noon, god-rays)
 
@@ -567,7 +567,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **16×16** |
 | Terrain | Gate plaza H 0. Lava tiles (enter = Burn) in a band `y = 12..13` at `x = 3..5` and `x = 10..12`. Two raised flanks H 3 at `x = 0..2` and `x = 13..15`, `y = 4..11`, reachable only by 2-step ramps at `0,8` and `15,8`. The gate itself `7,0`–`8,0` is an obstacle wall; the boss stands at `7,2`–`8,2` on an H 2 dais. 6 pillar obstacles. |
 | Party start | Hero `7,15`; Recruit 1 `6,15`; Recruit 2 `8,15`; Recruit 3 `9,15`; party spread `5,14`–`10,15`. |
-| Enemies | Boss **Ember Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Cinder Bandit Lv7 (`7,10`, `7,11`). |
+| Enemies | Boss **Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Cinder Bandit Lv7 (`7,10`, `7,11`). |
 | Objective | Defeat the boss. Escorts may live or die. Losing all party members loses the battle. |
 | Reward | 3,000 gil, 1,600 EXP, 800 JP, boss drop 600 gil. |
 | After | **Recruit 3 joins** (scripted, Silkcut). Chapter 1 ends. |
