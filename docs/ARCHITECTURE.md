@@ -203,3 +203,9 @@ Chapter order (all scenes are modules exporting `create(ctx) -> {scene, camera, 
 Rules: every story scene sets one story flag on completion and is replayable from the title only via
 Continue at the last saved progress. The worldmap node map is the only travel surface; town is entered from
 a worldmap node. B1 is the only scripted-tutorial battle.
+## Game state
+
+One object, created by `src/core/state.js#newState()`, held by `getState()`. Exact shape:
+
+```js
+{ state: { v: 1, chapter: 1, flags: {}, party: [unit], wallet: 500,
