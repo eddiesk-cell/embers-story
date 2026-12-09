@@ -13,10 +13,12 @@ export function noteToFreq(name) {
 export function createSequencer(synth) {
   let timer = null;
   let running = false;
+  let depth = 0;
 
   function stop() {
     if (timer !== null) { clearTimeout(timer); timer = null; }
     running = false;
+    depth = 0;
   }
 
   function play({ bpm, instrument, loop = true, pattern = [] }) {
@@ -26,7 +28,6 @@ export function createSequencer(synth) {
 
     const stepMs = 60000 / bpm / 4;
     let idx = 0;
-    let depth = 0;
 
     const tick = () => {
       if (!running) return;
@@ -38,7 +39,7 @@ export function createSequencer(synth) {
         else { stop(); return; }
       }
       depth++;
-      if (depth > 4) return;
+      if (depth > 3) return;
       timer = setTimeout(tick, stepMs);
     };
 
