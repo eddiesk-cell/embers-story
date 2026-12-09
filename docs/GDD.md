@@ -77,13 +77,11 @@ units; the shooter needs line of sight to a tile with the same or lower `H` alon
 **Physical damage:**
 
 ```
-base  = PA * weaponPower / 100
-mitig = base * (1 - def / (def + 100))     where def = PA Def
-dmg   = round(base - mitig)                clamped to 0
+dmg = round(PA * weaponPower / 100 * 100 / (def + 100))     def = PA Def
 ```
 
-**Magic damage:** same shape with `MA`, `MA Def`, and no weapon multiplier
-(`dmg = round(MA * power / 100 - MA * power / 100 * (1 - mdef/(mdef+100)))`).
+**Magic damage:** same shape with `MA`, ability Power, and `MA Def`.
+(`dmg = round(MA * abilityPower / 100 * 100 / (mdef + 100))`).
 
 **Hit chance:**
 
@@ -95,7 +93,7 @@ hit  = clamp(hit, 20, 97)                  %
 | Source | Value |
 |---|---|
 | Base Accuracy | 90 (attack), 85 (abilities) |
-| Target Evasion | `Speed` value |
+| Target Evasion | `floor(Speed / 2)` |
 | Facing — attacker hits defender's **front** | −10 |
 | Facing — **side** | 0 |
 | Facing — **back** | +20 |
@@ -104,15 +102,15 @@ hit  = clamp(hit, 20, 97)                  %
 | Critical hit | +0 (crits use their own roll, see below) |
 
 **Worked example 1 — Seryn (sword) attacks a Compact Soldier from the side, level parity:**
-Seryn `PA 62`, `weaponPower 100` → `base 62`. Compact Soldier `PA Def 24` →
-`mitig = 62 * 24/124 = 12.0`. `dmg = round(62 − 12) = 50`. Hit: `90 − 12 (Compact Soldier Speed) + 0 (side) + 0 (same H) = 78%`.
+Seryn `PA 62`, `weaponPower 100`. Compact Soldier `PA Def 24`, `Speed 13` → evasion `floor(13/2) = 6`.
+`dmg = round(62 * 100 / 100 * 100 / (24 + 100)) = 50`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
 
 **Worked example 2 — Seryn attacks a Compact Soldier's back from 1 half-block higher:**
-Same damage 50. Hit: `90 − 12 + 20 (back) + 5 (height) = 103` → clamped to **97%**.
+Same damage 50. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
 
-**Worked example 3 — Caster's Fire ability (power 120) into a Compact Soldier with MA Def 10:**
-`MA 44 * 120 / 100 = 52.8`. `mitig = 52.8 * 10/110 = 4.8`. `dmg = round(52.8 − 4.8) = 48`. Fire is
-strong vs the Compact Soldier (see chart) → `48 * 1.5 = 72`. Hit `85 − 8 + 0 = 77%`.
+**Worked example 3 — Caster's Fire ability (power 120) into a Compact Soldier with MA Def 10, Speed 13:**
+`MA 44`, `power 120`, `mdef 10` → `dmg = round(44 * 120 / 100 * 100 / (10 + 100)) = 48`. Fire is
+strong vs the Compact Soldier (see chart) → `48 * 1.5 = 72`. Hit `85 − 6 + 0 = 79%`.
 
 **Critical hits.** `crit% = 5 + (Speed of attacker − Speed of target) / 2`, clamped 5–40. A crit multiplies
 final damage by **1.5** (rounded). Abilities with `Crit` marked in §5 use their own listed multiplier instead.
