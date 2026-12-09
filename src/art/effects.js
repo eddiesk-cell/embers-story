@@ -223,6 +223,10 @@ const RECIPES = {
   shard: drawShard,
 };
 
+// aliases
+RECIPES.spark = RECIPES.sparks;
+RECIPES.ember = RECIPES.embers;
+
 const SIZES = {
   ring: [32, 32],
   flash: [16, 16],
