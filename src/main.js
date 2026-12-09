@@ -50,8 +50,8 @@ function loop(time) {
   const dt = Math.min(0.1, (time - last) / 1000);
   last = time;
   if (scene) {
-    scene.update(dt);
-    if (scene.scene && scene.camera) renderer.render(scene.scene, scene.camera);
+    scene.update(dt, scene.postfx);
+    if (scene.scene && scene.camera && !scene.postfx) renderer.render(scene.scene, scene.camera);
     if (!window.__ember.ready) window.__ember.ready = true;
   }
   requestAnimationFrame(loop);
