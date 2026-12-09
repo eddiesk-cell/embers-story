@@ -105,15 +105,14 @@ test('GDD §1: nextTurns order matches CT maths with cost 0 after each turn', ()
   const slow = U({ speed: 10 });
   const fast = U({ speed: 20 });
   const turns = nextTurns([slow, fast], 4);
-  // both start at 0; fast (speed 20) acts at tick 5, slow (speed 10) at tick 10,
-  // then fast again at 10 (ct 0 + 2*20 = 40? no: fast acts at 5 -> ct 0, +50 at t10;
-  // slow acts at 10 -> ct 0. At t10 fast has 100 (5*20=100), slow has 100 (10*10).
-  // tie at t10: fast has higher speed -> fast first, then slow.
+  // both start at 0, cost 0 after each turn:
+  // t5 fast 100 -> acts (ct 0). t10 fast 100 and slow 100 -> tie, higher Speed first: fast, then slow.
+  // t15 fast 100 -> acts. First four turns: fast, fast, slow, fast.
   const order = turns.map(t => t.unit);
-  assert.equal(order[0], fast); // fast acts first (5 ticks vs 10)
-  assert.equal(order[1], slow);
-  assert.equal(order[2], fast); // t10 tie -> higher speed first
-  assert.equal(order[3], slow);
+  assert.equal(order[0], fast); // t5
+  assert.equal(order[1], fast); // t10 tie -> higher speed first
+  assert.equal(order[2], slow); // t10 tie -> then slow
+  assert.equal(order[3], fast); // t15
   // original CT values unchanged by the simulation
   assert.equal(slow.ct, 0);
   assert.equal(fast.ct, 0);
