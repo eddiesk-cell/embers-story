@@ -123,9 +123,9 @@ Hero `PA 62`, `weaponPower 100` → `base 62`. Bandit `PA Def 24` →
 **Worked example 2 — Hero attacks a bandit's back from 1 half-block higher:**
 Same damage 50. Hit: `90 − 12 + 20 (back) + 5 (height) = 103` → clamped to **97%**.
 
-**Worked example 3 — Caster's Fire ability (power 120) into a goblin with MA Def 10:**
+**Worked example 3 — Caster's Fire ability (power 120) into a Compact Soldier with MA Def 10:**
 `MA 44 * 120 / 100 = 52.8`. `mitig = 52.8 * 10/110 = 4.8`. `dmg = round(52.8 − 4.8) = 48`. Fire is
-strong vs the goblin (see chart) → `48 * 1.5 = 72`. Hit `85 − 8 + 0 = 77%`.
+strong vs the Compact Soldier (see chart) → `48 * 1.5 = 72`. Hit `85 − 8 + 0 = 77%`.
 
 **Critical hits.** `crit% = 5 + (Speed of attacker − Speed of target) / 2`, clamped 5–40. A crit multiplies
 final damage by **1.5** (rounded). Abilities with `Crit` marked in §5 use their own listed multiplier instead.
@@ -255,7 +255,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Shadowbind | Active | 350 | 15 | 0 | 1–5 | 0 | 2 | 80 | Dark | Stop 1 | 0 | — | Dark damage; target's CT resets to 0. |
 | Assassin's Hour | Active | 450 | 24 | 0 | 1 | 0 | 1 | 200 | Dark | — | 0 | 2.5 | Single strike with a 2.5× crit multiplier; +30 hit if the target is below 50% HP. |
 | Cut the Line | Reaction | 250 | 0 | 0 | 1 | 0 | 1 | 100 | Neutral | Slow 2 | 0 | — | When an enemy within 1 casts, interrupt it and Slower the caster 2 turns. Once per turn. |
-| Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra gil (once per battle). |
+| Pickpocket | Support | 200 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: this unit gains 25% more EXP and JP, and enemies it hits drop 1 extra mark (once per battle). |
 
 **Ability learn rules.** An ability is learned once its JP cost is paid; it is then permanently owned by
 that unit and usable in ANY job that lists the ability's job tag as allowed. Job tags: Ashblade abilities
@@ -272,10 +272,10 @@ Emberwright and Hearthkeeper; Silkcut by Silkcut and Ashblade. A unit may have 8
 | **Slow** | 3 | Speed × 0.5 (floor); CT gains halved | Cleanse, Haste, item Haste Root |
 | **Haste** | 3 | Speed × 1.5; +10 CT per tick instead of Speed | Expires; overwritten by Slow |
 | **Sleep** | until damaged | CT frozen at current value; hit chance taken from attacker as +20; wakes on any damage or heal | Any damage, Cleanse |
-| **Protect** | 3 | Physical and magic damage taken × 0.5 | Expires; overwritten by Shell Break |
+| **Protect** | 3 | Physical and magic damage taken × 0.5 | Expires |
 | **Regen** | 3 | +6% HP per turn (rounded down, min 1) | Expires |
 | **Stop** | 1 | CT set to 0, turn ends immediately | Expires |
-| **KO (Down)** | countdown | See below | Revive item, Last Rite, Phoenix Down equivalent |
+| **KO (Down)** | countdown | See below | Revive item, Last Rite |
 
 **KO countdown.** A unit reduced to 0 HP is **Down**, not dead. It has a 3-turn countdown shown on its
 portrait. Each of the owner's team's turns decrements it by 1 (the turn it falls does not count). If it
@@ -290,7 +290,7 @@ removes Haste and applies Slow.
 
 ## 7. Equipment
 
-Prices in gil. `Rng` in tiles, `Pow` = weapon power (multiplies PA for physical, or is ignored for magic
+Prices in marks. `Rng` in tiles, `Pow` = weapon power (multiplies PA for physical, or is ignored for magic
 weapons which use MA). All units may equip any weapon whose job row allows it (§4).
 
 ### Weapons
@@ -314,7 +314,7 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Cloth Robe | Armor | Hearthkeeper, Emberwright | 4 | 14 | — | 180 |
 | Leather Jerkin | Armor | Ashblade, Longshot, Silkcut | 14 | 6 | — | 220 |
 | Ember Mail | Armor | all | 18 | 10 | Immune to Burn | 1,600 |
-| Hearthkeeper Plate | Armor | Ashblade, Hearthkeeper | 26 | 12 | −1 Move | 1,800 |
+| Guard Plate | Armor | Ashblade, Hearthkeeper | 26 | 12 | −1 Move | 1,800 |
 
 ### Helmets
 
@@ -340,7 +340,7 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Greater Salve | Heal one ally 160 flat HP | 200 |
 | Mana Dew | Restore 20 MP to one ally | 120 |
 | Cleanse Balm | Remove all bad statuses from one ally | 100 |
-| Phoenix Feather | Revive a Down ally at 50% HP (ends the countdown) | 500 |
+| Rekindling Ash | Revive a Down ally at 50% HP (ends the countdown) | 500 |
 | Cool Balm | Remove Burn from one ally | 70 |
 | Haste Root | Apply Haste 3 to one ally | 150 |
 | Poison Ward | Remove Poison from one ally | 80 |
@@ -351,15 +351,15 @@ at range 1–6, vertical tolerance 4, ignoring height and cover.
 ## 8. Enemies
 
 Enemy stats are absolute at the listed level (no growth curve — they are placed, not levelled). `AI` is
-one behaviour line the AI module reads. All enemies drop gil on death (see §10).
+one behaviour line the AI module reads. All enemies drop marks on death (see §10).
 
 | Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | AI behaviour |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Cinder Bandit | Human | 1–4 | 48 | 0 | 46 | 0 | 26 | 14 | 13 | 5/3 | 1 | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
-| Bandit Archer | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
-| Ravine Stalker | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
+| Compact Soldier | Human | 1–4 | 48 | 0 | 46 | 0 | 26 | 14 | 13 | 5/3 | 1 | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
+| Compact Crossbow | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
+| Emberwolf | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
 | Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
-| Ember Acolyte | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
+| Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
 | Cinder Knight | Human | 6–9 | 108 | 0 | 74 | 0 | 62 | 30 | 12 | 5/3 | 1 | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
 | Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
 | Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
@@ -370,8 +370,8 @@ one behaviour line the AI module reads. All enemies drop gil on death (see §10)
 | Enemy | Ability | MP | Charge | Rng | Rad | Power | El | St | When used |
 |---|---|---|---|---|---|---|---|---|---|
 | Moss Toad | Tongue Lash | — | 0 | 1–2 | 0 | 90 | Neutral | — | Adjacent target available |
-| Ember Acolyte | Mend | 6 | 0 | 1–5 | 0 | 100 | Holy | — | Any ally below 70% HP within 5 |
-| Ember Acolyte | Ember Bolt | 5 | 0 | 1–5 | 0 | 90 | Fire | — | No ally needs healing |
+| Compact War-priest | Mend | 6 | 0 | 1–5 | 0 | 100 | Holy | — | Any ally below 70% HP within 5 |
+| Compact War-priest | Ember Bolt | 5 | 0 | 1–5 | 0 | 90 | Fire | — | No ally needs healing |
 | Cinder Knight | Shield Bash | — | 0 | 1 | 0 | 110 | Neutral | Slow 2 | Adjacent target |
 | Ash Wraith | Chill Touch | — | 0 | 1 | 0 | 100 | Ice | Slow 2 | First action of battle, then melee |
 | Bridge Troll | Ground Slam | — | 0 | 1 | 1 | 120 | Neutral | — | 2+ units in radius 1 |
@@ -383,7 +383,7 @@ one behaviour line the AI module reads. All enemies drop gil on death (see §10)
 | Phase | Trigger | Change | New ability |
 |---|---|---|---|
 | 1 | Start | Stats below. Uses `Emberflare` and `Cinder Wall`. | — |
-| 2 | HP ≤ 60% | Speed +6, gains `Protect` on itself, summon 2 Cinder Bandits at fixed tiles. | `Cinder Wall` every 3rd turn. |
+| 2 | HP ≤ 60% | Speed +6, gains `Protect` on itself, summon 2 Compact Soldiers at fixed tiles. | `Cinder Wall` every 3rd turn. |
 | 3 | HP ≤ 25% | Speed +6, immune to Burn, `Emberfall` every 2nd turn, aura: all units within 3 take 6 Fire damage per turn. | `Emberfall`, `Hearthkeeper's Wrath`. |
 
 | Stat | Value |
@@ -439,11 +439,11 @@ A unit's level is job-independent. Enemies do not change jobs.
 
 ## 10. Economy
 
-**Starting money: 500 gil.** Money is shared across the party (one wallet).
+**Starting money: 500 marks.** Money is shared across the party (one wallet).
 
 **Battle rewards** (paid on victory, before any EXP split):
 
-| Battle | Gil | EXP | JP |
+| Battle | Marks | EXP | JP |
 |---|---|---|---|
 | B1 Tutorial skirmish | 300 | 120 | 60 |
 | B2 Forest ravine | 700 | 300 | 150 |
@@ -451,24 +451,24 @@ A unit's level is job-independent. Enemies do not change jobs.
 | B4 Ruined chapel | 1,800 | 900 | 450 |
 | B5 Ember gate | 3,000 | 1,600 | 800 |
 
-**Enemy drops** (gil on death, independent of the battle reward): Bandit 25 · Bandit Archer 30 ·
-Ravine Stalker 45 · Moss Toad 20 · Ember Acolyte 55 · Cinder Knight 80 · Ash Wraith 70 · Bridge Troll 110 ·
-Ember Sentinel 130 · Boss 600. `Pickpocket` (§5) adds 1 extra gil per hit from its holder, once per battle.
+**Enemy drops** (marks on death, independent of the battle reward): Bandit 25 · Compact Crossbow 30 ·
+Emberwolf 45 · Moss Toad 20 · Compact War-priest 55 · Cinder Knight 80 · Ash Wraith 70 · Bridge Troll 110 ·
+Ember Sentinel 130 · Boss 600. `Pickpocket` (§5) adds 1 extra mark per hit from its holder, once per battle.
 
 **Shop stock per stage** (town shop, priced per §7; only these items are purchasable at that stage):
 
 | Stage (after battle) | Weapons | Armor / Helmets | Accessories | Items |
 |---|---|---|---|---|
 | After B1 | Iron Sword, Ash Bow, Knife, Hearthkeeper Staff | Leather Jerkin, Cloth Robe, Leather Cap | Haste Band | Salve, Mana Dew, Cleanse Balm, Cool Balm |
-| After B2 | Ember Sword, Longstrike Bow, Steel Axe, Ember Rod | Ember Mail, Iron Helm | Ember Charm, Life Charm | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
-| After B3 | Frost Rod, Hearthkeeper Staff | Hearthkeeper Plate, Cowl of Cinders | Haste Band, Ember Charm | Greater Salve, Mana Dew, Cleanse Balm, Haste Root, Phoenix Feather, Poison Ward |
-| After B4 | Ember Sword, Longstrike Bow, Ember Rod, Frost Rod | Ember Mail, Hearthkeeper Plate, Iron Helm, Cowl of Cinders | Ember Charm, Life Charm, Haste Band | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
+| After B2 | Ember Sword, Longstrike Bow, Steel Axe, Ember Rod | Ember Mail, Iron Helm | Ember Charm, Life Charm | Salve, Greater Salve, Mana Dew, Cleanse Balm, Rekindling Ash |
+| After B3 | Frost Rod, Hearthkeeper Staff | Guard Plate, Cowl of Cinders | Haste Band, Ember Charm | Greater Salve, Mana Dew, Cleanse Balm, Haste Root, Rekindling Ash, Poison Ward |
+| After B4 | Ember Sword, Longstrike Bow, Ember Rod, Frost Rod | Ember Mail, Guard Plate, Iron Helm, Cowl of Cinders | Ember Charm, Life Charm, Haste Band | Salve, Greater Salve, Mana Dew, Cleanse Balm, Rekindling Ash |
 
 Shop stock is cumulative and never removes an item once unlocked. Selling: any owned item sells for 50% of
 its price, rounded down.
 
 **Tavern recruits.** The tavern offers **3 generic recruits**, refreshed after every battle for a fee.
-Price: `120 + (recruit level × 60)` gil. Recruit levels: B1→2, B2→3, B3→4, B4→5, B5→6. Buying replaces one
+Price: `120 + (recruit level × 60)` marks. Recruit levels: B1→2, B2→3, B3→4, B4→5, B5→6. Buying replaces one
 of the 3 offers; the other two persist until the next refresh.
 
 Generic recruit generation (deterministic from a seed, so tests can reproduce it):
@@ -484,7 +484,7 @@ status = fresh: 0 EXP, 0 JP, level = tavernLevelTable value, full HP/MP
 ```
 
 Buying a recruit adds them to the party roster (max 6 in a battle, unlimited in the roster). Story recruits
-(Recruit 1/2/3) are NOT bought — they join by script after B1, B3 and B5 and cost no gil.
+(Recruit 1/2/3) are NOT bought — they join by script and cost no marks.
 
 ## 11. Tutorial (battle B1, guided)
 
@@ -519,9 +519,9 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **12×12** |
 | Terrain | Flat village road (H 0) with one 2-half-block stone ledge at `4,5`–`6,5`; 3 haystacks as obstacles at `2,8`, `8,3`, `9,9`; shallow water 1 tile at `10,6`. |
 | Party start | Hero at `1,6`. Emberwright at `1,7` (joins for T7 only, scripted). |
-| Enemies | 3× Cinder Bandit Lv1 at `8,4`, `9,6`, `7,9`. |
+| Enemies | 3× Compact Soldier Lv1 at `8,4`, `9,6`, `7,9`. |
 | Objective | Defeat all (guided, §11). |
-| Reward | 300 gil, 120 EXP, 60 JP. |
+| Reward | 300  marks, 120 EXP, 60 JP. |
 | After | **Recruit 1 joins** (scripted, Hearthkeeper). Town hub unlocks. |
 
 ### B2 — Forest ravine (mossy ravine, noon, god-rays)
@@ -531,9 +531,9 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **13×13** |
 | Terrain | A ravine trench of depth 3 half-blocks running `y = 6` across `x = 2..10` (walls on both sides, crossable only at `x = 2` and `x = 10` where the slope is 1). Mossy ground H 0–2 elsewhere. 6 tree obstacles. |
 | Party start | Hero `1,2`; Recruit 1 `0,3`; all remaining party at `0,1`–`1,4`. |
-| Enemies | 2× Cinder Bandit Lv3 (`4,8`, `8,8`), 2× Bandit Archer Lv3 (`3,10`, `9,10`), 1× Ravine Stalker Lv4 (`6,11`), 1× Moss Toad Lv3 (`6,3`). |
+| Enemies | 2× Compact Soldier Lv3 (`4,8`, `8,8`), 2× Compact Crossbow Lv3 (`3,10`, `9,10`), 1× Emberwolf Lv4 (`6,11`), 1× Moss Toad Lv3 (`6,3`). |
 | Objective | Defeat all enemies. |
-| Reward | 700 gil, 300 EXP, 150 JP. |
+| Reward | 700  marks, 300 EXP, 150 JP. |
 | After | Shop stock stage 2. No recruit. |
 
 ### B3 — River crossing (river ford + bridge, dusk)
@@ -543,9 +543,9 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **14×14** |
 | Terrain | River runs `x = 6..7` top to bottom: deep water (blocked) except a **bridge** at `y = 4..5` and a **ford** at `y = 10..11` (shallow water, cost 3). West bank H 1, east bank H 2. 4 rock obstacles. |
 | Party start | Hero `1,7`; Recruit 1 `0,8`; party spread `0,6`–`1,9`. **Guest** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
-| Enemies | 3× Cinder Bandit Lv4 (`10,3`, `11,7`, `10,11`), 2× Bandit Archer Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,7`), 1× Ember Acolyte Lv4 (`12,8`). |
+| Enemies | 3× Compact Soldier Lv4 (`10,3`, `11,7`, `10,11`), 2× Compact Crossbow Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,7`), 1× Compact War-priest Lv4 (`12,8`). |
 | Objective | **Protect the Guest** — lose if the Guest is KO'd. Defeat all enemies to win. The Guest may move 3 tiles per turn toward the east bank exit at `13,7`; reaching it wins immediately if all enemies are also defeated. |
-| Reward | 1,100 gil, 520 EXP, 260 JP. |
+| Reward | 1,100  marks, 520 EXP, 260 JP. |
 | After | **Recruit 2 joins** (scripted, Emberwright). Shop stock stage 3. |
 
 ### B4 — Ruined chapel (ruins at night, torches, fireflies)
@@ -555,9 +555,9 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **15×15** |
 | Terrain | Chapel floor H 0 inside walls `x = 3..11`, `y = 2..12` with 3 broken-wall gaps. Rubble (cost 2) at 8 scattered tiles. 4 torch tiles that emit light and take out 1 obstacle each if attacked (HP 20). 2 shallow puddles. Leader's dais at `7,3`–`8,3`, H 2. |
 | Party start | Hero `7,13`; Recruit 1 `6,14`; Recruit 2 `8,14`; party spread `5,13`–`9,14`. |
-| Enemies | **Leader: Ember Acolyte Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Bandit Archer Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
-| Objective | **Defeat the leader** — the battle ends the moment the Ember Acolyte is KO'd, regardless of escorts. |
-| Reward | 1,800 gil, 900 EXP, 450 JP. |
+| Enemies | **Leader: Compact War-priest Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Compact Crossbow Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
+| Objective | **Defeat the leader** — the battle ends the moment the Compact War-priest is KO'd, regardless of escorts. |
+| Reward | 1,800  marks, 900 EXP, 450 JP. |
 | After | Shop stock stage 4. No recruit. |
 
 ### B5 — Ember gate (burning fortress gate, firelight)
@@ -567,9 +567,9 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **16×16** |
 | Terrain | Gate plaza H 0. Lava tiles (enter = Burn) in a band `y = 12..13` at `x = 3..5` and `x = 10..12`. Two raised flanks H 3 at `x = 0..2` and `x = 13..15`, `y = 4..11`, reachable only by 2-step ramps at `0,8` and `15,8`. The gate itself `7,0`–`8,0` is an obstacle wall; the boss stands at `7,2`–`8,2` on an H 2 dais. 6 pillar obstacles. |
 | Party start | Hero `7,15`; Recruit 1 `6,15`; Recruit 2 `8,15`; Recruit 3 `9,15`; party spread `5,14`–`10,15`. |
-| Enemies | Boss **Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Cinder Bandit Lv7 (`7,10`, `7,11`). |
+| Enemies | Boss **Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Compact Soldier Lv7 (`7,10`, `7,11`). |
 | Objective | Defeat the boss. Escorts may live or die. Losing all party members loses the battle. |
-| Reward | 3,000 gil, 1,600 EXP, 800 JP, boss drop 600 gil. |
+| Reward | 3,000  marks, 1,600 EXP, 800 JP, boss drop 600  marks. |
 | After | **Recruit 3 joins** (scripted, Silkcut). Chapter 1 ends. |
 
 **Party cap.** 6 units may be deployed per battle. Roster is unlimited. If the roster exceeds 6, the
