@@ -745,12 +745,12 @@ G2 q, D2 q, B2 q, G2 q|
 
 **Main melody** (choir "ah", sustain chords, no single-line melody):
 ```
-A4 h, F4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
-F4 h, D4 q, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q|
-D4 h, B3 q, B3 q, A3 q, G3 q, F3 q, E3 q, D3 q|
-E4 h, C4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
-A4 w, A4 h, E4 q, E4 q|
-A4 w, A4 h, E4 q, E4 q|
+A4 h, C4 q, E4 q|
+F4 h, A3 q, C4 q|
+D4 h, F3 q, A3 q|
+E4 h, G3 q, B3 q|
+A4 h, C4 q, E4 q|
+A4 w|
 ```
 
 **Bass line** (low drone, whole notes):
