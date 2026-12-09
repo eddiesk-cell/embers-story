@@ -14,6 +14,10 @@ let scene = null;
 function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(window.devicePixelRatio);
+  if (scene && scene.camera) {
+    scene.camera.aspect = window.innerWidth / window.innerHeight;
+    scene.camera.updateProjectionMatrix();
+  }
 }
 window.addEventListener('resize', resize);
 resize();
@@ -36,13 +40,14 @@ const ctx = {
     } catch (err) {
       console.error(err);
       window.__ember.errors.push(String(err));
+      if (name !== 'sandbox') await ctx.goto('sandbox');
     }
   },
 };
 
 let last = performance.now();
 function loop(time) {
-  const dt = (time - last) / 1000;
+  const dt = Math.min(0.1, (time - last) / 1000);
   last = time;
   if (scene) {
     scene.update(dt);

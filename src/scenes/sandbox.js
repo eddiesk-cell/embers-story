@@ -57,7 +57,7 @@ export async function create(ctx) {
     grid[x] = [];
     for (let z = 0; z < 8; z++) {
       const h = 0.5 + (Math.sin(x * 0.7) + Math.cos(z * 0.9)) * 0.3;
-      grid[x][z] = Math.round(h * 2) / 2;
+      grid[x][z] = Math.max(0.5, Math.round(h * 2) / 2);
     }
   }
 
@@ -79,13 +79,15 @@ export async function create(ctx) {
   const sun = new THREE.DirectionalLight('#ffffff', 1.5);
   sun.position.set(5, 8, 3);
   sun.castShadow = true;
+  sun.shadow.mapSize.width = 2048;
+  sun.shadow.mapSize.height = 2048;
   sun.shadow.camera.left = -10;
   sun.shadow.camera.right = 10;
   sun.shadow.camera.top = 10;
   sun.shadow.camera.bottom = -10;
   scene.add(sun);
 
-  const warm = new THREE.PointLight('#ffa050', 0.8, 15);
+  const warm = new THREE.PointLight('#ffa050', 30, 15, 2);
   warm.position.set(2, 4, 2);
   scene.add(warm);
 
@@ -93,11 +95,22 @@ export async function create(ctx) {
   scene.add(amb);
 
   const charTex = characterTexture();
-  const charMat = new THREE.SpriteMaterial({ map: charTex, transparent: true });
-  const char = new THREE.Sprite(charMat);
-  char.scale.set(1, 1.5, 1);
-  char.position.set(3.5, grid[3][3] + 0.75, 3.5);
+  const charMat = new THREE.MeshLambertMaterial({
+    map: charTex,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    transparent: true,
+  });
+  charMat.customDepthMaterial = new THREE.MeshDepthMaterial({
+    depthPacking: THREE.RGBADepthPacking,
+    map: charTex,
+    alphaTest: 0.5,
+  });
+  const charGeo = new THREE.PlaneGeometry(1, 1.5);
+  const char = new THREE.Mesh(charGeo, charMat);
+  char.position.set(0, grid[3][3] + 0.75, 0);
   char.castShadow = true;
+  char.receiveShadow = true;
   scene.add(char);
 
   const cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -113,6 +126,7 @@ export async function create(ctx) {
     cam.position.z = Math.sin(camAngle) * camDist;
     cam.position.y = camHeight;
     cam.lookAt(0, 0, 0);
+    char.rotation.y = -camAngle;
   }
 
   function onKeyDown(e) { window.__keys = window.__keys || {}; window.__keys[e.key.toLowerCase()] = true; }
@@ -130,7 +144,7 @@ export async function create(ctx) {
       grass.dispose(); dirt.dispose(); charTex.dispose();
       grassMat.dispose(); dirtMat.dispose();
       blocks.forEach(b => { b.geometry.dispose(); b.material.forEach(m => m.dispose()); });
-      charMat.dispose();
+      charMat.dispose(); charMat.customDepthMaterial.dispose(); charGeo.dispose();
     },
   };
 }
