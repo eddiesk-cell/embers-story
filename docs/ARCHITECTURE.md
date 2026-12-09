@@ -230,3 +230,4 @@ Each unit (`party[i]`):
 }
 
 Notes:
+- `marks` = `wallet` (shared, GDD §10). `flags` are story flags keyed by scene id (`s1`…`s7`, `b1`…`b5`,
