@@ -1,14 +1,144 @@
 import * as THREE from 'three';
 import { propTexture } from './textures.js';
+import { PALETTE } from './palette.js';
 
-const BILLBOARD_KINDS = new Set(['tree', 'dead-tree', 'rock', 'torch', 'crate', 'fence', 'pillar', 'house']);
-const BLOCK_KINDS = new Set(['crate', 'pillar']);
+const SIZES = {
+  tree: [32, 48], 'dead-tree': [32, 48], rock: [24, 16],
+  torch: [8, 24], fence: [32, 16], crate: [24, 24],
+  pillar: [16, 32], house: [32, 32],
+};
+const BILLBOARD_KINDS = new Set(['tree', 'dead-tree', 'rock', 'torch', 'fence']);
+const BLOCK_KINDS = new Set(['crate', 'pillar', 'house']);
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return h >>> 0;
+}
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return {
+    next: () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    },
+    int: (n) => Math.floor(((s = (s + 0x6d2b79f5) >>> 0), s) / 4294967296 * n),
+  };
+}
+
+function px(g, col, x, y) {
+  g.fillStyle = col;
+  g.fillRect(x, y, 1, 1);
+}
+
+function crateTexture() {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 32;
+  const g = c.getContext('2d');
+  g.fillStyle = PALETTE['wood-mid'];
+  g.fillRect(0, 0, 32, 32);
+  g.fillStyle = PALETTE['wood-dark'];
+  g.fillRect(0, 0, 32, 2); g.fillRect(0, 30, 32, 2);
+  g.fillRect(0, 0, 2, 32); g.fillRect(30, 0, 2, 32);
+  for (let i = 0; i < 28; i++) {
+    px(g, PALETTE['wood-dark'], 2 + i, 2 + i);
+    px(g, PALETTE['wood-dark'], 29 - i, 2 + i);
+  }
+  for (const [x, y] of [[4, 4], [27, 4], [4, 27], [27, 27]]) px(g, PALETTE.slate, x, y);
+  g.fillStyle = PALETTE['wood-dark'];
+  g.globalAlpha = 0.4;
+  g.fillRect(2, 28, 28, 2);
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function pillarTexture(seed) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 32;
+  const g = c.getContext('2d');
+  const r = rng(seed);
+  g.fillStyle = PALETTE['stone-mid'];
+  g.fillRect(0, 0, 16, 32);
+  for (let y = 0; y < 32; y += 4) {
+    for (let x = 0; x < 16; x++) {
+      if (r.next() < 0.25) px(g, PALETTE['stone-light'], x, y + r.int(4));
+    }
+    g.fillStyle = PALETTE.slate;
+    g.globalAlpha = 0.6;
+    g.fillRect(0, y + 3, 16, 1);
+    g.globalAlpha = 1;
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function houseTexture(mapId, x, z) {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 32;
+  const g = c.getContext('2d');
+  const r = rng(hashStr(`${mapId}:${x}:${z}`));
+  const useBlue = r.next() < 0.5;
+  const roofCol = useBlue ? PALETTE.blue : PALETTE.red;
+  const roofLite = useBlue ? PALETTE['blue-light'] : PALETTE['red-light'];
+  g.fillStyle = PALETTE.paper;
+  g.fillRect(0, 12, 32, 20);
+  g.fillStyle = PALETTE['wood-dark'];
+  g.fillRect(8, 12, 1, 20); g.fillRect(23, 12, 1, 20);
+  g.fillRect(0, 22, 32, 1);
+  g.fillStyle = roofCol;
+  g.fillRect(0, 6, 32, 6);
+  g.fillStyle = roofLite;
+  for (let x2 = 0; x2 < 32; x2 += 2) g.fillRect(x2, 6, 2, 1);
+  g.fillStyle = PALETTE['wood-dark'];
+  g.fillRect(13, 24, 6, 8);
+  px(g, PALETTE.gold, 18, 28);
+  g.fillStyle = '#1e3a52';
+  g.fillRect(5, 24, 6, 6);
+  g.fillStyle = PALETTE['gold-light'];
+  g.fillRect(7, 24, 1, 6);
+  g.fillRect(5, 26, 6, 1);
+  g.fillStyle = PALETTE.ink;
+  g.globalAlpha = 0.25;
+  g.fillRect(0, 12, 32, 2);
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function contactShadow() {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 16;
+  const g = c.getContext('2d');
+  for (let y = -4; y <= 4; y++) {
+    for (let x = -8; x <= 8; x++) {
+      if ((x / 8) ** 2 + (y / 4) ** 2 <= 1) {
+        g.globalAlpha = 0.35;
+        g.fillStyle = PALETTE.ink;
+        g.fillRect(16 + x, 8 + y, 1, 1);
+      }
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  return t;
+}
 
 function billboard(kind) {
+  const [w, h] = SIZES[kind];
   const tex = propTexture(kind);
-  const h = 1.5, w = 1;
-  const geo = new THREE.PlaneGeometry(w, h);
-  const mat = new THREE.MeshLambertMaterial({
+  const geo = new THREE.PlaneGeometry(w / 32, h / 32);
+  const mat = new THREE.MeshStandardMaterial({
     map: tex, alphaTest: 0.5, side: THREE.DoubleSide, transparent: true,
   });
   mat.customDepthMaterial = new THREE.MeshDepthMaterial({
@@ -16,28 +146,80 @@ function billboard(kind) {
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
-  mesh.position.y = h / 2;
+  mesh.position.y = h / 64;
+  mesh.onBeforeRender = (r, s, cam) => {
+    const wp = new THREE.Vector3();
+    mesh.getWorldPosition(wp);
+    mesh.parent.rotation.y = Math.atan2(cam.position.x - wp.x, cam.position.z - wp.z);
+  };
   const group = new THREE.Group();
   group.add(mesh);
   return group;
 }
 
-function blocks(kind) {
+function crateBlock() {
+  const tex = crateTexture();
+  const mat = new THREE.MeshStandardMaterial({ map: tex });
+  const geo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.y = 0.375;
+  m.castShadow = true;
   const group = new THREE.Group();
-  const s = 0.75;
-  const geo = new THREE.BoxGeometry(s, s, s);
-  const mat = new THREE.MeshLambertMaterial({ color: '#6e4a2f' });
-  const count = kind === 'pillar' ? 2 : 1;
-  for (let i = 0; i < count; i++) {
+  group.add(m);
+  return group;
+}
+
+function pillarBlock(seed) {
+  const tex = pillarTexture(seed);
+  const mat = new THREE.MeshStandardMaterial({ map: tex });
+  const geo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
+  const group = new THREE.Group();
+  const r = rng(seed);
+  const removed = r.int(2);
+  for (let i = 0; i < 2; i++) {
+    if (i === removed) continue;
     const m = new THREE.Mesh(geo, mat);
-    m.position.y = s / 2 + i * s;
+    m.position.y = 0.375 + i * 0.75;
+    m.castShadow = true;
+    group.add(m);
+  }
+  const rubbleMat = new THREE.MeshStandardMaterial({ color: PALETTE['stone-mid'] });
+  const rubbleGeo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(rubbleGeo, rubbleMat);
+    m.position.set((r.next() - 0.5) * 0.8, 0.125, (r.next() - 0.5) * 0.8);
+    m.rotation.y = r.next() * Math.PI;
+    group.add(m);
+  }
+  return group;
+}
+
+function houseBlock(mapId, x, z) {
+  const tex = houseTexture(mapId, x, z);
+  const group = new THREE.Group();
+  const levels = 2 + (hashStr(`${mapId}:${x}:${z}`) % 2);
+  const wallMat = new THREE.MeshStandardMaterial({ map: tex });
+  for (let i = 0; i < levels; i++) {
+    const geo = new THREE.BoxGeometry(1, 0.5, 1);
+    const m = new THREE.Mesh(geo, wallMat);
+    m.position.y = 0.25 + i * 0.5;
     m.castShadow = true;
     group.add(m);
   }
   return group;
 }
 
-export function prop(kind, mapId = '') {
-  if (BLOCK_KINDS.has(kind) && kind !== 'crate') return blocks(kind);
-  return billboard(kind);
+export function prop(kind, mapId = '', x = 0, z = 0) {
+  if (kind === 'crate') return crateBlock();
+  if (kind === 'pillar') return pillarBlock(hashStr(`${mapId}:${x}:${z}`));
+  if (kind === 'house') return houseBlock(mapId, x, z);
+  const g = billboard(kind);
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 0.5),
+    new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.01;
+  g.add(shadow);
+  return g;
 }

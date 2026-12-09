@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { prop } from '../art/props.js';
+import { lightRig } from '../render/lights.js';
 import { PALETTE } from '../art/palette.js';
 
 const KINDS = ['tree', 'dead-tree', 'rock', 'torch', 'crate', 'fence', 'pillar', 'house'];
@@ -30,38 +31,32 @@ export async function create(ctx) {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const sun = new THREE.DirectionalLight(PALETTE['sun-noon'], 2.2);
-  sun.position.set(5, 8, 3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -10; sun.shadow.camera.right = 10;
-  sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
-  scene.add(sun);
-  scene.add(new THREE.AmbientLight('#404060', 0.5));
+  const rig = lightRig(scene, 'b1');
 
-  const spacing = 3.0;
+  const spacing = 1.0;
   const offsetX = -((KINDS.length - 1) * spacing) / 2;
   for (let i = 0; i < KINDS.length; i++) {
     const kind = KINDS[i];
-    const g = prop(kind, 'b1');
-    g.position.set(offsetX + i * spacing, 0, 0);
+    const x = offsetX + i * spacing, z = 0;
+    const g = prop(kind, 'b1', x, z);
+    g.position.set(x, 0, z);
     scene.add(g);
     const lbl = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4, 0.3),
+      new THREE.PlaneGeometry(0.9, 0.12),
       new THREE.MeshBasicMaterial({ map: labelTexture(kind), transparent: true }),
     );
-    lbl.position.set(offsetX + i * spacing, -0.2, 0.01);
+    lbl.position.set(x, -0.1, 0.01);
     scene.add(lbl);
   }
 
   const cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  cam.position.set(0, 4, 14);
-  cam.lookAt(0, 0.8, 0);
+  cam.position.set(0, 3 * Math.sin(Math.PI / 6), 3 * Math.cos(Math.PI / 6));
+  cam.lookAt(0, 0.75, 0);
 
   return {
     scene,
     camera: cam,
-    update() {},
-    dispose() {},
+    update(dt) { rig.update(dt); },
+    dispose() { rig.dispose(); },
   };
 }
