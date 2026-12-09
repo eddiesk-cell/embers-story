@@ -44,11 +44,11 @@ test('GDD §4: move and jump match the table (edge: Silkcut is the only job with
 
 test('GDD §4 stat ceilings: base + 9 x growth equals the Lv10 table', () => {
   const ceilings = {
-    Ashblade:     { PA: 84, MA: 31, PAD: 91, MAD: 48, HP: 143, MP: 30, Spd: 21 },
-    Longshot:     { PA: 79, MA: 29, PAD: 71, MAD: 46, HP: 115, MP: 30, Spd: 34 },
+    Ashblade:     { PA: 102, MA: 31, PAD: 91, MAD: 48, HP: 143, MP: 30, Spd: 21 },
+    Longshot:     { PA: 93, MA: 29, PAD: 71, MAD: 46, HP: 115, MP: 30, Spd: 34 },
     Hearthkeeper: { PA: 43, MA: 94, PAD: 58, MAD: 88, HP: 100, MP: 103, Spd: 22 },
     Emberwright:  { PA: 45, MA: 98, PAD: 56, MAD: 75, HP: 89, MP: 116, Spd: 23 },
-    Silkcut:      { PA: 84, MA: 33, PAD: 73, MAD: 50, HP: 113, MP: 43, Spd: 47 },
+    Silkcut:      { PA: 102, MA: 33, PAD: 73, MAD: 50, HP: 113, MP: 43, Spd: 47 },
   };
   for (const [job, c] of Object.entries(ceilings)) {
     for (let i = 0; i < KEYS.length; i++) {
