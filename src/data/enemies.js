@@ -43,8 +43,8 @@ const ROSTERS = {
   B1: [{ name: 'Compact Soldier', lv: 1, n: 3 }],
   B2: [{ name: 'Compact Soldier', lv: 2, n: 2 }, { name: 'Compact Crossbow', lv: 2, n: 2 }, { name: 'Emberwolf', lv: 3, n: 1 }, { name: 'Moss Toad', lv: 2, n: 1 }],
   B3: [{ name: 'Compact Soldier', lv: 4, n: 3 }, { name: 'Compact Crossbow', lv: 4, n: 2 }, { name: 'Cinder Knight', lv: 5, n: 1 }, { name: 'Compact War-priest', lv: 4, n: 1 }],
-  B4: [{ name: 'Cinder Knight', lv: 5, n: 2 }, { name: 'Compact Crossbow', lv: 4, n: 2 }, { name: 'Moss Toad', lv: 4, n: 2 }, { name: 'Ash Wraith', lv: 5, n: 1 }, { name: 'Emberwolf', lv: 5, n: 1 }, { name: 'Sister Ilyra', lv: 6, n: 1 }],
-  B5: [{ name: 'the Hollow Warden', lv: 10, n: 1 }, { name: 'Cinder Knight', lv: 7, n: 2 }, { name: 'Ember Sentinel', lv: 7, n: 2 }, { name: 'Ash Wraith', lv: 7, n: 2 }, { name: 'Compact Soldier', lv: 6, n: 2 }, { name: 'Bridge Troll', lv: 7, n: 1 }],
+  B4: [{ name: 'Cinder Knight', lv: 5, n: 2 }, { name: 'Compact Crossbow', lv: 4, n: 2 }, { name: 'Moss Toad', lv: 4, n: 2 }, { name: 'Ash Wraith', lv: 5, n: 1 }, { name: 'Sister Ilyra', lv: 6, n: 1 }],
+  B5: [{ name: 'the Hollow Warden', lv: 10, n: 1 }, { name: 'Cinder Knight', lv: 7, n: 2 }, { name: 'Ember Sentinel', lv: 7, n: 2 }, { name: 'Ash Wraith', lv: 7, n: 2 }, { name: 'Compact Soldier', lv: 6, n: 2 }],
 };
 
 export const wave = battleId => (ROSTERS[battleId] || []).flatMap(({ name, lv, n }) =>
