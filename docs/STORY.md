@@ -71,6 +71,56 @@ Voice: "They gave me away. I will keep what is given to no one."
 - **Tomas** — Seryn's brother, a militiaman of Ashvale, age 24. Warm, reckless, dies in the opening loss.
 - **Old Garren** — Redwells' smith, age 60. Gruff, keeps the Freehearth armory, sells the band their steel.
 - **The Courier** — a hooded rider of the Freehearth League who carries news between towns.
+
+## Portraits
+
+Every speaking character gets a 64x64 pixel-art portrait drawn in code (canvas, NearestFilter).
+Palette note: skin tones below are warm-neutral; keep faces readable at 64x64 (large eye pixels,
+simple shading). Expression set needed for all: **neutral, angry, sad, surprised** (Kestrel also
+needs `grin`; the Hollow Warden needs `neutral, angry, sad` only — its face never surprises).
+
+- **Seryn (Hero)** — skin #C68642; hair dark brown #3B2B20, shoulder-length, loose strands tied back;
+  eyes amber #D98E32; face oval, strong jaw; marks: old burn scar across left brow; outfit: ash-grey
+  cloak #4A4A4F over rust-red tunic #8A3324, leather straps #5C4326.
+- **Kestrel (Recruit 1, archer)** — skin #E0AC69; hair copper #B5541E, short with a braided tail;
+  eyes green #3E7C4F; face narrow, freckled; marks: freckles across nose; outfit: hunter-green hood
+  #3F5D3A, brown leathers #6B4B2E, quiver of arrow-shafts #8A6B3F.
+- **Marrow (Recruit 2, healer)** — skin #8D5524; hair black #1C1C1C, close-cropped grey at temples;
+  eyes brown #5A3820; face round, kind lines; marks: bandage wrap on right wrist; outfit: cream robe
+  #D8CBA4, sage apron #7A8B6F, red healing-thread accents #A03A2E.
+- **Ash (Recruit 3, fire caster)** — skin #F1C27D; hair black-red #4A1F1F, short and messy, ends
+  glowing faintly; eyes ember-orange #FF7A29; face heart-shaped; marks: ember-glow lines on both
+  forearms; outfit: charcoal coat #2E2A28 with ember seams #FF5A1F, soot smudges on cheeks.
+- **Vess (Recruit 4, rogue)** — skin #A06B3E; hair dark #241E1B, shaved sides with a long top knot;
+  eyes grey #6E7B85; face angular, thin; marks: Compact brand (circle-and-flame) on neck; outfit:
+  night-black leather #232323, dark-teal scarf #2F4B4E, brass keys #B08D3C at the belt.
+- **Wren (Guest)** — skin #E8B98B; hair auburn #7A3B2E, two short braids; eyes hazel #8A6B3F; face
+  round, childlike; marks: mud smudges, a scraped knee; outfit: courier's blue coat #3A5A8C, satchel
+  #6B4B2E, paper seal wrapped in red cloth #A03A2E.
+- **Commander Draven (antagonist)** — skin #D9A066; hair grey-white #C9C4BC, cropped military;
+  eyes steel #4A5560; face square, stern; marks: ash-grey moustache trimmed short; outfit: ashwarden
+  plate #3A3F45 with ember-red tabard #7A2A22, brass rank pins #B08D3C.
+- **Sister Ilyra (antagonist)** — skin #E3B587; hair white-grey #D8D4CC, fully covered by a hood;
+  eyes pale #7FA3B8; face long, serene; marks: ember-sear rings on both fingers; outfit: charcoal
+  vestment #2B2B30, ember-thread trim #FF5A1F, iron rosette #6E6E73.
+- **The Hollow Warden (B5 Boss)** — skin: cracked stone #7A756E with glowing seams #FF5A1F; hair:
+  none — stone crown shards #4A453F; eyes: furnace-white #FFF3D6 burning from socket cracks; face:
+  massive, blocky, cathedral-like; marks: a great ember lodged in the chest cavity, chains of office
+  hanging from its wrists; outfit: remnants of a warden's cloak #3F3A45, melted to the shoulders.
+- **Mother Heslop (minor)** — skin #D9A87C; hair white #E8E6E1, in a bound bun; eyes grey #8A8F94;
+  face lined, gentle; marks: ember-scald burn on right palm; outfit: hearth-brown shawl #5C4326,
+  grey dress #6B6560.
+- **Tomas (minor)** — skin #C68642; hair brown #4A3524, tousled; eyes amber #D98E32; face oval;
+  marks: none; outfit: militia red #A03A2E, leather jerkin #5C4326.
+- **Old Garren (minor)** — skin #B5764A; hair grey #9A948C, bushy; eyes brown #5A3820; face wide;
+  marks: soot in the wrinkles of his hands; outfit: smith's leather #4A3524, bare scarred arms.
+- **The Courier (minor)** — skin #8D5524; hair black #1C1C1C (hidden under hood); eyes brown #5A3820;
+  face hidden in shadow, only mouth visible; marks: none; outfit: league cloak #3F5D3A, dust-grey
+  travel wraps #6B6560.
+
+Expression rendering note for the art agent: draw each expression as a variant of the same base
+head; only eyes, brows and mouth change. Keep 1-pixel outlines; no anti-aliasing.
+
 ## Scenes
 
 Eight scenes: the opening (before B1), one between each battle, and the ending. Dialogue format:
