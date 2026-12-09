@@ -70,7 +70,8 @@ Between battles: story scenes, the world map, and the town hub (after B1).
 |---|---|---|---|
 | P0 design | start | GDD, STORY, ART, AUDIO docs + code scaffold (parallel) | each doc has its required sections, committed; scaffold smoke passes AND fails on a bad scene |
 | P1 architecture | P0 accepted | `docs/ARCHITECTURE.md`: every file, owner, API, tests | Claude review |
-| P2 modules | P1 accepted | one row per file in the architecture map, sliced by directory | `node --check`, unit tests, per-module sandbox smoke |
+| P2 tests | P1 accepted | one test row per logic file: a Qwen session writes `tests/<file>.test.js` from GDD.md + ARCHITECTURE.md, before the code exists | tests run and fail (no code yet), Claude reviews that they encode the GDD rules |
+| P2 modules | its test row accepted | one row per file in the architecture map, sliced by directory, written by a DIFFERENT Qwen session | `node --check`, its locked tests pass, the test file unchanged since the test row; visual files: sandbox smoke + screenshot Qwen looks at, then Claude |
 | P3 integration | P2 modules of a system accepted | battle loop → tutorial → town/world/menus → story flow | smoke + autoplay |
 | P4 content | P3 accepted | 5 maps, enemies, dialogue, recruits | smoke per battle + autoplay |
 | P5 polish | P4 accepted | lighting, effects, music, juice passes | Claude visual + audio review |
