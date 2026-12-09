@@ -303,3 +303,207 @@ Browsers require user interaction before AudioContext can start. The engine:
 This allows the title screen to queue its music and play it immediately when the user clicks "Start".
 
 ## Tracks
+
+Eight tracks, each original. All melodies written in note names with durations. Duration codes: `s` = sixteenth, `e` = eighth, `q` = quarter, `h` = half, `w` = whole, `d` = dotted quarter. Tempo in BPM.
+
+### T1 — Title Theme
+
+**Tempo**: 72 BPM · **Key**: D minor · **Form**: A (8 bars) + B (8 bars), loop at bar 17 (not seamless; plays once on title screen).
+
+**Instrumentation**: 
+- A section: warm strings pad (chords), low drone (root), bells (sparse melody)
+- B section: choir "ah" (chords), flute lead (melody), harp (arpeggios)
+
+**Chord progression** (D minor): Dm — Bb — F — C — Dm — Gm — Bb — A
+
+**Main melody** (B section, flute lead):
+```
+D4 q, F4 q, A4 h, G4 e, F4 e, E4 w
+D4 q, F4 q, A4 h, Bb4 e, A4 e, G4 w
+```
+
+**Bass line** (low drone, whole notes per chord):
+```
+D2 w, Bb2 w, F2 w, C3 w, D2 w, G2 w, Bb2 w, A2 w
+```
+
+**Drum pattern**: None. Ambient reverb only.
+
+### T2 — Story (Sorrow)
+
+**Tempo**: 60 BPM · **Key**: A minor · **Form**: A (6 bars) + B (6 bars), plays once during story scenes S1, S4, S6, S7.
+
+**Instrumentation**:
+- A section: warm strings pad (chords), low drone (root)
+- B section: flute lead (melody), choir "ah" (sustain chords)
+
+**Chord progression** (A minor): Am — F — C — G — Am — Em
+
+**Main melody** (B section, flute lead):
+```
+A4 q, C5 q, B4 e, A4 e, G4 w
+A4 q, C5 q, B4 e, A4 e, E4 w
+```
+
+**Bass line** (low drone, whole notes):
+```
+A2 w, F2 w, C3 w, G2 w, A2 w, E2 w
+```
+
+**Drum pattern**: None.
+
+### T3 — Town
+
+**Tempo**: 96 BPM · **Key**: G major · **Form**: A (8 bars) + B (8 bars), seamless loop.
+
+**Instrumentation**:
+- A section: lute (melody), pizzicato (chords)
+- B section: lute (melody), warm strings pad (chords), light snare (backbeat on 2 and 4)
+
+**Chord progression** (G major): G — C — D — G — G — Em — C — D
+
+**Main melody** (A section, lute):
+```
+G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 h
+A4 e, B4 e, C5 q, D5 q, C5 e, B4 e, A4 h
+```
+
+**Bass line** (pizzicato, quarter notes on beats 1 and 3):
+```
+G2 q, D2 q, G2 q, D2 q, G2 q, E2 q, C3 q, D2 q
+```
+
+**Drum pattern** (B section only, snare on 2 and 4):
+```
+|--|--|sn|--|--|--|sn|--|  (repeat)
+```
+
+### T4 — World Map
+
+**Tempo**: 84 BPM · **Key**: E minor · **Form**: A (8 bars) + B (8 bars), seamless loop.
+
+**Instrumentation**:
+- A section: low drone (root), harp (arpeggios)
+- B section: flute lead (melody), warm strings pad (chords), light cymbal swell (every 4 bars)
+
+**Chord progression** (E minor): Em — C — G — D — Em — Am — C — B7
+
+**Main melody** (B section, flute lead):
+```
+E4 q, G4 q, B4 h, A4 e, G4 e, F#4 w
+E4 q, G4 q, B4 h, C5 e, B4 e, A4 w
+```
+
+**Bass line** (low drone, whole notes):
+```
+E2 w, C2 w, G2 w, D2 w, E2 w, A2 w, C2 w, B2 w
+```
+
+**Drum pattern**: None. Cymbal swell on bar 4 and bar 8 of B section.
+
+### T5 — Battle
+
+**Tempo**: 120 BPM · **Key**: D minor · **Form**: A (8 bars) + B (8 bars) + A' (8 bars), seamless loop.
+
+**Instrumentation**:
+- A section: brass stabs (chords), snare (backbeat), low drone (root)
+- B section: brass stabs (chords), flute lead (melody), timpani (accents)
+- A' section: brass stabs (chords), snare (backbeat), timpani
+
+**Chord progression** (D minor): Dm — Bb — F — C — Dm — Gm — Bb — A
+
+**Main melody** (B section, flute lead):
+```
+D4 e, D4 e, F4 q, A4 q, G4 e, F4 e, E4 h
+D4 e, D4 e, F4 q, A4 q, Bb4 e, A4 e, G4 h
+```
+
+**Bass line** (low drone, eighth notes on 1 and 3, quarter on 2 and 4):
+```
+D2 e, D2 e, F2 q, A2 q, G2 e, G2 e, E2 h
+D2 e, D2 e, F2 q, A2 q, Bb2 e, A2 e, G2 h
+```
+
+**Drum pattern** (snare on 2 and 4, timpani on 1 of every 4 bars):
+```
+|--|sn|--|--|--|sn|--|--|sn|  (repeat)
+```
+
+**Loop point**: Seamless. Bar 16 (end of B) resolves to D, which starts A'.
+
+### T6 — Boss Battle
+
+**Tempo**: 132 BPM · **Key**: C minor · **Form**: A (8 bars) + B (8 bars) + A'' (8 bars), seamless loop.
+
+**Instrumentation**:
+- A section: brass stabs (chords), timpani (accent on 1), snare (backbeat)
+- B section: choir "ah" (sustain chords), flute lead (melody), brass stabs, timpani, snare
+- A'' section: brass stabs (chords), timpani, snare, low drone
+
+**Chord progression** (C minor): Cm — Ab — Eb — Bb — Cm — Fm — Ab — G7
+
+**Main melody** (B section, flute lead):
+```
+C4 e, C4 e, Eb4 q, G4 q, Ab4 e, G4 e, F4 h
+C4 e, C4 e, Eb4 q, G4 q, Ab4 e, B4 e, C5 h
+```
+
+**Bass line** (low drone, eighth notes):
+```
+C2 e, C2 e, Eb2 q, G2 q, Ab2 e, G2 e, F2 h
+C2 e, C2 e, Eb2 q, G2 q, Ab2 e, B2 e, C3 h
+```
+
+**Drum pattern** (snare on 2 and 4, timpani on 1 and 3):
+```
+|--|sn|--|tm|--|--|sn|--|tm|  (repeat)
+```
+
+**Loop point**: Seamless. Bar 16 (end of B) resolves to Cm, which starts A''.
+
+### T7 — Victory Fanfare
+
+**Tempo**: 108 BPM · **Key**: G major · **Form**: One-shot (4 bars), no loop.
+
+**Instrumentation**: Brass stabs (chords), bells (melody), snare (roll on beat 4), cymbal swell (bar 3).
+
+**Chord progression** (G major): G — C — D — G
+
+**Main melody** (bells):
+```
+G4 q, B4 q, D5 q, G5 q
+```
+
+**Bass line** (low drone, quarter notes):
+```
+G2 q, C3 q, D2 q, G2 q
+```
+
+**Drum pattern**:
+```
+|--|--|--|--|--|--|--sn|  (snare roll on beat 4 of bar 4)
+```
+
+**Loop point**: None. Plays once, then stops.
+
+### T8 — Defeat
+
+**Tempo**: 54 BPM · **Key**: A minor · **Form**: One-shot (6 bars), no loop.
+
+**Instrumentation**: Warm strings pad (chords), low drone (root), choir "ah" (final sustain).
+
+**Chord progression** (A minor): Am — F — Dm — E7 — Am — Am
+
+**Main melody** (choir "ah", sustain chords, no single-line melody):
+```
+A4 h, F4 h, D4 h, E4 h, A4 w, A4 w
+```
+
+**Bass line** (low drone, whole notes):
+```
+A2 w, F2 w, D3 w, E2 w, A2 w, A2 w
+```
+
+**Drum pattern**: None.
+
+**Loop point**: None. Plays once, fades out over 2 seconds.
