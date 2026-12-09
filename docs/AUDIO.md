@@ -253,3 +253,53 @@ All patches defined as plain data (see Synth section structure). Below are the e
   noise: null
 }
 ```
+
+## Mixer
+
+### Buses
+
+Four buses, each a GainNode chain to the master limiter:
+
+- **music**: Default gain 0.6. Receives all musical instruments. Used for tracks, stingers, fanfares.
+- **sfx**: Default gain 0.7. Combat sounds, environmental sounds, UI feedback.
+- **ui**: Default gain 0.5. Menu navigation, cursor moves, confirmations.
+- **ambience**: Default gain 0.4. Background beds (wind, river, fire crackle, insects).
+
+### Levels and Ducking
+
+**Ducking**: When dialogue or story narration is active, music bus gain is automatically reduced to 0.25 (from 0.6) via a smooth 500ms ramp. Dialogue returns music to full level with another 500ms ramp. Implemented by listening to a `dialogue-active` flag and automating the music GainNode.
+
+**Volume settings** (persisted to localStorage):
+- Master volume: 0.0–1.0, default 0.8
+- Music volume: 0.0–1.0, default 0.7
+- SFX volume: 0.0–1.0, default 0.8
+- Ambience volume: 0.0–1.0, default 0.6
+
+Final bus gain = bus default gain × user volume setting.
+
+### Master Limiter
+
+DynamicsCompressorNode as a limiter:
+```javascript
+{
+  threshold: -6,      // dB
+  knee: 0,
+  ratio: 20,
+  attack: 0.003,      // 3ms
+  release: 0.25       // 250ms
+}
+```
+
+Prevents clipping when multiple sounds overlap. All buses route through the limiter before reaching the destination.
+
+### Audio Start After First User Click
+
+Browsers require user interaction before AudioContext can start. The engine:
+1. Creates AudioContext on page load but starts it suspended.
+2. Listens for the first `click`, `keydown`, or `touchstart` on `document.body`.
+3. On first interaction, calls `audioContext.resume()` and begins playback.
+4. Before the first click, all scheduled audio is queued (notes, SFX) and plays once the context resumes.
+
+This allows the title screen to queue its music and play it immediately when the user clicks "Start".
+
+## Tracks
