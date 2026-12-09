@@ -235,3 +235,4 @@ Notes:
   `progress.stage` = shop stage unlocked (GDD §10 table); `chapter` stays 1.
 - `jp` is per job, earned into the current job; learned abilities are permanent and survive job switch;
   `secondaryJob` is the one extra job whose learned actives can be equipped (GDD §9).
+- `inventory.items` maps item id to stack count; consumables have no MP cost. Tavern offers are
