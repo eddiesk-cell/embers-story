@@ -11,15 +11,16 @@ import assert from 'node:assert/strict';
 // One shared log per sfx() call so shape tests can inspect exactly what was built.
 let log = [];
 function stubAudioContext() {
-  const param = (v) => ({ value: v, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  const param = (v) => ({ value: v, setValueAtTime(x) { this.value = x; }, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
   const node = (extra = {}) => {
     const n = {
       connect: () => {}, disconnect: () => {}, start: () => {}, stop: () => {},
       gain: param(1), frequency: param(440), detune: param(0), Q: param(1),
       type: 'sine', buffer: null, onended: null,
       _kind: extra.kind || 'node',
+      filterType: undefined,
     };
-    log.push({ kind: n._kind, type: n.type, frequency: n.frequency.value, gain: n.gain.value, Q: n.Q.value, buffer: n.buffer, filterType: n.filterType });
+    log.push(n);
     return n;
   };
   globalThis.AudioContext = class {
@@ -89,8 +90,8 @@ test('AUDIO §SFX: sfx() is safe to call twice with the same name (edge: repeat 
 
 // ---- shape tests: record the nodes built for one sfx() call ----
 const play = (name) => { log = []; sfx(name); return log; };
-const oscs = (l) => l.filter((n) => n.kind === 'osc');
-const filters = (l) => l.filter((n) => n.kind === 'filter');
+const oscs = (l) => l.filter((n) => n._kind === 'osc');
+const filters = (l) => l.filter((n) => n._kind === 'filter');
 
 test('AUDIO §SFX Cursor move: 1 sine @800Hz, lowpass 2000Hz, ~30ms (ui bus)', () => {
   const l = play('Cursor move');
@@ -100,28 +101,28 @@ test('AUDIO §SFX Cursor move: 1 sine @800Hz, lowpass 2000Hz, ~30ms (ui bus)', (
   assert.equal(o[0].frequency, 800);
   const f = filters(l).find((x) => x.filterType === 'lowpass');
   assert.ok(f, 'no lowpass filter found');
-  assert.equal(f.frequency, 2000);
-  assert.equal(f.Q, 1);
+  assert.equal(f.frequency.value, 2000);
+  assert.equal(f.Q.value, 1);
 });
 
 test('AUDIO §SFX Sword hit: FM pair carrier 200Hz ratio 1.41 + brown-noise lowpass 200Hz', () => {
   const l = play('Sword hit');
   const o = oscs(l);
   assert.ok(o.length >= 2, `expected FM pair (>=2 oscillators), got ${o.length}`);
-  const carrier = o.find((x) => x.frequency === 200);
-  const mod = o.find((x) => x.frequency === 282); // 200 * 1.41 = 282 (AUDIO table)
+  const carrier = o.find((x) => x.frequency.value === 200);
+  const mod = o.find((x) => x.frequency.value === 282); // 200 * 1.41 = 282 (AUDIO table)
   assert.ok(carrier, 'no carrier oscillator @200Hz');
   assert.ok(mod, `no modulator @282Hz (ratio 1.41 x 200Hz)`);
-  const brown = l.some((n) => n.kind === 'bufsrc' || n.buffer !== null);
+  const brown = l.some((n) => n._kind === 'bufsrc' || n.buffer !== null);
   assert.ok(brown, 'no brown-noise layer found');
-  const f = filters(l).find((x) => x.filterType === 'lowpass' && x.frequency === 200);
+  const f = filters(l).find((x) => x.filterType === 'lowpass' && x.frequency.value === 200);
   assert.ok(f, 'no lowpass @200Hz for noise thump');
-  assert.equal(f.Q, 2);
+  assert.equal(f.Q.value, 2);
 });
 
 test('AUDIO §SFX Heal: rising sine arpeggio C5->E5->G5 (523, 659, 784Hz)', () => {
   const l = play('Heal');
-  const freqs = oscs(l).map((x) => x.frequency);
+  const freqs = oscs(l).map((x) => x.frequency.value);
   for (const hz of [523, 659, 784]) {
     assert.ok(freqs.includes(hz), `missing sine note ${hz}Hz (arpeggio ${JSON.stringify(freqs)})`);
   }
@@ -131,14 +132,14 @@ test('AUDIO §SFX Heal: rising sine arpeggio C5->E5->G5 (523, 659, 784Hz)', () =
 
 test('AUDIO §SFX Critical hit: sawtooth 200Hz -> bandpass 1000Hz Q2 + FM layer ratio 1.5', () => {
   const l = play('Critical hit');
-  const saw = oscs(l).find((x) => x.type === 'sawtooth' && x.frequency === 200);
+  const saw = oscs(l).find((x) => x.type === 'sawtooth' && x.frequency.value === 200);
   assert.ok(saw, 'no sawtooth @200Hz');
-  const bp = filters(l).find((x) => x.filterType === 'bandpass' && x.frequency === 1000);
+  const bp = filters(l).find((x) => x.filterType === 'bandpass' && x.frequency.value === 1000);
   assert.ok(bp, 'no bandpass @1000Hz');
-  assert.equal(bp.Q, 2);
+  assert.equal(bp.Q.value, 2);
   const o = oscs(l);
-  const carrier = o.find((x) => x.frequency === 400);   // FM carrier
-  const mod = o.find((x) => x.frequency === 600);       // 400 * 1.5 = 600 (AUDIO table)
+  const carrier = o.find((x) => x.frequency.value === 400);   // FM carrier
+  const mod = o.find((x) => x.frequency.value === 600);       // 400 * 1.5 = 600 (AUDIO table)
   assert.ok(carrier, 'no FM carrier @400Hz');
   assert.ok(mod, 'no FM modulator @600Hz (ratio 1.5 x 400Hz)');
 });
