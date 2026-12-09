@@ -31,13 +31,13 @@ test('ability("Ward") — power 0, rad 1, status Protect, statusDuration 3, targ
   assert.equal(a.element, 'Holy');
 });
 
-test('ability("Cleave") — stat pa, rad 1, no status, target enemy', () => {
+test('ability("Cleave") — stat pa, rad 1, no status, target any (area damage)', () => {
   const a = ability('Cleave');
   assert.equal(a.stat, 'pa');
   assert.equal(a.rad, 1);
   assert.equal(a.status, null);
   assert.equal(a.statusDuration, null);
-  assert.equal(a.target, 'enemy');
+  assert.equal(a.target, 'any');
   assert.equal(a.element, 'Neutral');
 });
 
@@ -51,14 +51,14 @@ test('ability("Renewal") — heal true, rad 2, charge 40, status Regen, statusDu
   assert.equal(a.target, 'ally');
 });
 
-test('ability("Emberflare") as enemy ability — stat ma, rad 1, status Burn, statusDuration 3', () => {
+test('ability("Emberflare") as enemy ability — stat ma, rad 1, status Burn, statusDuration 3, target any', () => {
   const a = ability('Emberflare');
   assert.equal(a.stat, 'ma');
   assert.equal(a.rad, 1);
   assert.equal(a.status, 'Burn');
   assert.equal(a.statusDuration, 3);
   assert.equal(a.element, 'Fire');
-  assert.equal(a.target, 'enemy');
+  assert.equal(a.target, 'any');
 });
 
 test('ability("Shield Bash") — stat pa, status Slow, statusDuration 2', () => {
@@ -98,8 +98,8 @@ test('fromEnemy base stats at listed level match GDD §8', () => {
   assert.equal(u.mp, 40);
   assert.equal(u.pa, 70);
   assert.equal(u.ma, 66);
-  assert.equal(u.pad, 60);
-  assert.equal(u.mad, 56);
+  assert.equal(u.paDef, 60);
+  assert.equal(u.maDef, 56);
   assert.equal(u.speed, 11);
   assert.equal(u.move, 4);
   assert.equal(u.jump, 2);
@@ -115,11 +115,16 @@ test('fromEnemy "Weak Ice" enemy sets weak to ["Ice"]', () => {
 // --- fromMember() tests ----------------------------------------------------
 
 test('fromMember with job "ashblade" — job "Ashblade", base PA as pa', () => {
-  const u = fromMember({ job: 'ashblade', name: 'Test', stats: null, abilities: [] }, 0, 0);
+  const u = fromMember({
+    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 62, mp: 12,
+    abilities: { learned: [] },
+  }, 0, 0);
   assert.equal(u.job, 'Ashblade');
   assert.equal(u.pa, JOBS.Ashblade.base.PA);
   assert.equal(u.team, 'player');
   assert.equal(u.side, 'player');
+  assert.equal(u.hp, 62);
+  assert.equal(u.mp, 12);
   assert.equal(u.x, 0);
   assert.equal(u.y, 0);
   assert.equal(u.ct, 0);
@@ -128,17 +133,17 @@ test('fromMember with job "ashblade" — job "Ashblade", base PA as pa', () => {
 
 test('fromMember with custom stats overrides job base', () => {
   const u = fromMember({
-    job: 'longshot', name: 'Archer',
+    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 62, mp: 12,
+    abilities: { learned: [] },
     stats: { PA: 80, MA: 30, PAD: 50, MAD: 35, HP: 60, MP: 15, Spd: 18 },
-    abilities: [],
   }, 1, 2);
   assert.equal(u.pa, 80);
   assert.equal(u.ma, 30);
-  assert.equal(u.pad, 50);
-  assert.equal(u.mad, 35);
-  assert.equal(u.hp, 60);
+  assert.equal(u.paDef, 50);
+  assert.equal(u.maDef, 35);
+  assert.equal(u.hp, 62);
   assert.equal(u.maxHp, 60);
-  assert.equal(u.mp, 15);
+  assert.equal(u.mp, 12);
   assert.equal(u.maxMp, 15);
   assert.equal(u.speed, 18);
   assert.equal(u.x, 1);
@@ -146,10 +151,20 @@ test('fromMember with custom stats overrides job base', () => {
 });
 
 test('fromMember maps learned ability ids through ability()', () => {
-  const u = fromMember({ job: 'hearthkeeper', name: 'Healer', stats: null, abilities: ['mend', 'ward'] }, 0, 0);
+  const u = fromMember({
+    id: 'seryn', name: 'Seryn', job: 'hearthkeeper', level: 1, hp: 46, mp: 40,
+    abilities: { learned: ['mend-hearthkeeper', 'ward-hearthkeeper'] },
+  }, 0, 0);
   assert.equal(u.abilities.length, 2);
   assert.equal(u.abilities[0].name, 'Mend');
   assert.equal(u.abilities[1].name, 'Ward');
   assert.equal(u.abilities[0].heal, true);
   assert.equal(u.abilities[1].status, 'Protect');
+});
+
+test('ability("mend-hearthkeeper") resolves by id — name is "Mend"', () => {
+  const a = ability('mend-hearthkeeper');
+  assert.equal(a.name, 'Mend');
+  assert.equal(a.heal, true);
+  assert.equal(a.stat, 'ma');
 });
