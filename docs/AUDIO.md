@@ -356,50 +356,85 @@ This allows the title screen to queue its music and play it immediately when the
 
 ## Tracks
 
-Eight tracks, each original. All melodies written in note names with durations. Duration codes: `s` = sixteenth, `e` = eighth, `q` = quarter, `h` = half, `w` = whole, `d` = dotted quarter. Tempo in BPM.
+Eight tracks, each original. All melodies written in note names with durations. Duration codes: `s` = sixteenth (0.25 beats), `e` = eighth (0.5 beats), `q` = quarter (1 beat), `h` = half (2 beats), `w` = whole (4 beats), `d` = dotted quarter (1.5 beats). Tempo in BPM. Each bar's durations sum to 4 beats in 4/4. Bars separated by `|`.
+
+**Ember Theme**: A recurring melodic motif (D4 F4 A4 G4 F4 E4) that appears in transformed forms throughout the score.
 
 ### T1 — Title Theme
 
-**Tempo**: 72 BPM · **Key**: D minor · **Form**: A (8 bars) + B (8 bars), loop at bar 17 (not seamless; plays once on title screen).
+**Tempo**: 72 BPM · **Key**: D minor · **Form**: A (8 bars) + B (8 bars), plays once on title screen.
 
 **Instrumentation**: 
-- A section: warm strings pad (chords), low drone (root), bells (sparse melody)
+- A section: warm strings pad (chords), low drone (root), bells (Ember Theme)
 - B section: choir "ah" (chords), flute lead (melody), harp (arpeggios)
 
 **Chord progression** (D minor): Dm — Bb — F — C — Dm — Gm — Bb — A
 
+**Main melody** (A section, bells — Ember Theme):
+```
+D4 q, F4 q, A4 q, G4 q, F4 q, E4 q, D4 q, A3 q|
+A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, D4 q, E4 q|
+F4 h, E4 q, D4 q, C4 q, B3 q, A3 q, G3 q, A3 q|
+D4 w, D4 h, A3 q, A3 q|
+D4 q, F4 q, A4 q, G4 q, F4 q, E4 q, D4 q, A3 q|
+A4 h, G4 e, F4 e, E4 q, D4 q, C4 q, B3 q, A3 q|
+Bb4 h, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q|
+A4 h, G4 q, F4 q, E4 q, D4 w|
+```
+
 **Main melody** (B section, flute lead):
 ```
-D4 q, F4 q, A4 h, G4 e, F4 e, E4 w
-D4 q, F4 q, A4 h, Bb4 e, A4 e, G4 w
+D5 h, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q|
+E4 h, F4 q, G4 q, A4 q, B4 q, C5 q, B4 q, A4 q|
+B4 h, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q|
+A4 w, A4 h, D4 q, E4 q|
+D5 h, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q|
+E4 h, F4 q, G4 q, A4 q, B4 q, C5 q, D5 q, E5 q|
+F5 h, E5 q, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q|
+E5 h, D5 q, C5 q, B4 q, A4 w|
 ```
 
-**Bass line** (low drone, whole notes per chord):
+**Bass line** (low drone):
 ```
-D2 w, Bb2 w, F2 w, C3 w, D2 w, G2 w, Bb2 w, A2 w
+D2 w|Bb2 w|F2 w|C3 w|D2 w|G2 w|Bb2 w|A2 w|
+D2 w|C3 w|B2 w|A2 w|D2 w|E2 w|F2 w|E2 w|
 ```
 
-**Drum pattern**: None. Ambient reverb only.
+**Drum pattern**: None.
 
 ### T2 — Story (Sorrow)
 
-**Tempo**: 60 BPM · **Key**: A minor · **Form**: A (6 bars) + B (6 bars), plays once during story scenes S1, S4, S6, S7.
+**Tempo**: 60 BPM · **Key**: A minor · **Form**: A (6 bars) + B (6 bars), plays during story scenes.
 
 **Instrumentation**:
-- A section: warm strings pad (chords), low drone (root)
+- A section: warm strings pad (chords), low drone (root), cello (countermelody)
 - B section: flute lead (melody), choir "ah" (sustain chords)
 
 **Chord progression** (A minor): Am — F — C — G — Am — Em
 
-**Main melody** (B section, flute lead):
+**Main melody** (A section, flute lead):
 ```
-A4 q, C5 q, B4 e, A4 e, G4 w
-A4 q, C5 q, B4 e, A4 e, E4 w
+A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
+F4 h, E4 q, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q|
+C4 h, B3 q, A3 q, G3 q, F3 q, E3 q, D3 q, C3 q|
+E4 h, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
+A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
+E4 h, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
 ```
 
-**Bass line** (low drone, whole notes):
+**Main melody** (B section, flute lead):
 ```
-A2 w, F2 w, C3 w, G2 w, A2 w, E2 w
+A5 h, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q, A4 q|
+F5 h, E5 q, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q|
+C5 h, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q|
+B5 h, A5 q, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q|
+A5 h, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q, A4 q|
+E5 h, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q|
+```
+
+**Bass line** (low drone):
+```
+A2 w|F2 w|C3 w|G2 w|A2 w|E2 w|
 ```
 
 **Drum pattern**: None.
@@ -409,25 +444,45 @@ A2 w, F2 w, C3 w, G2 w, A2 w, E2 w
 **Tempo**: 96 BPM · **Key**: G major · **Form**: A (8 bars) + B (8 bars), seamless loop.
 
 **Instrumentation**:
-- A section: lute (melody), pizzicato (chords)
+- A section: lute (melody), pizzicato (chords), cello (countermelody)
 - B section: lute (melody), warm strings pad (chords), light snare (backbeat on 2 and 4)
 
-**Chord progression** (G major): G — C — D — G — G — Em — C — D
+**Chord progression** (G major): G — Em — C — D — G — C — D — Em
 
 **Main melody** (A section, lute):
 ```
-G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 h
-A4 e, B4 e, C5 q, D5 q, C5 e, B4 e, A4 h
+G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 q, D4 q|
+E4 e, F4 e, G4 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+C4 e, D4 e, E4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
+D4 e, E4 e, F4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
+G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 q, D4 q|
+C4 e, D4 e, E4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
+D4 e, E4 e, F4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
+E4 e, F4 e, G4 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+```
+
+**Main melody** (B section, lute):
+```
+G5 e, F5 e, E5 q, D5 q, B4 e, A4 e, G4 q, D4 q|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+C5 e, B4 e, A4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
+D5 e, C5 e, B4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
+G5 e, F5 e, E5 q, D5 q, B4 e, A4 e, G4 q, D4 q|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+D5 e, C5 e, B4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
 ```
 
 **Bass line** (pizzicato, quarter notes on beats 1 and 3):
 ```
-G2 q, D2 q, G2 q, D2 q, G2 q, E2 q, C3 q, D2 q
+G2 q, D2 q, G2 q, D2 q, G2 q, E2 q, C3 q, D2 q|
+G2 q, D2 q, G2 q, D2 q, C2 q, G2 q, D2 q, E2 q|
 ```
 
 **Drum pattern** (B section only, snare on 2 and 4):
 ```
-|--|--|sn|--|--|--|sn|--|  (repeat)
+|--|--|sn|--|--|--|sn|--|
+|--|--|sn|--|--|--|sn|--|
 ```
 
 ### T4 — World Map
@@ -435,20 +490,38 @@ G2 q, D2 q, G2 q, D2 q, G2 q, E2 q, C3 q, D2 q
 **Tempo**: 84 BPM · **Key**: E minor · **Form**: A (8 bars) + B (8 bars), seamless loop.
 
 **Instrumentation**:
-- A section: low drone (root), harp (arpeggios)
+- A section: low drone (root), harp (arpeggios), cello (countermelody)
 - B section: flute lead (melody), warm strings pad (chords), light cymbal swell (every 4 bars)
 
-**Chord progression** (E minor): Em — C — G — D — Em — Am — C — B7
+**Chord progression** (E minor): Em — Am — C — B7 — Em — C — G — B7
+
+**Main melody** (A section, flute lead):
+```
+E4 q, F#4 q, G4 q, A4 q, B4 q, C5 q, B4 q, A4 q|
+A4 q, B4 q, C5 q, D5 q, E5 q, F#5 q, E5 q, D5 q|
+C5 q, D5 q, E5 q, F#5 q, G5 q, A5 q, G5 q, F#5 q|
+B4 q, C5 q, D5 q, E5 q, F#5 q, G5 q, F#5 q, E5 q|
+E4 q, F#4 q, G4 q, A4 q, B4 q, C5 q, B4 q, A4 q|
+C5 q, D5 q, E5 q, F#5 q, G5 q, A5 q, G5 q, F#5 q|
+G4 q, A4 q, B4 q, C5 q, D5 q, E5 q, D5 q, C5 q|
+B4 q, C5 q, D5 q, E5 q, F#5 q, G5 q, F#5 q, E5 q|
+```
 
 **Main melody** (B section, flute lead):
 ```
-E4 q, G4 q, B4 h, A4 e, G4 e, F#4 w
-E4 q, G4 q, B4 h, C5 e, B4 e, A4 w
+E5 q, F#5 q, G5 q, A5 q, B5 q, C6 q, B5 q, A5 q|
+A5 q, B5 q, C6 q, D6 q, E6 q, F#6 q, E6 q, D6 q|
+C6 q, D6 q, E6 q, F#6 q, G6 q, A6 q, G6 q, F#6 q|
+B5 q, C6 q, D6 q, E6 q, F#6 q, G6 q, F#6 q, E6 q|
+E5 q, F#5 q, G5 q, A5 q, B5 q, C6 q, B5 q, A5 q|
+C6 q, D6 q, E6 q, F#6 q, G6 q, A6 q, G6 q, F#6 q|
+G5 q, A5 q, B5 q, C6 q, D6 q, E6 q, D6 q, C6 q|
+B5 q, C6 q, D6 q, E6 q, F#6 q, G6 q, F#6 q, E6 q|
 ```
 
-**Bass line** (low drone, whole notes):
+**Bass line** (low drone):
 ```
-E2 w, C2 w, G2 w, D2 w, E2 w, A2 w, C2 w, B2 w
+E2 w|A2 w|C3 w|B2 w|E2 w|C3 w|G2 w|B2 w|
 ```
 
 **Drum pattern**: None. Cymbal swell on bar 4 and bar 8 of B section.
@@ -458,27 +531,84 @@ E2 w, C2 w, G2 w, D2 w, E2 w, A2 w, C2 w, B2 w
 **Tempo**: 120 BPM · **Key**: D minor · **Form**: A (8 bars) + B (8 bars) + A' (8 bars), seamless loop.
 
 **Instrumentation**:
-- A section: brass stabs (chords), snare (backbeat), low drone (root)
-- B section: brass stabs (chords), flute lead (melody), timpani (accents)
-- A' section: brass stabs (chords), snare (backbeat), timpani
+- A section: brass stabs (chords), snare (backbeat), low drone (root), pizzicato (ostinato)
+- B section: brass stabs (chords), flute lead (melody), timpani (accents), lute (ostinato), cello (countermelody)
+- A' section: brass stabs (chords), snare (backbeat), timpani, pizzicato (ostinato)
 
-**Chord progression** (D minor): Dm — Bb — F — C — Dm — Gm — Bb — A
+**Chord progression** (D minor): Dm — Dm — Bb — Bb — F — F — C — C
+
+**Main melody** (A section, flute lead):
+```
+D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
+D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, Bb4 q, Bb4 q|
+Bb4 e, Bb4 e, C5 e, C5 e, D5 q, D5 q, C5 e, C5 e, Bb4 e, Bb4 e, A4 e, A4 e|
+F4 q, F4 q, E4 q, E4 q, D4 q, D4 q, C4 q, C4 q|
+D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
+F4 q, F4 q, G4 q, G4 q, A4 q, A4 q, Bb4 q, Bb4 q|
+C5 e, C5 e, Bb4 e, Bb4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
+D4 h, A3 q, A3 q, D4 q, E4 q, F4 q, G4 q, A4 q|
+```
 
 **Main melody** (B section, flute lead):
 ```
-D4 e, D4 e, F4 q, A4 q, G4 e, F4 e, E4 h
-D4 e, D4 e, F4 q, A4 q, Bb4 e, A4 e, G4 h
+D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e, D4 e, F4 e, G4 e, A4 e, Bb4 e|
+C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e|
+F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, A4 e, Bb4 e, C5 e, D5 e|
+E5 q, D5 q, C5 q, Bb4 q, A4 q, G4 q, F4 q, E4 q|
+D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e, D4 e, F4 e, G4 e, A4 e, Bb4 e|
+C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e|
+F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, A4 e, Bb4 e, C5 e, D5 e|
+E5 h, D5 q, C5 q, Bb4 q, A4 q, G4 q, F4 q, E4 q|
 ```
 
-**Bass line** (low drone, eighth notes on 1 and 3, quarter on 2 and 4):
+**Countermelody** (B section, cello):
 ```
-D2 e, D2 e, F2 q, A2 q, G2 e, G2 e, E2 h
-D2 e, D2 e, F2 q, A2 q, Bb2 e, A2 e, G2 h
+D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e, F3 e, A2 e|
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e, E3 e, G2 e|
+F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e, A3 e, C3 e|
+G3 q, E3 q, C3 q, E3 q, G3 q, E3 q, C3 q, E3 q|
+D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e, F3 e, A2 e|
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e, E3 e, G2 e|
+F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e, A3 e, C3 e|
+G3 h, E3 q, C3 q, E3 q, G3 q, E3 q, C3 q, E3 q|
 ```
 
-**Drum pattern** (snare on 2 and 4, timpani on 1 of every 4 bars):
+**Ostinato** (A section, pizzicato 8ths; B section, lute 16ths):
 ```
-|--|sn|--|--|--|sn|--|--|sn|  (repeat)
+D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e|
+F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e|
+C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e|
+D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e|
+F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e|
+C3 e, C3 e, C3 e, C3 e, E3 e, E3 e, E3 e, E3 e, G3 e, G3 e, G3 e, G3 e, A3 e, A3 e, A3 e, A3 e|
+```
+
+**Bass line** (low drone, NOT melody an octave down):
+```
+D2 q, D2 q, D2 q, D2 q, F2 q, F2 q, F2 q, F2 q|
+Bb2 q, Bb2 q, Bb2 q, Bb2 q, C3 q, C3 q, C3 q, C3 q|
+F2 q, F2 q, F2 q, F2 q, G2 q, G2 q, G2 q, G2 q|
+C3 q, C3 q, C3 q, C3 q, E3 q, E3 q, E3 q, E3 q|
+D2 q, D2 q, D2 q, D2 q, F2 q, F2 q, F2 q, F2 q|
+Bb2 q, Bb2 q, Bb2 q, Bb2 q, C3 q, C3 q, C3 q, C3 q|
+F2 q, F2 q, F2 q, F2 q, G2 q, G2 q, G2 q, G2 q|
+C3 q, E3 q, G3 q, A3 q, Bb3 q, B2 q, A2 q, G2 q|
+```
+
+**Drum pattern** (16-step grid per bar, kick/snare/hat):
+```
+kick: x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...
+snare: ....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...
+hat: x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.
+```
+
+**Fill before loop point** (1 bar, bar 16 of B section):
+```
+kick: x.x.x.x.x.x.x.x.|
+snare: ....x.......x...|
+hat: xxxxxxxxxxxxxxxxx|
 ```
 
 **Loop point**: Seamless. Bar 16 (end of B) resolves to D, which starts A'.
@@ -488,27 +618,84 @@ D2 e, D2 e, F2 q, A2 q, Bb2 e, A2 e, G2 h
 **Tempo**: 132 BPM · **Key**: C minor · **Form**: A (8 bars) + B (8 bars) + A'' (8 bars), seamless loop.
 
 **Instrumentation**:
-- A section: brass stabs (chords), timpani (accent on 1), snare (backbeat)
-- B section: choir "ah" (sustain chords), flute lead (melody), brass stabs, timpani, snare
-- A'' section: brass stabs (chords), timpani, snare, low drone
+- A section: brass stabs (chords), timpani (accent on 1), snare (backbeat), pizzicato (ostinato), soft horn (Ember Theme transformed, low brass, minor)
+- B section: choir "ah" (sustain chords), flute lead (melody), brass stabs, timpani, snare, lute (ostinato), cello (countermelody)
+- A'' section: brass stabs (chords), timpani, snare, low drone, soft horn
 
-**Chord progression** (C minor): Cm — Ab — Eb — Bb — Cm — Fm — Ab — G7
+**Chord progression** (C minor): Cm — Cm — Ab — Ab — Eb — Eb — Bb — Bb
+
+**Main melody** (A section, flute lead — Ember Theme transformed):
+```
+C4 e, C4 e, Eb4 e, Eb4 e, G4 q, G4 q, Ab4 e, Ab4 e, G4 e, G4 e, F4 e, F4 e|
+C4 e, C4 e, Eb4 e, Eb4 e, G4 q, G4 q, Ab4 q, Ab4 q|
+Ab4 e, Ab4 e, Bb4 e, Bb4 e, C5 q, C5 q, Bb4 e, Bb4 e, Ab4 e, Ab4 e, G4 e, G4 e|
+Eb4 q, Eb4 q, D4 q, D4 q, C4 q, C4 q, Bb3 q, Bb3 q|
+C4 e, C4 e, Eb4 e, Eb4 e, G4 q, G4 q, Ab4 e, Ab4 e, G4 e, G4 e, F4 e, F4 e|
+Eb4 q, Eb4 q, F4 q, F4 q, G4 q, G4 q, Ab4 q, Ab4 q|
+Bb4 e, Bb4 e, Ab4 e, Ab4 e, G4 q, G4 q, F4 e, F4 e, Eb4 e, Eb4 e, D4 e, D4 e|
+C4 h, G3 q, G3 q, C4 q, D4 q, Eb4 q, F4 q, G4 q|
+```
 
 **Main melody** (B section, flute lead):
 ```
-C4 e, C4 e, Eb4 q, G4 q, Ab4 e, G4 e, F4 h
-C4 e, C4 e, Eb4 q, G4 q, Ab4 e, B4 e, C5 h
+C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, D4 e, C4 e, Eb4 e, F4 e, G4 e, Ab4 e|
+Bb4 e, C5 e, D5 e, Eb5 e, D5 e, C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, D4 e|
+Eb5 e, D5 e, C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, G4 e, Ab4 e, Bb4 e, C5 e|
+D5 q, C5 q, Bb4 q, Ab4 q, G4 q, F4 q, Eb4 q, D4 q|
+C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, D4 e, C4 e, Eb4 e, F4 e, G4 e, Ab4 e|
+Bb4 e, C5 e, D5 e, Eb5 e, D5 e, C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, D4 e|
+Eb5 e, D5 e, C5 e, Bb4 e, Ab4 e, G4 e, F4 e, Eb4 e, G4 e, Ab4 e, Bb4 e, C5 e|
+D5 h, C5 q, Bb4 q, Ab4 q, G4 q, F4 q, Eb4 q, D4 q|
 ```
 
-**Bass line** (low drone, eighth notes):
+**Countermelody** (B section, cello):
 ```
-C2 e, C2 e, Eb2 q, G2 q, Ab2 e, G2 e, F2 h
-C2 e, C2 e, Eb2 q, G2 q, Ab2 e, B2 e, C3 h
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e|
+Ab2 e, Eb2 e, Ab2 e, Eb2 e, Ab2 e, Eb2 e, Ab2 e, Eb2 e, Bb2 e, Eb2 e, Bb2 e, Eb2 e|
+Eb3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e, G3 e, Bb2 e, G3 e, Bb2 e|
+F3 q, D3 q, Bb2 q, D3 q, F3 q, D3 q, Bb2 q, D3 q|
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e|
+Ab2 e, Eb2 e, Ab2 e, Eb2 e, Ab2 e, Eb2 e, Ab2 e, Eb2 e, Bb2 e, Eb2 e, Bb2 e, Eb2 e|
+Eb3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e, Eb3 e, G2 e, G3 e, Bb2 e, G3 e, Bb2 e|
+F3 h, D3 q, Bb2 q, D3 q, F3 q, D3 q, Bb2 q, D3 q|
 ```
 
-**Drum pattern** (snare on 2 and 4, timpani on 1 and 3):
+**Ostinato** (A section, pizzicato 8ths; B section, lute 16ths):
 ```
-|--|sn|--|tm|--|--|sn|--|tm|  (repeat)
+C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e|
+Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e|
+Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e|
+C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e|
+Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Ab2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e|
+Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, Eb3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e, G3 e, G3 e, G3 e, G3 e|
+```
+
+**Bass line** (low drone, NOT melody an octave down):
+```
+C2 q, C2 q, C2 q, C2 q, Eb2 q, Eb2 q, Eb2 q, Eb2 q|
+Ab2 q, Ab2 q, Ab2 q, Ab2 q, Bb2 q, Bb2 q, Bb2 q, Bb2 q|
+Eb2 q, Eb2 q, Eb2 q, Eb2 q, F2 q, F2 q, F2 q, F2 q|
+Bb2 q, Bb2 q, Bb2 q, Bb2 q, D3 q, D3 q, D3 q, D3 q|
+C2 q, C2 q, C2 q, C2 q, Eb2 q, Eb2 q, Eb2 q, Eb2 q|
+Ab2 q, Ab2 q, Ab2 q, Ab2 q, Bb2 q, Bb2 q, Bb2 q, Bb2 q|
+Eb2 q, Eb2 q, Eb2 q, Eb2 q, F2 q, F2 q, F2 q, F2 q|
+Bb2 q, D3 q, F3 q, G3 q, Ab3 q, G2 q, F2 q, Eb2 q|
+```
+
+**Drum pattern** (16-step grid per bar, kick/snare/hat):
+```
+kick: x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...
+snare: ....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...
+hat: x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.
+```
+
+**Fill before loop point** (1 bar, bar 16 of B section):
+```
+kick: x.x.x.x.x.x.x.x.|
+snare: ....x.......x...|
+hat: xxxxxxxxxxxxxxxxx|
 ```
 
 **Loop point**: Seamless. Bar 16 (end of B) resolves to Cm, which starts A''.
@@ -523,17 +710,26 @@ C2 e, C2 e, Eb2 q, G2 q, Ab2 e, B2 e, C3 h
 
 **Main melody** (bells):
 ```
-G4 q, B4 q, D5 q, G5 q
+G4 q, B4 q, D5 q, G5 q, B5 q, D6 q, B5 q, G5 q|
+C5 q, E5 q, G5 q, C6 q, E6 q, G6 q, E6 q, C6 q|
+D5 q, F#5 q, A5 q, D6 q, F#6 q, A6 q, F#6 q, D6 q|
+G5 h, D5 q, B4 q, G4 q, F#4 q, E4 q, D4 q, G4 q|
 ```
 
 **Bass line** (low drone, quarter notes):
 ```
-G2 q, C3 q, D2 q, G2 q
+G2 q, C3 q, D2 q, G2 q|
+G2 q, C3 q, D2 q, G2 q|
+D2 q, G2 q, A2 q, D2 q|
+G2 q, D2 q, B2 q, G2 q|
 ```
 
 **Drum pattern**:
 ```
-|--|--|--|--|--|--|--sn|  (snare roll on beat 4 of bar 4)
+|--|--|--|--|--|--|--sn|
+|--|--|--|--|--|--|--sn|
+|--|--|--|--|--|--|--sn|
+|--|--|--|--|--|--|--sn|
 ```
 
 **Loop point**: None. Plays once, then stops.
@@ -542,18 +738,23 @@ G2 q, C3 q, D2 q, G2 q
 
 **Tempo**: 54 BPM · **Key**: A minor · **Form**: One-shot (6 bars), no loop.
 
-**Instrumentation**: Warm strings pad (chords), low drone (root), choir "ah" (final sustain).
+**Instrumentation**: Warm strings pad (chords), low drone (root), choir "ah" (final sustain), soft horn (Ember Theme quote, ending).
 
 **Chord progression** (A minor): Am — F — Dm — E7 — Am — Am
 
 **Main melody** (choir "ah", sustain chords, no single-line melody):
 ```
-A4 h, F4 h, D4 h, E4 h, A4 w, A4 w
+A4 h, F4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
+F4 h, D4 q, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q|
+D4 h, B3 q, B3 q, A3 q, G3 q, F3 q, E3 q, D3 q|
+E4 h, C4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
+A4 w, A4 h, E4 q, E4 q|
+A4 w, A4 h, E4 q, E4 q|
 ```
 
 **Bass line** (low drone, whole notes):
 ```
-A2 w, F2 w, D3 w, E2 w, A2 w, A2 w
+A2 w|F2 w|D3 w|E2 w|A2 w|A2 w|
 ```
 
 **Drum pattern**: None.
