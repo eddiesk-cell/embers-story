@@ -26,6 +26,8 @@ finish in a desktop browser, about one hour long:
   rotation and zoom.
 - **Chapter size**: tutorial battle + 4 story battles, a town (shop, tavern recruiting, party/jobs), a world
   map, 5 starting jobs, 3 story recruits.
+- **The 5 jobs, by role**: sword fighter, archer, healer (white/holy magic), ember caster (fire and element
+  magic), rogue. Their names and numbers come from `docs/GDD.md`; every other doc uses these roles.
 - **Original**: no names, characters, places, story, music or art from Final Fantasy Tactics or any other
   game. The genre's mechanics are fair game: height grid, speed-based turn order, jobs and abilities,
   charge-time spells, facing, recruits.
