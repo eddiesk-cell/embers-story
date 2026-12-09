@@ -196,7 +196,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 ### Longshot
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Pinning Shot | Active | 100 | 5 | 0 | 2–5 | 0 | 2 | 110 | Neutral | Slow 2 | 0 | — | Long shot that slows the target 2 turns. |
 | Twin Arrow | Active | 200 | 9 | 0 | 2–5 | 0 | 2 | 80 ×2 | Neutral | — | 0 | — | Fires two arrows at the same target; two independent rolls. |
 | Flare Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Fire | Burn 2 | 0 | — | Explodes on impact, area radius 1, may Burn. |
@@ -209,7 +209,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 ### Hearthkeeper
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Mend | Active | 80 | 6 | 0 | 1–5 | 0 | 3 | 110 | Holy | — | 0 | — | Heal one ally. |
 | Cleanse | Active | 120 | 6 | 0 | 1–5 | 0 | 3 | 90 | Holy | — | 0 | — | Heal one ally and remove all bad statuses. |
 | Ward | Active | 150 | 8 | 0 | 1–5 | 1 | 3 | 0 | Holy | Protect 3 | 0 | — | Area: grants Protect to all allies in radius 1. |
@@ -222,7 +222,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 ### Emberwright
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Ember Bolt | Active | 80 | 5 | 0 | 1–5 | 0 | 2 | 100 | Fire | — | 0 | — | Single-target Fire damage. |
 | Emberflare | Active | 200 | 11 | 0 | 1–5 | 1 | 2 | 120 | Fire | Burn 3 | 0 | — | Area Fire burst, may Burn. |
 | Cinder Wall | Active | 250 | 13 | 30 | 1–6 | 2 | 3 | 60 | Fire | — | 0 | — | Delayed: leaves a 2-tile-radius wall of fire for 3 turns; units entering take 60 Fire damage and Burn. |
@@ -235,7 +235,7 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 ### Silkcut
 
 | Name | Kind | JP | MP | Charge | Rng | Rad | VT | Power | El | St | Kn | Cr | Description |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Back Cut | Active | 80 | 5 | 0 | 1 | 0 | 1 | 120 | Neutral | — | 0 | 2.0 | Strike that always crits if the target's back is faced. |
 | Poison Edge | Active | 150 | 7 | 0 | 1 | 0 | 1 | 100 | Neutral | Poison 4 | 0 | — | Strike that inflicts Poison for 4 turns. |
 | Shadow Step | Active | 200 | 8 | 0 | 1–4 | 0 | 2 | 0 | Neutral | Haste 2 | 0 | — | Teleport to an empty tile within 4 and gain Haste 2. |
