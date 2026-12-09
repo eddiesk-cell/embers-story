@@ -219,3 +219,168 @@ Seryn (neutral): I know, Tomas. I'm holding it.
 Narrator (neutral): The band stands watch over the flame. The fire is loose in the world.
 Hollow Warden's voice *(far away, echo)*: Tend it well. Something older is waking.
 Narrator (neutral): END OF CHAPTER ONE.
+
+## Battle dialogue
+
+Format: `Speaker (expression): line`. Pre-battle plays before each battle; mid-battle triggers fire
+on their condition; victory/defeat play on the result.
+
+### B1 — Tutorial skirmish (village outskirts, dawn)
+
+Pre-battle:
+- Mother Heslop (sad): The shrine is empty. Hold the line until the smoke clears.
+- Seryn (neutral): Tomas, stay behind the shrine. I'll hold this line.
+- Compact soldier (neutral): By order of Draven. Stand aside, or be counted aside.
+- Seryn (neutral): You already were.
+
+Mid-battle triggers:
+- on first enemy KO: Seryn (neutral): That's all it takes. One at a time.
+- on Tomas at half HP: Tomas (sad): Seryn — I'm fine. Go. I'm fine.
+- on third enemy down: Compact soldier (surprised): They're holding. Fall back to the road.
+- on Seryn dropping below half HP: Seryn (neutral): Still standing. Still holding.
+
+Victory:
+- Mother Heslop (sad): They took the ember anyway. But they carried it away.
+- Seryn (neutral): We follow. We take it back at the gate.
+- Kestrel (grin) *(from the ridge, arriving)*: You two look like you need bow and blade. Lucky for us.
+
+Defeat:
+- Mother Heslop (sad): Not today. Rest. The fire will wait for us.
+- Seryn (neutral): Then we rest. And we try again.
+
+### B2 — Forest ravine (mossy ravine, noon)
+
+Pre-battle:
+- Kestrel (grin): Deer-path ahead. Compact crossbows in the ravine. I'll pick them off.
+- Seryn (neutral): Stay high. Marrow, keep us standing.
+- Compact soldier (neutral): The ravine closes. Give up the road or give up the fight.
+- Marrow (neutral): Nobody's giving up anything today.
+
+Mid-battle triggers:
+- on Marrow at half HP: Marrow (neutral): I'm fine. Stay down. Breathe.
+- on first Kindled (emberwolf) appearing: Kestrel (surprised): The wolves — they're lit from inside!
+- on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
+- on half the enemies down: Compact soldier (angry): Fall back! Fall back to the clinic!
+
+Victory:
+- Marrow (neutral): Clinic's here. Refugees. I'm staying — you go on without me.
+- Seryn (neutral): Come with us, Marrow.
+- Marrow (neutral): Bandages first. Then I'm yours.
+- Kestrel (grin): Told you she'd join. I've got three left.
+
+Defeat:
+- Marrow (neutral): Back to town. Bandages. We'll do it again.
+- Seryn (neutral): Again. That's the word that wins.
+
+### B3 — River crossing (river ford + bridge, dusk; protect the guest)
+
+Pre-battle:
+- Wren (neutral): I'm not scared. I'm just, you know, moderately scared.
+- Seryn (neutral): Stay behind me. Stay on the bridge. That's the whole plan.
+- Wren (surprised): That's not a lot of plan.
+- Kestrel (grin): It's a good one. She's in it.
+- Compact rider (neutral): The seal goes to the gate. The girl doesn't go home.
+- Seryn (neutral): She goes home. Or we go with her.
+
+Mid-battle triggers:
+- on Wren first hurt: Wren (sad): The letter's fine. I'm fine. The letter's fine.
+- on Wren below half HP: Marrow (angry): Someone put a shield in front of the child.
+- on Seryn at half HP: Seryn (neutral): The bridge holds. I hold.
+- on half the enemies down: Compact rider (angry): She crosses. We fall back to the gate.
+
+Victory:
+- Wren (neutral): The seal's delivered. Ash says thank you. I told her you were brave.
+- Ash (neutral) *(arriving, arms glowing)*: I'm coming with you. The gate took my town's fire.
+- Seryn (neutral): Then point me true. We all go to the gate.
+- Kestrel (grin): Four of us now. That's a band.
+
+Defeat:
+- Wren (sad): The seal's safe. I'll carry it round. You rest.
+- Seryn (neutral): No. We walk her home. Then we do it again.
+
+### B4 — Ruined chapel (ruins at night; defeat the leader)
+
+Pre-battle:
+- Vess (neutral): The leader's in the nave. I know his route. I know his keys.
+- Seryn (neutral): Then we take the chapel. Quiet first, then loud.
+- Compact soldier (neutral): The chapel holds the dispatch. We hold the chapel.
+- Marrow (neutral): Everyone hold something today. Just not the same thing.
+
+Mid-battle triggers:
+- on the leader (Draven's captain) first spotted: Vess (neutral): That's the one who signed the ration list.
+- on Vess at half HP: Vess (neutral): Door's that way. I'm not going through it.
+- on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
+- on the leader below half HP: Compact captain (surprised): You're not supposed to be here.
+- on the leader's defeat: Vess (neutral): The dispatch is his. That's the confession.
+
+Victory:
+- Vess (neutral): I carried this for nine years. Now I carry it for them.
+- Seryn (neutral): Read it to us. All of it.
+- Vess (neutral): "The embers are not fuel. The Gate is a door. Keep it shut."
+- Ilyra (neutral) *(revealed, taken)*: You read fast for a sergeant.
+- Ash (angry): The door is open. You let it open.
+- Ilyra (neutral): We opened what was given to us. That is all anyone was ever given.
+- Seryn (neutral): Then we close it. At the gate. At dawn.
+
+Defeat:
+- Vess (neutral): Back to the chapel doors. Rest. Then we try the door again.
+- Seryn (neutral): The door waits. We don't. Again.
+
+### B5 — Ember gate (burning fortress gate; defeat the Hollow Warden)
+
+Pre-battle:
+- Ash (neutral): The gate's burning. Its fire answers mine. That's the price I carry.
+- Vess (neutral): Keys are mine. Gates open. Warden's a different problem.
+- Seryn (neutral): We open the gate. We take the ember. We tend it. That's the whole war.
+- Hollow Warden (neutral) *(from the gate)*: They gave me away. I will keep what is given to no one.
+- Kestrel (grin): Big stone. Big fire. Same as always — we pick it apart.
+
+Mid-battle triggers:
+- on the Warden's first phase break (phase 2): Hollow Warden (angry): You are keepers. Keepers trade. Keepers burn.
+- on the Warden's second phase break (phase 3): Hollow Warden (angry): I was tended once. Tended, and then traded.
+- on the Guest-equivalent (Wren) hurt: Wren (sad): The ember's warm. It likes you. That's good. That's good.
+- on Seryn at half HP: Seryn (neutral): Hold the line. That's all any of us can do.
+- on the Warden below a quarter HP: Hollow Warden (sad): ...you carry it gently. For keepers.
+
+Victory (costly):
+- Hollow Warden (sad): The door was never the gate. It was the keeping.
+- Seryn (neutral): Then we keep it. With you.
+- Hollow Warden (sad): Nine generations of keepers. I am the last. Take the ember. Tend it.
+- Marrow (neutral): Come with us. Rest is a good place to start.
+- Ash (sad): The ember's quiet now. It's waiting for someone kind.
+- Seryn (neutral): Then everyone's kind. That's the law now. Keepers, not owners.
+- Kestrel (grin): That's going on a banner.
+
+Defeat:
+- Hollow Warden (neutral): Come back when your fire is steadier. Keepers will return.
+- Seryn (neutral): We will. The gate waits. We don't get to quit. Again.
+
+## Tutorial
+
+B1 is the guided tutorial. Mentor lines are spoken by **Mother Heslop** (in-world, warm, plain);
+the narrator carries any step not covered by a mentor. Short, friendly, no jargon.
+
+1. **Select a unit** — Mother Heslop: "Tap a soldier's banner to choose them. Every hand counts today."
+2. **Move** — Mother Heslop: "Move them onto the marked tile. Stand where the line needs standing."
+3. **Height and jump** — Mother Heslop: "High ground is good ground. Jump the low wall to reach it."
+   Narrator: "Steps cost more than flat ground. Jump clears one wall."
+4. **Attack** — Mother Heslop: "Strike the soldier at the shrine. Fire answers a steady hand."
+5. **Facing and back attacks** — Mother Heslop: "They face the way they stand. Strike from behind —
+   their guard is open." Narrator: "A unit faces one way at the end of its turn. Back attacks hit harder."
+6. **Turn order** — Mother Heslop: "The list shows who acts next. The quick move first. Plan around it."
+   Narrator: "Speed fills the charge meter; the first to fill acts."
+7. **Ability with charge time** — Mother Heslop: "Hold the ability. Great fires take time to gather —
+   begin before you need it." Narrator: "Charged abilities start early and land later."
+8. **Wait and facing** — Mother Heslop: "Rest where they stand, and turn them to face the threat.
+   A watched door needs no fight." Narrator: "Wait ends a turn; facing decides what they can block."
+
+## Ending
+
+Chapter-end scene: S6 — The Road Back (see Scenes). The hook is planted there and repeated here:
+
+- The band relights Ashvale's hearth with the reclaimed ember; the Freehearth charter declares
+  "keepers, not owners"; the Hollow Warden's last words echo — *"Something older is waking."*
+- Hook into Chapter 2: a second ember, held in a town the Compact never reached, answers the
+  relit ember across the land — and something that slept beneath the First Fire wakes to the
+  signal. The band sets out for the far towns before the Cindren Compact can answer.
+- Final narrator line: "The fire is loose in the world. Now it must be kept."
