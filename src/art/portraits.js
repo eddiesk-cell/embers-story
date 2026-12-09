@@ -3,12 +3,17 @@ import { PALETTE } from './palette.js';
 
 // ART §5: 64x64 canvas, drawn once per character+expression at load and cached.
 const W = 64, H = 64;
-const HEAD_W = 24, HEAD_H = 26, HEAD_X = 20, HEAD_Y = 8;
-const NECK_W = 8, NECK_H = 6;
-const INK = PALETTE.ink;
+// Reviewer spec (pass 2): head mask x 20..43, y 8..33 (24x26).
+const HEAD_X = 20, HEAD_Y = 8, HEAD_W = 24, HEAD_H = 26;
+// Inset per side per row (row 0 = y 8): 4,2,1, then 0 rows 3-12, 1 rows 13-15,
+// 2 rows 16-17, 3 rows 18-19, 4 rows 20-21, then 5,6,7,8 for rows 22-25.
+const INSETS = [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8];
+const NECK = { x: 28, y: 34, w: 8, h: 6 }; // x 28..35, y 34..39, skin-dark
+// Shoulders/collar: x 14..49 at y 40, widening 1 px/side/row to x 10..53 (y 40..49).
+const COLLAR_TOP = 40, COLLAR_BOTTOM = 49;
 
 // Per-character spec from STORY.md: {skin, hair, eye, outfit}.
-// hairLong: back mass rows 4-30, 6 px wider. mask: only mouth visible.
+// hairLong: back mass rows 4 -> y 44, 3 px wider each side. mask: only mouth visible.
 const CAST = {
   seryn: { skin: '#C68642', hair: '#3B2B20', eye: '#D98E32', outfit: '#4A4A4F', hairLong: 1 },
   kestrel: { skin: '#E0AC69', hair: '#B5541E', eye: '#3E7C4F', outfit: '#3F5D3A', braid: 1 },
@@ -33,7 +38,7 @@ const mixRGB = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const shadeCache = new Map();
 function shade(base, f) {
   const key = base + '|' + f;
-  if (!shadeCache.has(key)) shadeCache.set(key, hex(mixRGB(rgb(base), f === 'white' ? rgb(PALETTE.white) : rgb(INK), 0.25)));
+  if (!shadeCache.has(key)) shadeCache.set(key, hex(mixRGB(rgb(base), f === 'white' ? rgb(PALETTE.white) : rgb(PALETTE.ink), 0.25)));
   return shadeCache.get(key);
 }
 
@@ -42,153 +47,173 @@ function rect(g, col, x, y, w, h) {
   g.fillRect(x | 0, y | 0, w | 0, h | 0);
 }
 
-// ART §5: 24x26 oval, rows 0-8 full width, 9-17 taper 1 px/side, 18-25 taper 2 px/side.
+// Reviewer spec: head mask x 20..43, y 8..33 (24x26) with per-row insets; the chin
+// is the 8 px row at y 33. Returns per-row [x0, w].
 function headRows() {
-  const rows = [];
-  for (let r = 0; r < HEAD_H; r++) {
-    const taper = r <= 8 ? 0 : r <= 17 ? 1 : 2;
-    rows.push([HEAD_X + taper, HEAD_W - taper * 2]);
-  }
-  return rows;
+  return INSETS.map((ins, r) => [HEAD_X + ins, HEAD_W - ins * 2]);
 }
 
 function drawFace(g, spec) {
   const rows = headRows();
   const light = shade(spec.skin, 'white');
   const dark = shade(spec.skin, 'ink');
-  const [hx, hy] = [HEAD_X, HEAD_Y];
 
-  // 1 px ink outline all around: draw the shape 1 px larger in ink first.
+  // 1 px ink outline round the mask: draw the shape 1 px larger in ink first.
+  rows.forEach(([x, w], r) => rect(g, PALETTE.ink, x - 1, HEAD_Y + r - 1, w + 2, 3));
+  rows.forEach(([x, w], r) => rect(g, spec.skin, x, HEAD_Y + r, w, 1));
+
+  // Shading: right 3 px of each row skin-dark; forehead rows 3-6 skin-light
+  // (light from top-left); nose x 31..32 y 21..23 skin-light; under the hair
+  // line (row 8) 1 px skin-dark.
   rows.forEach(([x, w], r) => {
-    rect(g, INK, x - 1, hy + r - 1, w + 2, 3);
+    if (w > 0) rect(g, dark, x + w - 3, HEAD_Y + r, Math.min(3, w), 1);
+    if (r >= 3 && r <= 6) rect(g, light, x, HEAD_Y + r, Math.ceil(w / 2), 1);
   });
-  rows.forEach(([x, w], r) => rect(g, spec.skin, x, hy + r, w, 1));
+  rect(g, light, 31, 21, 2, 3);            // nose
+  rect(g, dark, HEAD_X + 1, HEAD_Y, HEAD_W - 2, 1); // under the hair line
+}
 
-  // ART §5 shading: 4-tone, light top-left (forehead/nose/cheek-left), dark jaw-right/under-hair.
-  rect(g, light, hx + 3, hy + 2, 8, 6);        // forehead
-  rect(g, light, hx + 10, hy + 14, 4, 6);      // nose / cheek-left band
-  rect(g, dark, hx + 16, hy + 9, 6, 14);       // jaw-right
-  rect(g, dark, hx + 6, hy + 21, 12, 4);       // under-hair / chin shadow
-
-  // Neck 8x6 below the head, 1 px ink outline.
-  const nx = hx + (HEAD_W - NECK_W) / 2, ny = hy + HEAD_H;
-  rect(g, INK, nx - 1, ny, NECK_W + 2, NECK_H + 1);
-  rect(g, shade(spec.skin, 'ink'), nx, ny, NECK_W, NECK_H);
+function drawNeck(g, spec) {
+  // Neck x 28..35, y 34..39, skin-dark, 1 px ink outline.
+  rect(g, PALETTE.ink, NECK.x - 1, NECK.y - 1, NECK.w + 2, NECK.h + 2);
+  rect(g, shade(spec.skin, 'ink'), NECK.x, NECK.y, NECK.w, NECK.h);
 }
 
 function drawOutfit(g, spec) {
-  // ART §5: collar rows 30-40, outfit hex + light/dark tones, 1 px ink outline, within shoulders.
-  const cx = 12, cw = 40, cy = 30, ch = 11;
-  const dark = shade(spec.outfit, 'ink');
-  rect(g, INK, cx - 1, cy - 1, cw + 2, ch + 2);
-  rect(g, spec.outfit, cx, cy, cw, ch);
-  rect(g, shade(spec.outfit, 'white'), cx, cy, cw, 2);
-  rect(g, dark, cx, cy + ch - 3, cw, 3);
-  rect(g, shade(spec.skin, 'ink'), cx + 16, cy, 8, 3); // neck shadow under chin
+  // Shoulders/collar: x 14..49 at y 40, widening 1 px/side/row to x 10..53,
+  // cloth colours, 1 px ink outline. Nothing drawn over the head mask below the hair.
+  const cloth = spec.outfit;
+  const light = shade(cloth, 'white');
+  const dark = shade(cloth, 'ink');
+  // Ink outline first (1 px larger on all sides).
+  for (let y = COLLAR_TOP - 1; y <= COLLAR_BOTTOM + 1; y++) {
+    const t = Math.min(Math.max(y - COLLAR_TOP, 0), COLLAR_BOTTOM - COLLAR_TOP);
+    rect(g, PALETTE.ink, 14 - t - 1, y, 36 + t * 2 + 2, 1);
+  }
+  for (let y = COLLAR_TOP; y <= COLLAR_BOTTOM; y++) {
+    const t = y - COLLAR_TOP;
+    const x0 = 14 - t, w = 36 + t * 2;
+    rect(g, cloth, x0, y, w, 1);
+    rect(g, light, x0, y, w, 1);        // top row lit
+    rect(g, dark, x0 + w - 3, y, 3, 1); // right 3 px shaded
+  }
+  rect(g, dark, 14, COLLAR_TOP + 1, 36, 1); // collar seam
 }
 
 function drawEyes(g, spec, expr) {
-  // ART §5: 6x4 each, 3 px gap, row 12. paper sclera, 3x3 iris, 1 px pupil,
-  // 1 px white glint top-left of iris, 1 px ink lash above.
+  // ART §5: 6x4 each, 3 px gap, row 12 (y 20). paper sclera, 3x3 iris, 1 px pupil,
+  // 1 px white glint top-left of iris, 1 px ink lash above. Keep from pass 1.
   const ew = 6, eh = 4, gap = 3;
   const left = HEAD_X + (HEAD_W - (ew * 2 + gap)) / 2;
   const y = HEAD_Y + 12;
   for (let i = 0; i < 2; i++) {
     const x = left + i * (ew + gap);
-    if (expr === 'hurt') { rect(g, INK, x, y + 1, ew, 1); continue; }
+    if (expr === 'hurt') { rect(g, PALETTE.ink, x, y + 1, ew, 1); continue; }
     const h = expr === 'surprise' ? eh + 2 : eh;
     const yy = expr === 'surprise' ? y - 2 : y;
-    rect(g, INK, x, yy, ew, 1);                    // lash line
-    rect(g, PALETTE.paper, x, yy + 1, ew, h - 1);  // sclera
+    rect(g, PALETTE.ink, x, yy, ew, 1);                    // lash line
+    rect(g, PALETTE.paper, x, yy + 1, ew, h - 1);          // sclera
     const iw = expr === 'surprise' ? 4 : 3;
-    const ix = x + (ew - iw) / 2 | 0, iy = yy + 1 + ((h - 1) - iw) / 2 | 0;
-    rect(g, spec.eye, ix, iy, iw, iw);             // iris
-    rect(g, INK, ix + (iw >> 1), iy + (iw >> 1), 1, 1);  // pupil
-    rect(g, PALETTE.white, ix, iy, 1, 1);          // glint top-left
+    const ix = x + ((ew - iw) / 2) | 0, iy = yy + 1 + (((h - 1) - iw) / 2) | 0;
+    rect(g, spec.eye, ix, iy, iw, iw);                     // iris
+    rect(g, PALETTE.ink, ix + (iw >> 1), iy + (iw >> 1), 1, 1);  // pupil
+    rect(g, PALETTE.white, ix, iy, 1, 1);                  // glint top-left
   }
 }
 
 function drawBrows(g, spec, expr) {
-  // ART §5: brow 4x1 ink at row 9, angled per expression.
+  // Brows 4x1 at row 9 (y 17) above each eye, angled per expression.
   const by = HEAD_Y + 9;
   const left = HEAD_X + 5, right = HEAD_X + HEAD_W - 9;
   if (expr === 'angry') {
-    rect(g, INK, left + 1, by, 3, 1); rect(g, INK, left + 4, by + 1, 1, 1);
-    rect(g, INK, right, by + 1, 1, 1); rect(g, INK, right + 1, by, 3, 1);
+    rect(g, PALETTE.ink, left + 1, by, 3, 1); rect(g, PALETTE.ink, left + 4, by + 1, 1, 1);
+    rect(g, PALETTE.ink, right, by + 1, 1, 1); rect(g, PALETTE.ink, right + 1, by, 3, 1);
   } else if (expr === 'sad') {
-    rect(g, INK, left, by + 1, 1, 1); rect(g, INK, left + 1, by, 3, 1);
-    rect(g, INK, right, by, 3, 1); rect(g, INK, right + 3, by + 1, 1, 1);
+    rect(g, PALETTE.ink, left, by + 1, 1, 1); rect(g, PALETTE.ink, left + 1, by, 3, 1);
+    rect(g, PALETTE.ink, right, by, 3, 1); rect(g, PALETTE.ink, right + 3, by + 1, 1, 1);
   } else {
-    rect(g, INK, left, by, 4, 1); rect(g, INK, right, by, 4, 1);
+    rect(g, PALETTE.ink, left, by, 4, 1); rect(g, PALETTE.ink, right, by, 4, 1);
   }
 }
 
 function drawMouth(g, spec, expr) {
-  // ART §5: mouths at row 18, 6 px wide, centred.
+  // Mouth 6 px wide at row 18 (y 26), centred, per expression.
   const mx = HEAD_X + (HEAD_W - 6) / 2, my = HEAD_Y + 18;
   const dark = shade(spec.skin, 'ink');
   if (expr === 'neutral') { rect(g, dark, mx + 1, my, 4, 1); return; }
-  if (expr === 'smile') { rect(g, dark, mx + 1, my, 4, 1); rect(g, INK, mx, my - 1, 1, 1); rect(g, INK, mx + 5, my - 1, 1, 1); return; }
-  if (expr === 'angry') { rect(g, dark, mx + 1, my, 4, 1); rect(g, INK, mx, my - 1, 1, 1); rect(g, INK, mx + 5, my - 1, 1, 1); return; }
+  if (expr === 'smile') { rect(g, dark, mx + 1, my, 4, 1); rect(g, PALETTE.ink, mx, my - 1, 1, 1); rect(g, PALETTE.ink, mx + 5, my - 1, 1, 1); return; }
+  if (expr === 'angry') { rect(g, dark, mx + 1, my, 4, 1); rect(g, PALETTE.ink, mx, my - 1, 1, 1); rect(g, PALETTE.ink, mx + 5, my - 1, 1, 1); return; }
   if (expr === 'sad') {
-    rect(g, dark, mx + 1, my, 4, 1); rect(g, INK, mx, my + 1, 1, 1); rect(g, INK, mx + 5, my + 1, 1, 1);
+    rect(g, dark, mx + 1, my, 4, 1); rect(g, PALETTE.ink, mx, my + 1, 1, 1); rect(g, PALETTE.ink, mx + 5, my + 1, 1, 1);
     rect(g, PALETTE['water-light'], mx - 2, my + 1, 1, 1); // tear dot
     return;
   }
-  if (expr === 'hurt') { rect(g, INK, mx + 2, my, 2, 2); return; }
-  if (expr === 'surprise') { rect(g, INK, mx + 2, my - 1, 2, 3); }
+  if (expr === 'hurt') { rect(g, PALETTE.ink, mx + 2, my, 2, 2); return; }
+  if (expr === 'surprise') { rect(g, PALETTE.ink, mx + 2, my - 1, 2, 3); }
 }
 
 function drawBackHair(g, spec) {
-  // ART §5: long hair back mass rows 4-30, 6 px wider than the face.
+  // Long-haired characters: back mass behind the head from row 4 to y 44,
+  // 3 px wider each side than the head mask (x 17..46), 1 px ink outline.
   if (!spec.hairLong) return;
-  rect(g, INK, HEAD_X - 4, HEAD_Y - 4, HEAD_W + 8, 30);
-  rect(g, spec.hair, HEAD_X - 3, HEAD_Y - 3, HEAD_W + 6, 28);
+  const x0 = HEAD_X - 3, w = HEAD_W + 6, y0 = HEAD_Y + 4, y1 = 44;
+  rect(g, PALETTE.ink, x0 - 1, y0 - 1, w + 2, y1 - y0 + 2);
+  rect(g, spec.hair, x0, y0, w, y1 - y0);
+  rect(g, shade(spec.hair, 'ink'), x0 + w - 4, y0, 4, y1 - y0);
 }
 
 function drawHair(g, spec) {
-  // ART §5: 3-5 clusters of 2 px strokes, base mass rows 0-11 + temples,
-  // 1-2 fringe strands over the forehead, 1 px ink outline, one 2 px highlight strand.
+  // Hair: mass over rows 0-7 of the head mask, 1 px wider than it each side;
+  // temples: outer 3 px each side down to row 14; fringe: three 2 px strands
+  // from row 7 to row 10 at head x +5, +11, +16; 3 darker 2 px diagonal strokes
+  // inside the mass; one 2 px highlight strand (hair 70% + white 30%) along row 2
+  // from x +6 to +14; 1 px ink outline.
   const hair = spec.hair;
-  const hi = hex(mixRGB(rgb(hair), rgb(PALETTE.white), 0.3)); // hair 70% + white 30%
-  const hy = HEAD_Y;
+  const hi = hex(mixRGB(rgb(hair), rgb(PALETTE.white), 0.3));
   const rows = headRows();
+  const hy = HEAD_Y;
 
-  // Base mass: rows 0-11 of the head, outlined, plus temple side masses.
-  for (let r = 0; r <= 11; r++) {
+  // Base mass over rows 0-7, 1 px wider than the head each side.
+  for (let r = 0; r <= 7; r++) {
     const [x, w] = rows[r];
-    rect(g, hair, x, hy + r, w, 1);
+    rect(g, hair, x - 1, hy + r, w + 2, 1);
   }
-  rect(g, INK, HEAD_X - 1, hy - 1, HEAD_W + 2, 2);
-  rect(g, INK, HEAD_X - 1, hy - 1, 1, 13);
-  rect(g, INK, HEAD_X + HEAD_W, hy - 1, 1, 13);
-  rect(g, hair, HEAD_X, hy + 7, 3, 6);                   // left temple
-  rect(g, hair, HEAD_X + HEAD_W - 3, hy + 7, 3, 6);      // right temple
+  // Temples: outer 3 px each side down to row 14.
+  rect(g, hair, HEAD_X - 1, hy, 3, 15);
+  rect(g, hair, HEAD_X + HEAD_W - 2, hy, 3, 15);
 
-  // Fringe strands over the forehead (rows 10-12).
-  rect(g, hair, HEAD_X + 4, hy + 10, 2, 3);
-  rect(g, hair, HEAD_X + 13, hy + 10, 2, 3);
-  rect(g, INK, HEAD_X + 6, hy + 10, 1, 3);
-  rect(g, INK, HEAD_X + 15, hy + 10, 1, 3);
+  // 1 px ink outline round the hair mass (top and sides).
+  rect(g, PALETTE.ink, HEAD_X - 2, hy - 1, HEAD_W + 4, 1);
+  rect(g, PALETTE.ink, HEAD_X - 2, hy - 1, 1, 16);
+  rect(g, PALETTE.ink, HEAD_X + HEAD_W + 1, hy - 1, 1, 16);
 
-  // One 2 px highlight strand.
-  rect(g, hi, HEAD_X + 6, hy + 2, 2, 6);
+  // Fringe: three 2 px strands from row 7 to row 10 at head x +5, +11, +16.
+  [5, 11, 16].forEach((dx) => rect(g, hair, HEAD_X + dx, hy + 7, 2, 4));
+
+  // 3 darker 2 px diagonal strokes inside the mass.
+  const darker = shade(hair, 'ink');
+  rect(g, darker, HEAD_X + 4, hy + 2, 2, 2);
+  rect(g, darker, HEAD_X + 9, hy + 3, 2, 2);
+  rect(g, darker, HEAD_X + 14, hy + 2, 2, 2);
+
+  // One 2 px highlight strand along row 2 from x +6 to +14.
+  rect(g, hi, HEAD_X + 6, hy + 2, 9, 2);
 
   // Character extras.
-  if (spec.braid) { rect(g, INK, HEAD_X + HEAD_W, hy + 6, 5, 12); rect(g, hair, HEAD_X + HEAD_W + 1, hy + 7, 3, 10); rect(g, hi, HEAD_X + HEAD_W + 1, hy + 9, 1, 4); }
+  if (spec.braid) { rect(g, PALETTE.ink, HEAD_X + HEAD_W, hy + 6, 5, 12); rect(g, hair, HEAD_X + HEAD_W + 1, hy + 7, 3, 10); rect(g, hi, HEAD_X + HEAD_W + 1, hy + 9, 1, 4); }
   if (spec.braids) {
-    rect(g, INK, HEAD_X - 3, hy + 8, 4, 10); rect(g, hair, HEAD_X - 2, hy + 9, 2, 8);
-    rect(g, INK, HEAD_X + HEAD_W - 1, hy + 8, 4, 10); rect(g, hair, HEAD_X + HEAD_W, hy + 9, 2, 8);
+    rect(g, PALETTE.ink, HEAD_X - 3, hy + 8, 4, 10); rect(g, hair, HEAD_X - 2, hy + 9, 2, 8);
+    rect(g, PALETTE.ink, HEAD_X + HEAD_W - 1, hy + 8, 4, 10); rect(g, hair, HEAD_X + HEAD_W, hy + 9, 2, 8);
   }
-  if (spec.knot) { rect(g, INK, HEAD_X + 7, hy - 5, 10, 6); rect(g, hair, HEAD_X + 8, hy - 4, 8, 4); }
-  if (spec.bun) { rect(g, INK, HEAD_X + 7, hy - 5, 10, 6); rect(g, hair, HEAD_X + 8, hy - 4, 8, 4); }
-  if (spec.bushy) { rect(g, INK, HEAD_X - 3, hy - 3, HEAD_W + 6, 10); rect(g, hair, HEAD_X - 2, hy - 2, HEAD_W + 4, 8); rect(g, hi, HEAD_X + 4, hy - 1, 2, 4); }
+  if (spec.knot) { rect(g, PALETTE.ink, HEAD_X + 7, hy - 5, 10, 6); rect(g, hair, HEAD_X + 8, hy - 4, 8, 4); }
+  if (spec.bun) { rect(g, PALETTE.ink, HEAD_X + 7, hy - 5, 10, 6); rect(g, hair, HEAD_X + 8, hy - 4, 8, 4); }
+  if (spec.bushy) { rect(g, PALETTE.ink, HEAD_X - 3, hy - 3, HEAD_W + 6, 10); rect(g, hair, HEAD_X - 2, hy - 2, HEAD_W + 4, 8); rect(g, hi, HEAD_X + 4, hy - 1, 2, 4); }
   if (spec.hood) {
-    rect(g, INK, HEAD_X - 4, hy - 3, HEAD_W + 8, 22);
+    rect(g, PALETTE.ink, HEAD_X - 4, hy - 3, HEAD_W + 8, 22);
     rect(g, hair, HEAD_X - 3, hy - 2, HEAD_W + 6, 20);
     rect(g, shade(spec.hair, 'ink'), HEAD_X + 3, hy + 1, HEAD_W - 6, 12);
   }
-  if (spec.moustache) { rect(g, INK, HEAD_X + 7, hy + 20, 10, 3); rect(g, shade(hair, 'white'), HEAD_X + 8, hy + 21, 8, 1); }
+  if (spec.moustache) { rect(g, PALETTE.ink, HEAD_X + 7, hy + 20, 10, 3); rect(g, shade(hair, 'white'), HEAD_X + 8, hy + 21, 8, 1); }
   if (spec.temples) { rect(g, spec.temples, HEAD_X, hy + 5, 3, 7); rect(g, spec.temples, HEAD_X + HEAD_W - 3, hy + 5, 3, 7); }
   if (spec.soot) { rect(g, shade(PALETTE.ink, 'white'), HEAD_X + 4, hy + 16, 3, 2); rect(g, shade(PALETTE.ink, 'white'), HEAD_X + 15, hy + 16, 3, 2); }
   if (spec.seams) { rect(g, spec.seams, HEAD_X + 5, hy + 14, 1, 9); rect(g, spec.seams, HEAD_X + 18, hy + 14, 1, 9); }
@@ -197,7 +222,7 @@ function drawHair(g, spec) {
 function drawMask(g, spec, expr) {
   // Masked face: shadow, only the mouth visible.
   const mx = HEAD_X + (HEAD_W - 6) / 2, my = HEAD_Y + 18 + (expr === 'surprise' ? 2 : 0);
-  rect(g, INK, mx - 1, my - 1, 8, 4);
+  rect(g, PALETTE.ink, mx - 1, my - 1, 8, 4);
   rect(g, shade(spec.skin, 'white'), mx, my, 6, expr === 'angry' ? 1 : 2);
 }
 
@@ -208,6 +233,7 @@ function draw(spec, expr) {
   g.imageSmoothingEnabled = false;
   drawBackHair(g, spec);
   drawFace(g, spec);
+  drawNeck(g, spec);
   drawOutfit(g, spec);
   if (spec.mask) { drawHair(g, spec); drawMask(g, spec, expr); }
   else { drawEyes(g, spec, expr); drawBrows(g, spec, expr); drawMouth(g, spec, expr); drawHair(g, spec); }
