@@ -460,7 +460,7 @@ resistance multipliers above.
 
 | Lv | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
-| EXP to reach | 40 | 100 | 190 | 320 | 500 | 740 | 1,050 | 1,450 | 2,000 |
+| Total EXP to reach | 40 | 140 | 330 | 650 | 1,150 | 1,890 | 2,940 | 4,390 | 6,390 |
 
 Level 1 starts at 0 EXP. A unit that gains EXP past level 10's threshold keeps the EXP but gains no more
 levels. Stats are recomputed from `base + (level − 1) × growth` (§4) whenever a level is gained; HP and MP
@@ -468,6 +468,12 @@ increase by the delta and the current HP/MP rise by the same amount.
 
 **Expected party level per battle.** The party's level when it enters each battle should be: **B1 1, B2 2,
 B3 3–4, B4 5, B5 6**. Enemy levels in §12 are set to match these ±1.
+
+**Reachability.** A battle's victory reward is 120 / 300 / 520 / 900 / 1,600 EXP (B1–B5, split equally among
+living party members). A typical battle's kills add ~150–250 EXP on top of the victory reward. Cumulative
+EXP by battle entry: B2 ≈ 270–370 (Lv2 needs 40 — reached), B3 ≈ 770–870 (Lv3 needs 140, Lv4 needs 330 —
+both reached, Lv4 near threshold), B4 ≈ 1,490–1,590 (Lv5 needs 650 — reached), B5 ≈ 2,590–2,690 (Lv6 needs
+1,150 — reached). Every expected level is reachable with margin; no battle needs over-level grinding.
 
 **JP per action** (job points, spent to learn abilities):
 
