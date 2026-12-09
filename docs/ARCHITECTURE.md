@@ -227,3 +227,4 @@ Each unit (`party[i]`):
   abilities: { learned: [], equipped: { actives: [], reaction: null, support: null } },
   equipment: { weapon: null, armor: null, helm: null, accessory: null },
   hp: 62, mp: 12, dead: false
+}
