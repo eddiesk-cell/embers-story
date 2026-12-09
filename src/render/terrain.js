@@ -3,6 +3,17 @@ import { terrainTextureVariants, updateAnimated } from '../art/textures.js';
 
 const KINDS = new Set(['grass', 'dirt', 'stone', 'moss', 'sand', 'water', 'lava']);
 
+function kindColor(kind) {
+  const c = { grass: 0x4a7a3a, dirt: 0x8a7a5a, stone: 0x7a7a7a, moss: 0x3a6a3a, sand: 0xd4b483, water: 0x4a6a9a, lava: 0xff4400 };
+  return c[kind] || 0x808080;
+}
+
+const stableHash = (x, y) => {
+  let n = Math.imul(x * 374761393 + y * 668265263, 2246822519);
+  n ^= n >>> 13;
+  return (n >>> 0) >>> 0;
+};
+
 export function buildTerrain(map, scene) {
   const [w, h] = map.size;
   const { heights, kinds } = map;
@@ -21,26 +32,137 @@ export function buildTerrain(map, scene) {
 
   const blocks = [];
   const matCache = new Map();
+  const texCache = new Map();
+  let hasDOM = typeof document !== 'undefined';
 
-  function getMat(kind) {
-    if (matCache.has(kind)) return matCache.get(kind);
-    const mat = new THREE.MeshLambertMaterial({ color: kindColor(kind) });
-    matCache.set(kind, mat);
+  function getTopMat(kind, variant) {
+    const key = `top:${kind}:${variant}`;
+    if (matCache.has(key)) return matCache.get(key);
+    let mat;
+    if (hasDOM) {
+      try {
+        const variants = terrainTextureVariants(kind, map.id);
+        const tex = variants[variant % variants.length];
+        if (tex) {
+          mat = new THREE.MeshLambertMaterial({ map: tex });
+          matCache.set(key, mat);
+          return mat;
+        }
+      } catch { hasDOM = false; }
+    }
+    mat = new THREE.MeshLambertMaterial({ color: kindColor(kind) });
+    matCache.set(key, mat);
+    return mat;
+  }
+
+  function getSideMat(kind, variant) {
+    const key = `side:${kind}:${variant}`;
+    if (matCache.has(key)) return matCache.get(key);
+    let mat;
+    if (hasDOM) {
+      try {
+        const variants = terrainTextureVariants(kind, map.id);
+        const tex = variants[variant % variants.length];
+        if (tex) {
+          mat = new THREE.MeshLambertMaterial({ map: tex, color: 0xb8b8b8 });
+          matCache.set(key, mat);
+          return mat;
+        }
+      } catch { hasDOM = false; }
+    }
+    const base = kindColor(kind);
+    mat = new THREE.MeshLambertMaterial({ color: ((base >> 16 & 0xff) * 0.72 << 16) | ((base >> 8 & 0xff) * 0.72 << 8) | (base & 0xff) * 0.72 | 0 });
+    matCache.set(key, mat);
     return mat;
   }
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const hv = heights[y][x];
-      if (hv <= 0) continue;
+      const hv = Math.max(heights[y][x], 0);
+      const slabH = hv > 0 ? hv : 0.5;
+      const top = hv;
+      const cx = x + 0.5;
+      const cy = top;
+      const cz = y + 0.5;
       const kind = kinds[y][x];
-      const geo = new THREE.BoxGeometry(1, hv, 1);
-      const mat = getMat(kind);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, hv / 2, y);
-      mesh.receiveShadow = true;
+      const variant = stableHash(x, y) & 3;
+
+      const positions = [];
+      const normals = [];
+      const uvs = [];
+      const groups = [];
+      let vertCount = 0;
+
+      const topMat = getTopMat(kind, variant);
+      const sideMat = getSideMat(kind, variant);
+
+      positions.push(
+        cx - 0.5, cy, cz - 0.5,
+        cx + 0.5, cy, cz - 0.5,
+        cx + 0.5, cy, cz + 0.5,
+        cx - 0.5, cy, cz + 0.5
+      );
+      normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
+      uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+      groups.push({ start: vertCount, count: 4, matIndex: 0 });
+      vertCount += 4;
+
+      const nb = [
+        { dx: 0, dz: -1, n: [0, 0, -1] },
+        { dx: 1, dz: 0,  n: [1, 0, 0] },
+        { dx: 0, dz: 1,  n: [0, 0, 1] },
+        { dx: -1, dz: 0, n: [-1, 0, 0] },
+      ];
+
+      for (let d = 0; d < 4; d++) {
+        const nx = x + nb[d].dx;
+        const nz = y + nb[d].dz;
+        const nh = (nx >= 0 && nx < w && nz >= 0 && nz < h) ? heights[nz][nx] : -0.5;
+        const diff = top - nh;
+        if (diff <= 0.001) continue;
+
+        const sideStart = vertCount;
+        const x0 = cx - 0.5 + nb[d].dx * 0.5;
+        const z0 = cz - 0.5 + nb[d].dz * 0.5;
+        const x1 = cx + 0.5 + nb[d].dx * 0.5;
+        const z1 = cz + 0.5 + nb[d].dz * 0.5;
+
+        const bottomY = top - diff;
+
+        if (nb[d].dx !== 0) {
+          positions.push(x0, top, z0, x0, top, z1, x0, bottomY, z1, x0, bottomY, z0);
+        } else {
+          positions.push(x0, top, z0, x1, top, z0, x1, bottomY, z0, x0, bottomY, z0);
+        }
+        normals.push(...nb[d].n, ...nb[d].n, ...nb[d].n, ...nb[d].n);
+        uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+        groups.push({ start: sideStart, count: 4, matIndex: 1 });
+        vertCount += 4;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.addGroup(groups[0].start, groups[0].count, 0);
+      if (groups.length > 1) {
+        const sideGroup = groups.slice(1).reduce((acc, g) => {
+          if (acc.length === 0) return [g];
+          const last = acc[acc.length - 1];
+          if (last.start + last.count === g.start && last.matIndex === g.matIndex) {
+            last.count += g.count;
+          } else {
+            acc.push({ ...g });
+          }
+          return acc;
+        }, []);
+        for (const g of sideGroup) geo.addGroup(g.start, g.count, 1);
+      }
+
+      const mesh = new THREE.Mesh(geo, [topMat, sideMat]);
       mesh.castShadow = true;
-      group.children.push(mesh);
+      mesh.receiveShadow = true;
+      group.add(mesh);
       blocks.push({ mesh, x, y, kind, geometry: geo });
     }
   }
@@ -57,14 +179,8 @@ export function buildTerrain(map, scene) {
     for (const [, mat] of matCache) mat.dispose();
     matCache.clear();
     blocks.length = 0;
-    group.children.length = 0;
     scene.remove(group);
   }
 
   return { update, dispose };
-}
-
-function kindColor(kind) {
-  const colors = { grass: 0x4a7a3a, dirt: 0x8a7a5a, stone: 0x7a7a7a, moss: 0x3a6a3a, sand: 0xd4b483, water: 0x4a6a9a, lava: 0xff4400 };
-  return colors[kind] || 0x808080;
 }
