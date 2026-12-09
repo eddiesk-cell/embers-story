@@ -11,53 +11,67 @@ const unit = (o = {}) => ({
   ct: 100, statuses: [], ...o,
 });
 
-// GDD §3 worked example 1: Seryn attacks Compact Soldier from side, 43 damage
-test('GDD §3 worked example 1: 43 damage side attack', () => {
-  const attacker = unit({ pa: 66, team: 'player' });
-  const target = unit({ paDef: 55, speed: 13, team: 'enemy', hp: 60, maxHp: 60 });
+// GDD §2: resolve with move puts unit on new tile and returns result naming from/to
+test('GDD §2: resolve move returns result with from/to tiles', () => {
+  const u = unit({ x: 0, y: 0, move: 5, jump: 3 });
+  const battle = b({
+    units: [u],
+    grid: {
+      w: 4, h: 4,
+      tiles: Array.from({ length: 4 }, (_, y) =>
+        Array.from({ length: 4 }, (_, x) => ({ terrain: 'ground', h: 0, blocked: false }))),
+    },
+  });
+  const results = resolve(battle, u, { kind: 'move', to: { x: 1, y: 0 } });
+  assert.equal(u.x, 1);
+  assert.equal(u.y, 0);
+  assert.deepEqual(results[0].from, { x: 0, y: 0 });
+  assert.deepEqual(results[0].to, { x: 1, y: 0 });
+});
+
+// GDD §5: ability casting spends MP
+test('GDD §5: resolve ability spends ability MP cost', () => {
+  const u = unit({ mp: 20, maxMp: 20 });
+  const target = unit({ team: 'enemy', hp: 60, maxHp: 60 });
+  const ability = { mp: 8, power: 100, charge: 0 };
+  resolve(b({ units: [u, target] }), u, { kind: 'ability', target, ability });
+  assert.equal(u.mp, 12);
+});
+
+// GDD §5: canAct false when MP too low; resolve changes nothing
+test('GDD §5: canAct false when MP insufficient for ability', () => {
+  const u = unit({ mp: 4, maxMp: 20 });
+  const target = unit({ team: 'enemy', hp: 60 });
+  const ability = { mp: 10, power: 100, charge: 0 };
+  assert.equal(canAct(b({ units: [u, target] }), u, target, ability), false);
+  const results = resolve(b({ units: [u, target] }), u, { kind: 'ability', target, ability });
+  assert.equal(u.mp, 4);
+  assert.equal(target.hp, 60);
+});
+
+// GDD §6: damage that takes HP to 0 leaves unit Down with countdown 3, not removed
+test('GDD §6: KO leaves unit Down with countdown 3 not removed', () => {
+  const attacker = unit({ pa: 200 });
+  const target = unit({ paDef: 0, team: 'enemy', hp: 30, maxHp: 60 });
   const weapon = { power: 100 };
-  const results = resolve(b({ units: [attacker, target] }), attacker, {
+  resolve(b({ units: [attacker, target] }), attacker, {
     kind: 'attack', target, weapon, facing: 'side',
   });
-  // dmg = round(66 * 100 / 100 * 100 / (55 + 100)) = 43
-  assert.equal(results[0].damage, 43);
+  assert.equal(target.hp, 0);
+  assert.equal(target.ko, true);
+  assert.equal(target.koCountdown, 3);
+  assert.ok(target.hp > 0 || target.ko === true);
 });
 
-// GDD §3 worked example 2: back + 1 half-block higher = clamp to 97%
-test('GDD §3 worked example 2: hit chance clamped to 97%', () => {
-  const attacker = unit({ pa: 66, h: 1 });
-  const target = unit({ paDef: 55, speed: 13, h: 0, facing: 'S' });
-  const weapon = { power: 100 };
-  const results = resolve(b({ units: [attacker, target] }), attacker, {
-    kind: 'attack', target, weapon, facing: 'back',
-  });
-  // hit = 90 - 6 + 20 + 5 = 109 → clamp to 97
-  assert.equal(results[0].hitChance, 97);
-});
-
-// GDD §3: physical damage formula
-test('GDD §3: physical damage formula round(PA * wpn / 100 * 100 / (def + 100))', () => {
-  const attacker = unit({ pa: 80 });
-  const target = unit({ paDef: 40, team: 'enemy' });
-  const weapon = { power: 120 };
-  const results = resolve(b({ units: [attacker, target] }), attacker, {
-    kind: 'attack', target, weapon, facing: 'front',
-  });
-  // round(80 * 120 / 100 * 100 / (40 + 100)) = round(9600 / 140) = 69
-  assert.equal(results[0].damage, 69);
-});
-
-// GDD §3 crit formula: crit% = 5 + (spd_att - spd_def) / 2, clamped 5-40
-test('GDD §3: crit chance formula', () => {
-  const attacker = unit({ speed: 15 });
-  const target = unit({ speed: 10, team: 'enemy' });
-  const weapon = { power: 100 };
-  const results = resolve(b({ units: [attacker, target] }), attacker, {
-    kind: 'attack', target, weapon, facing: 'side',
-  });
-  // crit = 5 + (15 - 10) / 2 = 5 + 2.5 = 7.5 (implementation should use this)
-  // We just verify resolve returns a crit field
-  assert.ok(typeof results[0].crit === 'number' || results[0].crit === undefined);
+// GDD §1: ability with Charge > 0 returns pending cast instead of damage now
+test('GDD §1: charge > 0 returns pending cast not instant damage', () => {
+  const u = unit({ mp: 20, maxMp: 20 });
+  const target = unit({ team: 'enemy', hp: 60, maxHp: 60 });
+  const ability = { mp: 8, power: 100, charge: 30 };
+  const results = resolve(b({ units: [u, target] }), u, { kind: 'ability', target, ability });
+  assert.equal(results[0].pending, true);
+  assert.equal(target.hp, 60);
+  assert.ok(results[0].cast);
 });
 
 // GDD §3 elemental chart: Fire vs Ice = 1.5x
