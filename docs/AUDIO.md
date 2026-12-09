@@ -415,22 +415,22 @@ D2 w|C3 w|B2 w|A2 w|D2 w|E2 w|F2 w|E2 w|
 
 **Main melody** (A section, flute lead):
 ```
-A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
-F4 h, E4 q, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q|
-C4 h, B3 q, A3 q, G3 q, F3 q, E3 q, D3 q, C3 q|
-E4 h, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
-A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q, A3 q|
-E4 h, D4 q, C4 q, B3 q, A3 q, G3 q, F3 q, E3 q|
+A4 h, G4 q, F4 e, E4 e|
+F4 h, E4 q, D4 e, C4 e|
+C4 h, B3 q, A3 e, G3 e|
+E4 h, D4 q, C4 e, B3 e|
+A4 h, G4 q, F4 e, E4 e|
+E4 h, D4 q, C4 e, B3 e|
 ```
 
 **Main melody** (B section, flute lead):
 ```
-A5 h, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q, A4 q|
-F5 h, E5 q, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q|
-C5 h, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q|
-B5 h, A5 q, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q|
-A5 h, G5 q, F5 q, E5 q, D5 q, C5 q, B4 q, A4 q|
-E5 h, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q|
+A5 h, G5 q, F5 e, E5 e|
+F5 h, E5 q, D5 e, C5 e|
+C5 h, B4 q, A4 e, G4 e|
+B5 h, A5 q, G5 e, F5 e|
+A5 h, G5 q, F5 e, E5 e|
+E5 h, D5 q, C5 e, B4 e|
 ```
 
 **Bass line** (low drone):
