@@ -355,6 +355,9 @@ at range 1–6, vertical tolerance 4, ignoring height and cover.
 Enemy stats are absolute at the listed level (no growth curve — they are placed, not levelled). `AI` is
 one behaviour line the AI module reads. All enemies drop marks on death (see §10).
 
+**Scaling.** An enemy fought above its listed level scales by `stat × (1 + 0.08 × (Lv − listed Lv))`,
+rounded.
+
 | Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | El | AI behaviour |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Compact Soldier | Human | 1–4 | 140 | 0 | 46 | 0 | 55 | 24 | 13 | 5/3 | 1 | Resist Fire | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
