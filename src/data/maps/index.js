@@ -7,4 +7,4 @@ import B5 from './b5.js';
 
 export const MAPS = { b1: B1, b2: B2, b3: B3, b4: B4, b5: B5 };
 
-export const get = (id) => MAPS[id];
+export const get = (id) => (typeof id === 'string' ? MAPS[id.toLowerCase()] : undefined);
