@@ -265,3 +265,10 @@ the HUD reads; the town scene emits progress events; the audio layer listens onl
 | `money:change` | `{ delta, total }` | state |
 | `audio:track` | `{ track }` | audio layer (consumed only) |
 
+## Save
+
+`src/core/save.js`: `save(state) -> ok`, `load() -> GameState|null`, `hasSave() -> bool`.
+
+- **Key:** `ember-story-ch1-save` in `localStorage`.
+- **Format:** JSON of the state object (see Game state), wrapped as `{ v: 1, state }`.
+- **Version:** `v: 1` — bumped on any breaking shape change.
