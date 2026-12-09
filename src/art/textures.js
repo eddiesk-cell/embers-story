@@ -463,12 +463,17 @@ function drawProp(kind) {
   } else if (kind === 'dead-tree') {
     contactShadow(g, 16, 46);
     outline1px(g, 14, 20, 4, 26, PALETTE['wood-dark']);
-    for (let i = 0; i < 2; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
-    const branches = [[18, 24, 4], [12, 28, 3], [17, 32, 5]];
-    for (const [bx, by, len] of branches) {
-      for (let i = 0; i < len; i++) px(g, PALETTE['wood-dark'], bx + i, by + (i % 2 === 0 ? 0 : 1), 1);
+    for (let i = 0; i < 3; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
+    // 5 branch polylines in wood-dark: each is a jagged polyline of 4-8 px
+    const branchSeeds = [[16, 22, 5, 0.3], [13, 26, 6, -0.2], [18, 30, 4, 0.4], [15, 34, 7, -0.3], [17, 38, 5, 0.2]];
+    for (const [sx, sy, len, angle] of branchSeeds) {
+      let bx = sx, by = sy;
+      for (let i = 0; i < len; i++) {
+        px(g, PALETTE['wood-dark'], bx, by, 1);
+        bx += Math.round(Math.cos(angle + i * 0.2));
+        by -= 1;
+      }
     }
-    for (let i = 0; i < 3; i++) px(g, PALETTE.ink, 14 + rng.int(4), 26 + rng.int(12), 1);
   } else if (kind === 'rock') {
     contactShadow(g, 16, 46);
     for (let y = -6; y <= 6; y++) for (let x = -10; x <= 10; x++) {
@@ -516,21 +521,43 @@ function drawProp(kind) {
     g.globalAlpha = 1;
   } else if (kind === 'house') {
     contactShadow(g, 16, 46);
-    outline1px(g, 4, 16, 24, 30, PALETTE['stone-mid']);
-    g.fillStyle = PALETTE['wood-mid'];
-    g.fillRect(14, 32, 4, 14);
-    for (let i = 0; i < 4; i++) px(g, PALETTE['wood-dark'], 14, 34 + i * 3, 1);
-    g.fillStyle = PALETTE['wood-light'];
-    g.fillRect(14, 32, 4, 2);
-    for (const [wx, wy] of [[8, 22], [20, 22]]) {
-      g.fillStyle = PALETTE['wood-dark'];
-      g.fillRect(wx, wy, 4, 4);
-      g.fillStyle = PALETTE['sand-light'];
-      g.fillRect(wx + 1, wy + 1, 2, 2);
+    // Walls: paper with wood-dark timber frame lines, 1px ink outline
+    outline1px(g, 4, 24, 24, 22, PALETTE['paper']);
+    // Timber frame: vertical lines at 1/3 and 2/3, horizontal at mid-height
+    g.fillStyle = PALETTE['wood-dark'];
+    g.fillRect(11, 24, 1, 22);
+    g.fillRect(18, 24, 1, 22);
+    g.fillRect(4, 34, 24, 1);
+    // Roof: red or blue (deterministic per house), sloped top
+    const useBlue = kind.length % 2 === 0;
+    const roofCol = useBlue ? PALETTE.blue : PALETTE.red;
+    const roofLite = useBlue ? PALETTE['blue-light'] : PALETTE['red-light'];
+    for (let i = 0; i < 26; i++) {
+      const rx = 3 + i;
+      const ry = 23 - Math.floor(i / 2.6);
+      px(g, roofCol, rx, ry, 1);
+      px(g, roofCol, rx, ry + 1, 1);
     }
-    g.fillStyle = PALETTE.red;
-    for (let i = 0; i < 12; i++) px(g, PALETTE.red, 4 + i, 16 - Math.floor(i / 3), 1);
-    for (let i = 0; i < 12; i++) px(g, PALETTE['red-light'], 4 + i, 15 - Math.floor(i / 3), 1);
+    // Roof edge highlight
+    for (let i = 0; i < 24; i++) px(g, roofLite, 4 + i, 24 - Math.floor(i / 2.4), 0.7);
+    // AO under eaves
+    g.globalAlpha = 0.25;
+    g.fillStyle = PALETTE.ink;
+    g.fillRect(4, 24, 24, 2);
+    g.globalAlpha = 1;
+    // Door: 6×10 wood-dark with gold knob dot
+    g.fillStyle = PALETTE['wood-dark'];
+    g.fillRect(12, 36, 6, 10);
+    px(g, PALETTE.gold, 16, 41, 1);
+    // Window: 6×6 #1e3a52 with gold-light cross frame
+    g.fillStyle = '#1e3a52';
+    g.fillRect(7, 28, 6, 6);
+    g.fillStyle = PALETTE['gold-light'];
+    g.fillRect(9, 28, 1, 6);
+    g.fillRect(10, 28, 1, 6);
+    g.fillRect(7, 30, 6, 1);
+    g.fillRect(7, 31, 6, 1);
+    g.fillRect(7, 33, 6, 1);
   } else {
     contactShadow(g, 16, 46);
     outline1px(g, 6, 8, 20, 34, PALETTE['stone-mid']);
