@@ -15,30 +15,24 @@ export async function create(ctx) {
   const terrain = buildTerrain(map, scene);
   const rig = lightRig(scene, mapId);
 
-  const bc = battleCamera(scene);
-  const cx = (w - 1) / 2, cy = 0, cz = (h - 1) / 2;
-  bc.frame({ x: cx, y: cy, z: cz });
-
-  const realCam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-  realCam.position.set(bc.camera.position.x, bc.camera.position.y, bc.camera.position.z);
-  realCam.lookAt(cx, cy, cz);
+  const pitch = 37 * Math.PI / 180, angle = Math.PI / 4;
+  const dist = Math.max(w, h) * 2.2;
+  const hd = dist * Math.cos(pitch);
+  const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  cam.position.set(cx + hd * Math.cos(angle), dist * Math.sin(pitch), cz + hd * Math.sin(angle));
+  cam.lookAt(cx, cy, cz);
+  cam.updateProjectionMatrix();
 
   return {
     scene,
-    camera: realCam,
+    camera: cam,
     update(dt) {
       terrain.update(dt);
       rig.update(dt);
-      bc.update(dt);
-      realCam.position.set(bc.camera.position.x, bc.camera.position.y, bc.camera.position.z);
-      realCam.lookAt(cx, cy, cz);
-      realCam.aspect = window.innerWidth / window.innerHeight;
-      realCam.updateProjectionMatrix();
     },
     dispose() {
       terrain.dispose();
       rig.dispose();
-      bc.dispose();
     },
   };
 }
