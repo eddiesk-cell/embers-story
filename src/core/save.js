@@ -1,8 +1,12 @@
 const KEY = 'ember-story-ch1-save';
 
 export function save(state) {
-  localStorage.setItem(KEY, JSON.stringify({ v: 1, state }));
-  return true;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, state }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function load() {
