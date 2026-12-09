@@ -247,6 +247,60 @@ test('Edge: 0 MP means no ability choice; physical attack instead', () => {
   assert.equal(a.target, p);
 });
 
+// GDD §8 B5 boss — Phase 1 (full HP): first action is Emberflare, aimed at the visible Hearthkeeper.
+test('GDD §8 Hollow Warden phase 1: first action is Emberflare targeting the visible healer', () => {
+  const boss = { id: 'boss', kind: 'Hollow Warden', side: 'enemy', hp: 260, maxHp: 260, mp: 120, maxMp: 120,
+    x: 7, y: 2, move: 5, jump: 3, rngMin: 1, rngMax: 6, ai: 'Boss script', phase: 1, gate: { x: 7, y: 2 },
+    abilities: [{ name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 },
+      { name: 'Ember Bolt', mp: 5, power: 90, rngMin: 1, rngMax: 5 }] };
+  const healer = U({ x: 7, y: 7, side: 'player', job: 'Hearthkeeper', hp: 10 }); // visible, in range
+  const other = U({ x: 2, y: 14, side: 'player', job: 'Ashblade', hp: 10 });
+  const a = chooseAction(S([boss, healer, other], { map: { w: 16, h: 16, height: () => 0 } }), boss);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Emberflare');
+  assert.equal(a.target, healer); // healer wins over the non-healer in range
+});
+
+// GDD §8 B5 boss — Phase 2 (HP ≤ 60%): on its 3rd turn in phase 2 it chooses Cinder Wall.
+test('GDD §8 Hollow Warden phase 2: 3rd turn in phase 2 chooses Cinder Wall', () => {
+  const boss = { id: 'boss', kind: 'Hollow Warden', side: 'enemy', hp: 150, maxHp: 260, mp: 120, maxMp: 120,
+    x: 7, y: 2, move: 5, jump: 3, rngMin: 1, rngMax: 6, ai: 'Boss script', phase: 2, gate: { x: 7, y: 2 },
+    turnsInPhase: 3,
+    abilities: [{ name: 'Cinder Wall', mp: 0, power: 0, rngMin: 0, rngMax: 6, rad: 0 },
+      { name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 }] };
+  const p = U({ x: 7, y: 6, side: 'player' });
+  const a = chooseAction(S([boss, p]), boss);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Cinder Wall');
+});
+
+// GDD §8 B5 boss — Phase 3 (HP ≤ 25%): on its 2nd turn in phase 3 it chooses Emberfall.
+test('GDD §8 Hollow Warden phase 3: 2nd turn in phase 3 chooses Emberfall', () => {
+  const boss = { id: 'boss', kind: 'Hollow Warden', side: 'enemy', hp: 60, maxHp: 260, mp: 120, maxMp: 120,
+    x: 7, y: 2, move: 5, jump: 3, rngMin: 1, rngMax: 6, ai: 'Boss script', phase: 3, gate: { x: 7, y: 2 },
+    turnsInPhase: 2,
+    abilities: [{ name: 'Emberfall', mp: 26, power: 180, rngMin: 0, rngMax: 7, rad: 3 },
+      { name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 }] };
+  const p = U({ x: 7, y: 6, side: 'player', hp: 3 }); // player group within 5 and HP < 60%
+  const a = chooseAction(S([boss, p]), boss);
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Emberfall');
+});
+
+// GDD §8 B5 boss — leash: never moves more than 2 tiles from its gate.
+test('GDD §8 Hollow Warden leash: move stays within 2 tiles of its gate', () => {
+  const boss = { id: 'boss', kind: 'Hollow Warden', side: 'enemy', hp: 260, maxHp: 260, mp: 120, maxMp: 120,
+    x: 7, y: 2, move: 5, jump: 3, rngMin: 1, rngMax: 6, ai: 'Boss script', phase: 1, gate: { x: 7, y: 2 },
+    abilities: [{ name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1 }] };
+  // player far beyond reach so the boss must move toward it
+  const p = U({ x: 1, y: 14, side: 'player' });
+  const a = chooseAction(S([boss, p], { map: { w: 16, h: 16, height: () => 0 } }), boss);
+  if (a.kind === 'move') {
+    const dist = Math.abs(a.to.x - boss.gate.x) + Math.abs(a.to.y - boss.gate.y);
+    assert.ok(dist <= 2, `move must stay within 2 tiles of gate 7,2, got ${dist} -> (${a.to.x},${a.to.y})`);
+  }
+});
+
 // Edge: dead enemy units are ignored for target scoring.
 test('Edge: KO units are ignored as targets', () => {
   const e = soldier(5, 5);
