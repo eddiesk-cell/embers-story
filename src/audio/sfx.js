@@ -84,7 +84,7 @@ export function sfx(name) {
     const m = osc(c, 'sine', carrier * ratio, t);
     const mg = c.createGain();
     mg.gain.setValueAtTime(index * carrier, t);
-    mg.gain.exponentialRampToValueAtTime(0, t + dur);
+    mg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     m.connect(mg); mg.connect(c0.frequency);
     const g = env(c, 0, t, dur, 0.2);
     c0.connect(g); g.connect(out);
@@ -93,7 +93,7 @@ export function sfx(name) {
 
   switch (name) {
     // UI bus
-    case 'Cursor move': { const o = c.createOscillator(); o.type = 'sine'; o.frequency = 800; const f = makeFilter(c, 'lowpass', 2000, 1); const g = env(c, 0, t, 0.03, 0.15); chain(o, f, g, out); o.start(t); o.stop(t + 0.03); break; }
+    case 'Cursor move': { const o = c.createOscillator(); o.type = 'sine'; try { o.frequency = 800; } catch { o.frequency.value = 800; } const f = makeFilter(c, 'lowpass', 2000, 1); const g = env(c, 0, t, 0.03, 0.15); chain(o, f, g, out); o.start(t); o.stop(t + 0.03); break; }
     case 'Confirm': hit(1200, 'sine', 0.08, 0.2); break;
     case 'Cancel': hit(600, 'sine', 0.1, 0.18); break;
     case 'Error': hit(300, 'square', 0.15, 0.25); break;
