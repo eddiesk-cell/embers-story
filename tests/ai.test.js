@@ -96,16 +96,17 @@ test('GDD §8 War-priest: heals lowest-HP ally within 5 before attacking', () =>
   assert.equal(a.target, ally1); // lowest HP ally wins
 });
 
-// GDD §8 War-priest — Mend only when an ally is below 70% HP within 5; otherwise Ember Bolt.
-test('GDD §8 War-priest: no hurt ally within 5 means Ember Bolt attack', () => {
+// GDD §8 War-priest — Mend only when an ally is below 70% HP within 5; otherwise Ember Bolt (ability).
+test('GDD §8 War-priest: no hurt ally within 5 means Ember Bolt ability', () => {
   const e = { id: 'priest', kind: 'Compact War-priest', side: 'enemy', hp: 46, maxHp: 46, mp: 34, maxMp: 34,
     x: 8, y: 4, move: 4, jump: 2, rngMin: 1, rngMax: 5, ai: 'Cautious healer',
     abilities: [{ name: 'Mend', mp: 6, power: 100, rngMin: 1, rngMax: 5, target: 'ally' },
       { name: 'Ember Bolt', mp: 5, power: 90, rngMin: 1, rngMax: 5, target: 'enemy' }] };
-  const ally = soldier(8, 3, { hp: 40 }); // 40/46 = 87% >= 70% -> no heal
+  const ally = soldier(8, 3, { hp: 130 }); // 130/140 = 93% >= 70% -> no heal
   const p = U({ x: 7, y: 4, side: 'player' });
   const a = chooseAction(S([e, ally, p]), e);
-  assert.equal(a.kind, 'attack');
+  assert.equal(a.kind, 'ability');
+  assert.equal(a.ability, 'Ember Bolt');
   assert.equal(a.target, p);
 });
 
@@ -182,15 +183,27 @@ test('GDD §8 Bridge Troll: holds chokepoint tile when no unit is in radius 1', 
   assert.equal(a.kind, 'wait');
 });
 
-// GDD §8 Bridge Troll — Ground Slam when a unit is within radius 1 (troll at 6,4; player at 6,3 = dist 1).
-test('GDD §8 Bridge Troll: uses Ground Slam when a unit is within radius 1', () => {
+// GDD §8 Bridge Troll (ability table, GDD line 383) — Ground Slam when 2+ player units are within radius 1.
+test('GDD §8 Bridge Troll: uses Ground Slam when 2+ player units are within radius 1', () => {
   const e = { id: 'troll', kind: 'Bridge Troll', side: 'enemy', hp: 140, maxHp: 140, mp: 0, maxMp: 0,
     x: 6, y: 4, move: 4, jump: 2, rng: 1, ai: 'Area blocker', holdTile: { x: 6, y: 4 },
     abilities: [{ name: 'Ground Slam', mp: 0, power: 120, rngMin: 1, rngMax: 1, rad: 1 }] };
-  const p = U({ x: 6, y: 3, side: 'player' });
-  const a = chooseAction(S([e, p]), e);
+  // two players both adjacent (dist 1) to the troll at 6,4
+  const p1 = U({ x: 6, y: 3, side: 'player' });
+  const p2 = U({ x: 7, y: 4, side: 'player' });
+  const a = chooseAction(S([e, p1, p2]), e);
   assert.equal(a.kind, 'ability');
   assert.equal(a.ability, 'Ground Slam');
+});
+
+// GDD §8 Bridge Troll — only one player adjacent means plain melee attack, not Ground Slam.
+test('GDD §8 Bridge Troll: melee attack when only one player is adjacent', () => {
+  const e = { id: 'troll', kind: 'Bridge Troll', side: 'enemy', hp: 140, maxHp: 140, mp: 0, maxMp: 0,
+    x: 6, y: 4, move: 4, jump: 2, rng: 1, ai: 'Area blocker', holdTile: { x: 6, y: 4 },
+    abilities: [{ name: 'Ground Slam', mp: 0, power: 120, rngMin: 1, rngMax: 1, rad: 1 }] };
+  const p = U({ x: 6, y: 3, side: 'player' }); // single adjacent player
+  const a = chooseAction(S([e, p]), e);
+  assert.equal(a.kind, 'attack');
   assert.equal(a.target, p);
 });
 
