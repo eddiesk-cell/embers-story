@@ -540,62 +540,62 @@ E2 w|A2 w|C3 w|B2 w|E2 w|C3 w|G2 w|B2 w|
 
 **Main melody** (A section, flute lead):
 ```
-D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
-D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, Bb4 q, Bb4 q|
-Bb4 e, Bb4 e, C5 e, C5 e, D5 q, D5 q, C5 e, C5 e, Bb4 e, Bb4 e, A4 e, A4 e|
-F4 q, F4 q, E4 q, E4 q, D4 q, D4 q, C4 q, C4 q|
-D4 e, D4 e, F4 e, F4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
-F4 q, F4 q, G4 q, G4 q, A4 q, A4 q, Bb4 q, Bb4 q|
-C5 e, C5 e, Bb4 e, Bb4 e, A4 q, A4 q, G4 e, G4 e, F4 e, F4 e, E4 e, E4 e|
-D4 h, A3 q, A3 q, D4 q, E4 q, F4 q, G4 q, A4 q|
+D4 e, D4 e, F4 e, F4 e, A4 q, G4 e, F4 e|
+D4 e, D4 e, F4 e, F4 e, A4 q, Bb4 q|
+Bb4 e, Bb4 e, C5 e, C5 e, D5 q, C5 e, Bb4 e|
+F4 q, E4 q, D4 q, C4 q|
+D4 e, D4 e, F4 e, F4 e, A4 q, G4 e, F4 e|
+F4 q, G4 q, A4 q, Bb4 q|
+C5 e, C5 e, Bb4 e, Bb4 e, A4 q, G4 e, F4 e|
+D4 h, A3 q, D4 q|
 ```
 
 **Main melody** (B section, flute lead):
 ```
-D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e, D4 e, F4 e, G4 e, A4 e, Bb4 e|
-C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e|
-F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, A4 e, Bb4 e, C5 e, D5 e|
-E5 q, D5 q, C5 q, Bb4 q, A4 q, G4 q, F4 q, E4 q|
-D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e, D4 e, F4 e, G4 e, A4 e, Bb4 e|
-C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, E4 e|
-F5 e, E5 e, D5 e, C5 e, Bb4 e, A4 e, G4 e, F4 e, A4 e, Bb4 e, C5 e, D5 e|
-E5 h, D5 q, C5 q, Bb4 q, A4 q, G4 q, F4 q, E4 q|
+D5 e, C5 e, Bb4 e, A4 q, G4 q, F4|
+C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 q|
+F5 e, E5 e, D5 q, C5 q, Bb4 e, D5 e|
+E5 q, D5 q, C5 q, Bb4 q|
+D5 e, C5 e, Bb4 e, A4 q, G4 q, F4|
+C5 e, D5 e, E5 e, F5 e, E5 e, D5 e, C5 q|
+F5 e, E5 e, D5 q, C5 q, Bb4 e, D5 e|
+E5 h, D5 q, C5 q|
 ```
 
 **Countermelody** (B section, cello):
 ```
-D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e, F3 e, A2 e|
-C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e, E3 e, G2 e|
-F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e, A3 e, C3 e|
-G3 q, E3 q, C3 q, E3 q, G3 q, E3 q, C3 q, E3 q|
-D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e, F3 e, A2 e|
-C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e, E3 e, G2 e|
-F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e, A3 e, C3 e|
-G3 h, E3 q, C3 q, E3 q, G3 q, E3 q, C3 q, E3 q|
+D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e|
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e|
+F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e|
+G3 q, E3 q, C3 q, E3 q|
+D3 e, A2 e, D3 e, A2 e, D3 e, A2 e, F3 e, A2 e|
+C3 e, G2 e, C3 e, G2 e, C3 e, G2 e, E3 e, G2 e|
+F3 e, A2 e, F3 e, A2 e, F3 e, A2 e, A3 e, C3 e|
+G3 h, E3 q, C3 q|
 ```
 
 **Ostinato** (A section, pizzicato 8ths; B section, lute 16ths):
 ```
-D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
-Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e|
-F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e|
-C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e, E3 e|
-D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e, F3 e|
-Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e, C3 e|
-F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e, G2 e|
-C3 e, C3 e, C3 e, C3 e, E3 e, E3 e, E3 e, E3 e, G3 e, G3 e, G3 e, G3 e, A3 e, A3 e, A3 e, A3 e|
+D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e|
+F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e|
+C3 e, C3 e, C3 e, C3 e, E3 e, E3 e, E3 e, E3 e|
+D3 e, D3 e, D3 e, D3 e, F3 e, F3 e, F3 e, F3 e|
+Bb2 e, Bb2 e, Bb2 e, Bb2 e, C3 e, C3 e, C3 e, C3 e|
+F2 e, F2 e, F2 e, F2 e, G2 e, G2 e, G2 e, G2 e|
+C3 e, C3 e, E3 e, E3 e, G3 e, G3 e, A3 e, A3 e|
 ```
 
 **Bass line** (low drone, NOT melody an octave down):
 ```
-D2 q, D2 q, D2 q, D2 q, F2 q, F2 q, F2 q, F2 q|
-Bb2 q, Bb2 q, Bb2 q, Bb2 q, C3 q, C3 q, C3 q, C3 q|
-F2 q, F2 q, F2 q, F2 q, G2 q, G2 q, G2 q, G2 q|
-C3 q, C3 q, C3 q, C3 q, E3 q, E3 q, E3 q, E3 q|
-D2 q, D2 q, D2 q, D2 q, F2 q, F2 q, F2 q, F2 q|
-Bb2 q, Bb2 q, Bb2 q, Bb2 q, C3 q, C3 q, C3 q, C3 q|
-F2 q, F2 q, F2 q, F2 q, G2 q, G2 q, G2 q, G2 q|
-C3 q, E3 q, G3 q, A3 q, Bb3 q, B2 q, A2 q, G2 q|
+D2 q, D2 q, F2 q, F2 q|
+Bb2 q, Bb2 q, C3 q, C3 q|
+F2 q, F2 q, G2 q, G2 q|
+C3 q, C3 q, E3 q, E3 q|
+D2 q, D2 q, F2 q, F2 q|
+Bb2 q, Bb2 q, C3 q, C3 q|
+F2 q, F2 q, G2 q, G2 q|
+C3 q, E3 q, G3 q, Bb3|
 ```
 
 **Drum pattern** (16-step grid per bar, kick/snare/hat):
@@ -609,7 +609,7 @@ hat: x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x
 ```
 kick: x.x.x.x.x.x.x.x.|
 snare: ....x.......x...|
-hat: xxxxxxxxxxxxxxxxx|
+hat: xxxxxxxxxxxxxxxx|
 ```
 
 **Loop point**: Seamless. Bar 16 (end of B) resolves to D, which starts A'.
