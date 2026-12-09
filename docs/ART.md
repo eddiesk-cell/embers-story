@@ -31,6 +31,19 @@ all textures set `tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.Nea
 | bone | `#d8ccb4` | bone-dark | `#a09478` | skin-l1 (light) | `#f6d8bc` |
 | skin-l2 | `#e8b890` | skin-l3 | `#c89060` | skin-l4 (dark) | `#9a6440` |
 | white | `#ffffff` | pale-gold | `#fff0c0` | holy | `#fff6d8` |
+| ui-blue | `#4aa8ff` | ui-red | `#ff4a3a` | ui-amber | `#ffb02e` |
+| ui-hp | `#4ae05a` | ui-mp | `#4a8aff` | cloth-navy | `#1e2c5a` |
+| cloth-green | `#1e4a40` | cloth-plum | `#301a44` | sky-light | `#8aa8d8` |
+| ground-warm | `#4a3a2e` | sun-dawn | `#ffb46e` | sky-noon | `#cfe0e8` |
+| ground-noon | `#3a4a34` | sun-noon | `#fff2d0` | sky-dusk | `#7a6a9a` |
+| ground-dusk | `#3a2e2e` | sun-dusk | `#ff8a50` | sky-night | `#2e3a5c` |
+| sun-night | `#4a5a9a` | sun-fire | `#ff6a30` | hemi-fire-sky | `#5a2e1e` |
+| ground-fire | `#2e1408` | sun-town | `#ffd8a0` | hemi-town-sky | `#a8c0e0` |
+| ground-town | `#5a4a3a` | grade-b1 | `#ffdcb0` | grade-b2 | `#cfe8d8` |
+| grade-b3 | `#ffb090` | grade-b4 | `#7080c0` | grade-b5 | `#ff9060` |
+| grade-town | `#ffe8c8` | grade-world | `#e8d8b0` | grade-title | `#ffd8a8` |
+
+The §6 table's light colours and §1 grade tints are the same slots, referenced by name.
 
 Palette-swap rule: a unit's team tint is applied by remapping 3 slots at draw time — cloth-dark, cloth-mid,
 cloth-light — see §3. No other slot changes.
@@ -117,9 +130,12 @@ blobs with dithered edges; hot cracks: noise<0.3 → 1 px `lava-light` + `ember-
 
 ### Props
 
-All props are **pixel billboards** (a canvas sprite on a `THREE.Sprite`, or two crossed quads for larger ones)
-or **small block models** (stacked boxes, ≤ 4 blocks). Billboards: 1 px outline `#16101c`, 4-tone shading,
-rim-light per §6. Every prop gets a 1 px contact shadow drawn under it (ellipse, alpha 0.35).
+All props are **pixel billboards** — a `PlaneGeometry` mesh (like `src/scenes/sandbox.js`'s character quad:
+`MeshStandardMaterial` with the frame canvas as `map`, `alphaTest 0.5`, `castShadow`, plus a
+`customDepthMaterial` = `MeshDepthMaterial` with `RGBADepthPacking`, same map, `alphaTest 0.5`; rotated to
+face the camera on Y only) — or **small block models** (stacked boxes, ≤ 4 blocks). Billboards: 1 px
+outline `#16101c`, 4-tone shading, rim-light per §6. Every prop gets a 1 px contact shadow drawn under it
+(ellipse, alpha 0.35).
 
 - **Tree** (billboard 32×48): trunk 6 px wide `wood-dark` with `wood-mid` grain; canopy = 3 overlapping
   circles r=8..12 of `grass-dark` base, `grass-mid` mid, `grass-light` top-left rim (light direction fixed
@@ -154,13 +170,13 @@ rim-light per §6. Every prop gets a 1 px contact shadow drawn under it (ellipse
 
 ### The 5 starting jobs
 
-| Job | Silhouette | Outfit colours (cloth slots) | Weapon | Rim-light bias |
+| Job (role; GDD name in parens) | Silhouette | Outfit colours (cloth slots) | Weapon | Rim-light bias |
 |---|---|---|---|---|
-| Knight | broad shoulders, helmet with 1 px visor slit, cape 2 px | `blue`/`blue-light`/`#1e2c5a`, steel `stone-light` | 14 px sword, `stone-light` blade, `gold` crossguard | neutral |
-| Archer | slim, hood, quiver box on back (6×8 px, 3 arrow fletchings) | `teal`/`teal-light`/`#1e4a40`, leather `wood-mid` | 10 px bow, `wood-mid`, `paper` string | warm |
-| Mage | pointed hat (triangle 8×10 px), staff held vertical | `purple`/`purple-light`/`#301a44`, trim `gold` | 16 px staff, `wood-dark`, `purple-light` gem 2 px | cool |
-| Monk | bare arms (skin visible), headband 2 px `red` | `sand-mid`/`sand-light`/`#8a6a44`, sash `red` | none (fists) | warm |
-| Rogue | hood low over face (2 px eye slit `gold-light`), short cape | `slate`/`stone-mid`/`#241c2c`, scarf `red` | 8 px dagger, `stone-light` | neutral |
+| Sword fighter (Ashblade) | broad shoulders, helmet with 1 px visor slit, cape 2 px | `blue`/`blue-light`/`cloth-navy`, steel `stone-light` | 14 px sword, `stone-light` blade, `gold` crossguard | neutral |
+| Archer (Longshot) | slim, hood, quiver box on back (6×8 px, 3 arrow fletchings) | `teal`/`teal-light`/`cloth-green`, leather `wood-mid` | 10 px bow, `wood-mid`, `paper` string | warm |
+| Healer (Warden) | light robe, hood down, shoulder cape 1 px | `holy`/`paper`/`gold-light` cloth, trim `gold` | short rod, `paper`, `holy` gem 2 px | cool |
+| Ember caster (Emberwright) | pointed hat (triangle 8×10 px), staff held vertical | `purple`/`purple-light`/`cloth-plum`, trim `lava-mid`/`ember-glow` | 16 px staff, `wood-dark`, `ember-glow` flame gem 2 px | cool |
+| Rogue (Silkcut) | hood low over face (2 px eye slit `gold-light`), short cape | `slate`/`stone-mid`/`ink`, scarf `red` | 8 px dagger, `stone-light` | neutral |
 
 ### Enemies and creatures
 
@@ -195,15 +211,17 @@ Boss variants remap cloth to `{#5a1408,'#c23c14','#ffa02e'}` (ember family) or `
 | walk | 6 | 110 | loop | 2 contact + 4 stride frames; legs alternate ±2 px; body bob 1 px; weapon held steady |
 | attack — sword | 8 | 70 | one-shot | wind-up 3 (weapon back, body lean −1 px), strike 2 (weapon forward 4 px, 1 px lunge), recover 3 |
 | attack — bow | 7 | 80 | one-shot | nock 2 (draw bow, arm back 2 px), aim 2, release 1 (string snap, arrow spawn), recover 2 |
-| attack — staff | 7 | 80 | one-shot | raise 3 (staff vertical, gem glints `purple-light` 2 px), thrust 2 (staff forward 3 px, gem flash), recover 2 |
-| attack — fist (monk) | 6 | 70 | one-shot | pull back 2, strike 2 (body lean +2 px), recover 2; impact frame shows 2 px `paper` speed lines |
+| attack — rod (healer) | 6 | 70 | one-shot | pull back 2, raise 2 (rod vertical, `holy` gem glints), thrust 2 (rod forward 2 px, gem flash), recover 2 |
+| cast (ember caster) | 8 | 90 | one-shot | arms rise 2, gather particles (sprite glows: 1 px `ember-glow`/`lava-light` dots orbiting, 2 per frame), release (arms out, flash 2 frames full `ember-glow` alpha 0.5 overlay), settle 2 |
 | attack — dagger (rogue) | 6 | 60 | one-shot | crouch 2, lunge 2 (body +3 px, dagger extended), recover 2; afterimage: previous position at alpha 0.3 on the lunge frame |
 | cast | 8 | 90 | one-shot | arms rise 2, gather particles (sprite glows: 1 px `purple-light`/`holy` dots orbiting, 2 per frame), release (arms out, flash 2 frames full `holy` alpha 0.5 overlay), settle 2 |
 | hit | 3 | 60 | one-shot | knock-back 1 px opposite the attacker, sprite tinted `#ffffff` for frame 1 (hit-flash), head snap 1 px, recover |
 | KO | 6 | 100 | one-shot, hold last | stagger 2, fall 2 (body rotates to horizontal via 2 pre-drawn lying frames), land 1 (dust puff 2 px `paper` dots), lying 1 (eyes = 1 px `ink` lines) |
 | victory | 6 | 120 | loop ×3 | weapon/staff raised 2 frames, hold 2, lower 2; cape/hair sway 1 px; 1 px hop on frame 3 |
 
-- Sprite quads: `THREE.Sprite` with the frame canvas as texture; animation state = `{frames, ms, loop, t}`.
+- Sprite quads: `PlaneGeometry` mesh turned to face the camera on Y only, per the §2 props recipe
+  (`MeshStandardMaterial` + `customDepthMaterial`, `castShadow`; no `THREE.Sprite`); animation state =
+  `{frames, ms, loop, t}`.
 - Hit-flash: draw the frame again with `globalCompositeOperation='source-atop'; fillStyle='#ffffff';
   globalAlpha=0.8` — only recolours opaque pixels.
 
@@ -239,21 +257,25 @@ Boss variants remap cloth to `{#5a1408,'#c23c14','#ffa02e'}` (ember family) or `
 |---|---|---|---|---|---|
 | B1 dawn | (−0.5, 0.6, 0.4) | `#ffb46e` | 1.6 | hemi sky `#8aa8d8` ground `#4a3a2e`, 0.55 | none |
 | B2 noon | (0.2, 0.95, 0.2) | `#fff2d0` | 2.2 | hemi sky `#cfe0e8` ground `#3a4a34`, 0.6 | none (god-rays §8) |
-| B3 dusk | (0.7, 0.35, −0.5) | `#ff8a50` | 1.3 | hemi sky `#7a6a9a` ground `#3a2e2e`, 0.5 | lantern on bridge `#ffd766`, range 6, intensity 1.2 |
-| B4 night | (−0.3, 0.8, 0.3) | `#4a5a9a` | 0.5 | hemi sky `#2e3a5c` ground `#16101c`, 0.35 | 4 torches `#ffa02e`, range 5, intensity 1.6, flicker ±15%; fireflies §8 |
-| B5 firelit | (0.4, 0.7, −0.3) | `#ff6a30` | 1.0 | hemi sky `#5a2e1e` ground `#2e1408`, 0.45 | lava pool lights `#ffa02e`, range 7, intensity 2.0 ×3; boss aura `#c23c14`, range 4 |
-| Town | (−0.4, 0.7, 0.5) | `#ffd8a0` | 1.7 | hemi sky `#a8c0e0` ground `#5a4a3a`, 0.55 | 2 lanterns `#ffd766`, range 5, intensity 1.0 |
+| B3 dusk | (0.7, 0.35, −0.5) | `#ff8a50` | 1.3 | hemi sky `sky-dusk` ground `ground-dusk`, 0.5 | lantern on bridge `#ffd766`, range 6, intensity 25 |
+| B4 night | (−0.3, 0.8, 0.3) | `#4a5a9a` | 0.5 | hemi sky `#2e3a5c` ground `#16101c`, 0.35 | 4 torches `#ffa02e`, range 5, intensity 30, flicker ±15%; fireflies §8 |
+| B5 firelit | (0.4, 0.7, −0.3) | `#ff6a30` | 1.0 | hemi sky `hemi-fire-sky` ground `ground-fire`, 0.45 | lava pool lights `#ffa02e`, range 7, intensity 50 ×3; boss aura `#c23c14`, range 4, intensity 30 |
+| Town | (−0.4, 0.7, 0.5) | `#ffd8a0` | 1.7 | hemi sky `hemi-town-sky` ground `ground-town`, 0.55 | 2 lanterns `#ffd766`, range 5, intensity 25 |
 | World map | n/a (2D) | n/a | n/a | flat | none |
 
 - Sun: `THREE.DirectionalLight`, shadows on, shadow camera ortho covering the battle grid (±18 units),
   **shadow map 2048×2048**, `shadow.radius = 3` (PCFSoft), bias −0.0005.
-- Point lights: `THREE.PointLight`, `castShadow` only for torches in B4 (max 2 shadow-casting points per map).
+- Point lights: `THREE.PointLight` in three.js r181 **physical units** — intensity is candela, `decay = 2`,
+  `range` = `distance`. A PointLight at intensity 1–2 is almost invisible; use the table values (torches
+  20–40, lava 40–60). `castShadow` only for torches in B4 (max 2 shadow-casting points per map).
 
 ### How sprites receive light
 
 - Each sprite gets a **generated normal map** at load: from the sprite's alpha, compute a distance-to-edge
-  field (2-pass chamfer), then a rounded-bevel normal: `n = normalize(vec3(-dFdx(d)*k, -dFdy(d)*k, 1))`
-  with k=2, encoded RGB. Opaque interior pixels get `n=(0,0,1)`; the 1 px edge band gets the bevel.
+  field (2-pass chamfer), then a rounded-bevel normal on the CPU (no `dFdx/dFdy` in a CPU pass): central
+  differences of the distance field, `n = normalize(vec3(-dx*k, -dy*k, 1))` where
+  `dx = (d[x+1] - d[x-1]) / 2`, `dy = (d[y+1] - d[y-1]) / 2`, k=2, encoded RGB. Opaque interior pixels get
+  `n=(0,0,1)`; the 1 px edge band gets the bevel.
 - The sprite material is `THREE.MeshStandardMaterial` with the frame canvas as `map`, the normal map as
   `normalMap`, `transparent:true`, `alphaTest:0.5`, and **lighting enabled** — so the sun and point lights
   shade the sprite's bevelled edges and the rim-light band (§3) picks up the sun colour.
@@ -273,9 +295,9 @@ Implemented as an `THREE.EffectComposer` chain: RenderPass → BloomPass → Til
   edges; blur is a 2-pass box (cheap) — the pixel look survives it.
 - **Fog:** `THREE.FogExp2`, colour = the map's grade tint at 40% mix with `ink`; density per map below.
 - **Vignette:** radial darkening, centre alpha 0, edge alpha 0.35, radius 0.75; tinted with the grade.
-- **Colour grade:** fullscreen pass — `color = mix(color * gradeTint, color * gradeTint, 1)` then exposure
-  multiply, then a soft S-curve (contrast +8%) — implemented as a small fragment shader; the grade tint and
-  exposure come from the §1 table.
+- **Colour grade:** fullscreen pass — `c = mix(c, c * gradeTint, gradeStrength) * exposure`, then a soft
+  S-curve (contrast +8%) — implemented as a small fragment shader; the grade tint and exposure come from the
+  §1 table. `gradeStrength` per map: B1 0.5, B2 0.4, B3 0.7, B4 0.8, B5 0.8, town 0.4, world 0.5.
 - **Film grain:** none by default (the pixel grid is the grain). B4 night only: grain amplitude 3/255,
   animated per frame, adds texture to the dark grade.
 
@@ -343,7 +365,7 @@ Particles are drawn as 1–3 px canvas sprites (`NearestFilter`, additive blendi
 - **Tile highlight colours** (drawn as flat quads 1 px inside the tile, additive, alpha 0.35, pulsing ±10%):
   move `#4aa8ff` (blue), attack `#ff4a3a` (red), area-of-effect `#ffb02e` (amber), heal `#5cb49a` (teal),
   path preview `#ffffff` alpha 0.25. Highlights are drawn on a depth-tested overlay so terrain hides them.
-- **Turn-order bar:** top of screen; 24×24 px unit头像 chips (portrait thumbnail 16×16 from the portrait
+- **Turn-order bar:** top of screen; 24×24 px unit portrait chips (portrait thumbnail 16×16 from the portrait
   canvas) on a 2 px `ink` bar, ordered left→right by speed; the active chip has a 2 px `gold` border and
   bobs 1 px; a 2 px `paper` progress line under the bar shows time to next turn.
 - **HP/MP bars:** HP 6 px tall, MP 4 px tall, 32 px wide, drawn under the unit sprite in-world
@@ -359,15 +381,20 @@ Particles are drawn as 1–3 px canvas sprites (`NearestFilter`, additive blendi
 
 ## 10. Font
 
-- **Glyph grid: 5×7 px** (uppercase + digits + punctuation), lowercased by drawing the same glyphs at
-  4/7 height with a 1 px x-height offset — one glyph set, two scales. Every glyph is a 5×7 bit pattern
-  stored as **7 bytes per glyph** (1 byte per row, bits 4..0 = pixels left→right), packed into one
+- **Glyph grid:** uppercase + digits + punctuation are **5×7 px**; lowercase letters are a **real 5×7 set**,
+  NOT squashed uppercase — each glyph drawn separately (x-height 4 px, baseline row shared). Descenders
+  (g, j, p, q, y) use a **5×9 cell** (4 rows below baseline), stored the same byte-per-row way. Every glyph
+  is a bit pattern stored as **1 byte per row** (bits 4..0 = pixels left→right), packed into one
   `Uint8Array` per character set; glyph data is a code object in `src/art/font.js`:
-  `{ 'A': [0b01110,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001], ... }` — written as literal rows so
-  the whole alphabet is readable and diffable.
+  `{ 'A': [0b01110,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001], 'a': [0b00000,0b01110,0b10001,0b11111,0b10001,0b10001], ... }`
+  — written as literal rows so the whole alphabet is readable and diffable. Lowercase 'a'–'z' use 5 rows
+  in the 5×7 set (rows 0..4, x-height band); descender glyphs use 5 rows in the 5×9 set (rows 4..8).
+  The two sets are separate arrays: `UPPER` (5×7) and `LOWER` (5×7 base + 5×9 for descenders).
 - **Style rules:** 1 px strokes only; no anti-aliasing; letters sit on a 6 px cell (1 px gap);
   digits and capitals are full height; the `I`/`l` glyph is a 1 px vertical bar centred; `O` is a rounded
-  5×7 ring; no serifs; punctuation: `.` 1 px at baseline, `!` 1 px bar + 1 px dot, `?` 4 px curve + dot,
+  5×7 ring; no serifs; lowercase 'a'–'z' have rounded bowls and stems at x-height 4 px (no full-height
+  squash); descender glyphs (g, j, p, q, y) have a 1 px tail extending 2 rows below baseline; punctuation:
+  `.` 1 px at baseline, `!` 1 px bar + 1 px dot, `?` 4 px curve + dot,
   `,` 1 px tail below baseline, `'` 1 px vertical above baseline, `-` 3 px bar at mid-height,
   `:` two 1 px dots stacked.
 - **Rendering:** `drawText(ctx, str, x, y, colour, scale)` — for each glyph, for each set bit,
