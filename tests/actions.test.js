@@ -133,15 +133,15 @@ test('GDD §6: resolve attack inflicts Poison status', () => {
 });
 
 // GDD §7: item action heals flat HP
-test('GDD §7: item action heals ally 60 HP (Salve)', () => {
+test('GDD §7: item action heals ally, overflow wasted (Salve on 30/60)', () => {
   const user = unit({ team: 'player' });
   const target = unit({ team: 'player', hp: 30, maxHp: 60 });
   const item = { name: 'Salve', heal: 60 };
   const results = resolve(b({ units: [user, target] }), user, {
     kind: 'item', target, item,
   });
-  assert.equal(results[0].heal, 60);
-  assert.equal(target.hp, 60); // healed to max
+  assert.equal(results[0].heal, 30);
+  assert.equal(target.hp, 60);
 });
 
 // GDD §3: wait action keeps CT at 40 (CT - 100 + 20 + 20)
