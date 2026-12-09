@@ -169,6 +169,35 @@ test('GDD §7: item action heals ally, overflow wasted (Salve on 30/60)', () => 
   assert.equal(target.hp, 60);
 });
 
+test('GDD §5: area ability hits units within Manhattan rad of target tile', () => {
+  const caster = unit({ x: 2, y: 2, ma: 60 });
+  const p1 = unit({ team: 'enemy', x: 5, y: 2, maDef: 30 });
+  const p2 = unit({ team: 'enemy', x: 6, y: 2, maDef: 30 });
+  const p3 = unit({ team: 'enemy', x: 5, y: 3, maDef: 30 });
+  const p4 = unit({ team: 'enemy', x: 7, y: 2, maDef: 30 });
+  const ability = { name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 1, element: 'Fire' };
+  resolve(b({ units: [caster, p1, p2, p3, p4], rng: alwaysHit }), caster, {
+    kind: 'ability', ability, target: p1, at: { x: 5, y: 2 },
+  });
+  assert.ok(p1.hp < p1.maxHp, 'p1 at (5,2) should take damage');
+  assert.ok(p2.hp < p2.maxHp, 'p2 at (6,2) should take damage');
+  assert.ok(p3.hp < p3.maxHp, 'p3 at (5,3) should take damage');
+  assert.equal(p4.hp, p4.maxHp, 'p4 at (7,2) should not take damage');
+  assert.equal(caster.mp, 20 - 11, 'MP should drop by ability cost once');
+});
+
+test('GDD §5: rad 0 ability hits only target', () => {
+  const caster = unit({ x: 2, y: 2, ma: 60 });
+  const p1 = unit({ team: 'enemy', x: 5, y: 2, maDef: 30 });
+  const p2 = unit({ team: 'enemy', x: 6, y: 2, maDef: 30 });
+  const ability = { name: 'Emberflare', mp: 11, power: 130, rngMin: 1, rngMax: 5, rad: 0, element: 'Fire' };
+  resolve(b({ units: [caster, p1, p2], rng: alwaysHit }), caster, {
+    kind: 'ability', ability, target: p1, at: { x: 5, y: 2 },
+  });
+  assert.ok(p1.hp < p1.maxHp, 'p1 target should take damage');
+  assert.equal(p2.hp, p2.maxHp, 'p2 should not take damage with rad 0');
+});
+
 test('GDD §1: wait action sets CT to 40', () => {
   const u = unit({ ct: 100 });
   const results = resolve(b({ units: [u] }), u, { kind: 'wait' });
