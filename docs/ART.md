@@ -261,3 +261,120 @@ Boss variants remap cloth to `{#5a1408,'#c23c14','#ffa02e'}` (ember family) or `
   1 px additive band on pixels whose normal points toward the sun (dot > 0.7).
 - Units in shadow (dark side of a height step, night maps) are NOT darkened further — the normal-map
   lighting handles it; clamp final sprite brightness ≥ 0.35 so units never go invisible.
+
+## 7. Post-processing
+
+All values below are the defaults for a neutral map; per-map overrides are listed after.
+Implemented as an `THREE.EffectComposer` chain: RenderPass → BloomPass → TiltShift → Grade/Fog/Vignette/Grain.
+
+- **Bloom:** threshold 0.72, strength 0.55, radius 0.4. Only emissive/lava/gem/torch pixels exceed it.
+- **Tilt-shift depth of field:** focus band centred on the **active unit's screen position** (world →
+  screen projected each frame); band width 12% of screen height, blur ramps to max 6 px at 30% from band
+  edges; blur is a 2-pass box (cheap) — the pixel look survives it.
+- **Fog:** `THREE.FogExp2`, colour = the map's grade tint at 40% mix with `ink`; density per map below.
+- **Vignette:** radial darkening, centre alpha 0, edge alpha 0.35, radius 0.75; tinted with the grade.
+- **Colour grade:** fullscreen pass — `color = mix(color * gradeTint, color * gradeTint, 1)` then exposure
+  multiply, then a soft S-curve (contrast +8%) — implemented as a small fragment shader; the grade tint and
+  exposure come from the §1 table.
+- **Film grain:** none by default (the pixel grid is the grain). B4 night only: grain amplitude 3/255,
+  animated per frame, adds texture to the dark grade.
+
+Per-map overrides (density, bloom, vignette):
+
+| Map | Fog density | Bloom strength | Vignette edge alpha | Extra |
+|---|---|---|---|---|
+| B1 dawn | 0.012 | 0.5 | 0.3 | warm haze layer alpha 0.05 |
+| B2 noon | 0.008 | 0.45 | 0.25 | god-rays §8 |
+| B3 dusk | 0.015 | 0.6 | 0.35 | none |
+| B4 night | 0.022 | 0.7 | 0.45 | grain 3/255 |
+| B5 firelit | 0.018 | 0.8 | 0.4 | heat shimmer: sin warp ±1 px above lava |
+| Town | 0.006 | 0.4 | 0.2 | none |
+| World map | 0 | 0.3 | 0.3 | sepia grade |
+| Title/story | 0.01 | 0.5 | 0.5 | none |
+
+## 8. Effects
+
+Particles are drawn as 1–3 px canvas sprites (`NearestFilter`, additive blending where noted) on
+`THREE.Points` or per-particle sprites; every effect is a `{particles, life, gravity, fade}` recipe.
+
+- **Sword hit sparks:** 8 particles, 2 px, `ember-glow`→`gold-light`, life 250 ms, radial burst speed 3
+  units/s, gravity −6, additive; plus a 1-frame white flash quad (alpha 0.8) at the impact point.
+- **Arrow trail:** 6 particles spawned per 30 ms along the arrow path, 1 px `paper` alpha 0.5 fading to 0
+  over 200 ms; the arrow sprite itself is 8×2 px `wood-mid` with `stone-light` head.
+- **Fire:** 12 particles per torch/flame per second, 2–3 px, `lava-dark`→`lava-mid`→`lava-light`→
+  `ember-glow` by age, rise speed 1.2, wobble ±0.3, life 700 ms, additive; base glow quad `ember-glow`
+  alpha 0.4 pulsing ±10% at 6 Hz.
+- **Ice:** shard burst — 10 particles, 2 px, `water-light`→`water-foam`, radial speed 2.5, gravity −4,
+  life 400 ms, additive; frozen target tinted `water-light` at 30% for 1 s.
+- **Lightning:** 1 jagged polyline (6–10 segments, 1 px `white` core + 1 px `blue-light` glow) drawn from
+  sky to target, life 120 ms, 2 re-draws at alpha 0.4; flash: fullscreen `blue-light` overlay alpha 0.25
+  for 1 frame; ground scorch dot `ink` alpha 0.5.
+- **Heal:** 10 particles rising from the target, 1–2 px, `holy`→`white`, rise 0.8, wobble ±0.2,
+  life 900 ms, additive; target rim glows `holy` for 1 s.
+- **Holy:** same as heal but radial burst of 14 particles `white`→`holy`, plus a 2 px ring sprite
+  (`holy`, alpha 0.7) expanding 0→1.5 units over 400 ms.
+- **Dark:** 10 particles falling inward, 2 px, `purple`→`ink`, spiral (angular speed 4 rad/s),
+  life 600 ms, normal blending; target tinted `purple` 40% for 1 s.
+- **Poison:** 6 bubbles per second from the target, 1–2 px, `teal`→`teal-light`, rise 0.5, wobble ±0.3,
+  life 800 ms; target tinted `teal` 25% while poisoned.
+- **Level-up:** 20 particles rising in a column, 2 px, `gold-light`→`holy`, rise 2.0, life 1.2 s,
+  additive; a 2 px ring sprite expanding 0→2 units, `gold`, alpha 0.8; unit sprite flashes `white` 2 frames.
+- **KO:** 8 dust particles (`paper` alpha 0.5), 2 px, radial speed 1.5, gravity −2, life 500 ms;
+  plus the falling body sprite per §4.
+- **Ambient dust (B1, town):** 30 particles in a 12-unit box around camera, 1 px `paper` alpha 0.25,
+  drift speed 0.15, wrap; additive off.
+- **Ambient embers (B5):** 40 particles rising from lava tiles, 1–2 px `ember-glow` alpha 0.7,
+  rise 0.6, wobble ±0.4, life 2 s, additive; respawn at a random lava tile.
+- **Fireflies (B4):** 20 particles, 1 px `ember-glow` alpha 0.8, wander (Perlin-ish ±0.5 over 2 s),
+  blink: alpha 0↔0.8 with 1.5 s period, per-particle phase; additive.
+- **God-rays (B2):** 4 quads (2×14 units) angled along the sun dir, gradient `white` alpha 0.18→0,
+  additive, slow drift ±0.5 units over 8 s; depth-tested against the height-map so terrain occludes them.
+- **Water surface:** §2 water texture scroll + caustics; plus 3 foam sprites (4×2 px `water-foam` alpha 0.5)
+  drifting along the shoreline at 0.2 units/s, wrapping.
+
+## 9. UI
+
+- **Pixel UI frames: 9-slice drawn in code.** One 24×24 px canvas per frame style (panel, button,
+  dialogue) with a 2 px border (`ink` outer, `gold` or `paper` inner) and corner studs; sliced 8/8/8 and
+  drawn as 9 quads (or a single canvas with `drawImage` 9-rect blit) at 2× screen scale. All UI canvases
+  use `NearestFilter`; UI renders in an orthographic overlay scene so it is never blurred by tilt-shift.
+- **Cursor:** 16×16 px animated arrow — 2 frames: `paper` outline `ink`, 1 px `gold-light` tip; bobs
+  1 px over 400 ms; drawn above the active tile.
+- **Tile highlight colours** (drawn as flat quads 1 px inside the tile, additive, alpha 0.35, pulsing ±10%):
+  move `#4aa8ff` (blue), attack `#ff4a3a` (red), area-of-effect `#ffb02e` (amber), heal `#5cb49a` (teal),
+  path preview `#ffffff` alpha 0.25. Highlights are drawn on a depth-tested overlay so terrain hides them.
+- **Turn-order bar:** top of screen; 24×24 px unit头像 chips (portrait thumbnail 16×16 from the portrait
+  canvas) on a 2 px `ink` bar, ordered left→right by speed; the active chip has a 2 px `gold` border and
+  bobs 1 px; a 2 px `paper` progress line under the bar shows time to next turn.
+- **HP/MP bars:** HP 6 px tall, MP 4 px tall, 32 px wide, drawn under the unit sprite in-world
+  (billboard, always facing camera); HP fill `#4ae05a`→`#ffb02e`→`#ff4a3a` by percentage, MP fill `#4a8aff`;
+  1 px `ink` border, 1 px `paper` top glint; bars only visible when a unit is selected or damaged.
+- **Damage numbers:** 6×10 px glyph digits (§10 font) drawn as canvas sprites; normal `#ffffff` with
+  `ink` outline, critical `#ffb02e` + 1 px scale pop, heal `#5cb49a`, miss `#8a84a0`; rise 0.6 units over
+  700 ms with ease-out, fade last 200 ms; stack offset 4 px when multiple on one unit.
+- **Dialogue box:** bottom 40% of screen; 9-slice panel `ink` border + `#241c2c` fill alpha 0.92,
+  2 px `gold` inner line; name plate top-left: 12×6 px chip with the speaker's job colour; text in the
+  §10 font, `paper`, 2× scale, typewriter at 30 ms/char with a 2 px `gold` blink cursor; portrait at
+  left per §5 when a character speaks.
+
+## 10. Font
+
+- **Glyph grid: 5×7 px** (uppercase + digits + punctuation), lowercased by drawing the same glyphs at
+  4/7 height with a 1 px x-height offset — one glyph set, two scales. Every glyph is a 5×7 bit pattern
+  stored as **7 bytes per glyph** (1 byte per row, bits 4..0 = pixels left→right), packed into one
+  `Uint8Array` per character set; glyph data is a code object in `src/art/font.js`:
+  `{ 'A': [0b01110,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001], ... }` — written as literal rows so
+  the whole alphabet is readable and diffable.
+- **Style rules:** 1 px strokes only; no anti-aliasing; letters sit on a 6 px cell (1 px gap);
+  digits and capitals are full height; the `I`/`l` glyph is a 1 px vertical bar centred; `O` is a rounded
+  5×7 ring; no serifs; punctuation: `.` 1 px at baseline, `!` 1 px bar + 1 px dot, `?` 4 px curve + dot,
+  `,` 1 px tail below baseline, `'` 1 px vertical above baseline, `-` 3 px bar at mid-height,
+  `:` two 1 px dots stacked.
+- **Rendering:** `drawText(ctx, str, x, y, colour, scale)` — for each glyph, for each set bit,
+  `ctx.fillRect(x+col*scale, y+row*scale, scale, scale)`. Text is cached to a canvas per
+  (string, colour, scale) and reused; the cache is keyed by string so dialogue text is drawn once.
+- **Colours:** `paper` `#efe6d8` for body text, `gold-light` `#f0d070` for names/important,
+  `red-light` `#e06050` for warnings, `ink` `#241c2c` for the 1 px drop-shadow (drawn at +1,+1 offset
+  before the main pass — every text gets the shadow automatically).
+- **Scale:** UI text at 2× (10×14 px on screen); damage numbers at 1× on the sprite canvas;
+  dialogue at 2×; world-map labels at 1× with `ink` shadow.
