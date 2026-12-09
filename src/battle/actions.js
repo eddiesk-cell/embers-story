@@ -1,6 +1,6 @@
 // m-battle-actions — resolve move/attack/ability/item/wait into state changes (GDD §1,§2,§3,§5,§6,§7).
 import { moveRange } from './grid.js';
-import { physicalDamage, magicalDamage, critChance, applyDamage } from './formulas.js';
+import { physicalDamage, magicalDamage, critChance, hitChance, healAmount, applyDamage } from './formulas.js';
 import { applyStatus } from './status.js';
 import { endTurn } from './ct.js';
 
@@ -22,31 +22,77 @@ function checkKO(u) {
   if (u.hp <= 0 && !u.ko) { u.ko = true; u.koCountdown = 3; }
 }
 
-// GDD §3: attack — physical, crit roll, facing from action.
-function doAttack(b, unit, action) {
-  const t = action.target;
-  const dmg = physicalDamage({ PA: unit.pa ?? 0, weaponPower: action.weapon?.power ?? 100 }, { pdef: t.paDef ?? 0 });
-  const crit = Math.random() * 100 < critChance(unit, t);
-  const applied = applyDamage(t, dmg, { crit });
-  checkKO(t);
-  return { kind: 'attack', from: unit.pos ?? { x: unit.x, y: unit.y }, target: t, damage: applied, crit };
+// GDD §3: facing bonus from target's facing direction relative to attacker position.
+// target.facing is N/E/S/W. Attacker is at (ax,ay), target at (tx,ty).
+// If attacker is in front of target's facing -> back bonus (+20), behind -> front bonus (-10), else side (0).
+function facingBonus(target, ax, ay) {
+  const dx = ax - (target.x ?? 0);
+  const dy = ay - (target.y ?? 0);
+  // Determine direction from target to attacker
+  let dirToAttacker;
+  if (dx === 0 && dy === -1) dirToAttacker = 'N';
+  else if (dx === 1 && dy === 0) dirToAttacker = 'E';
+  else if (dx === 0 && dy === 1) dirToAttacker = 'S';
+  else if (dx === -1 && dy === 0) dirToAttacker = 'W';
+  else dirToAttacker = 'S'; // default, shouldn't matter for multi-tile
+  const f = target.facing ?? 'S';
+  if (f === dirToAttacker) return 'back';   // attacker behind target -> target faces attacker -> back bonus for attacker
+  if (opposite(f) === dirToAttacker) return 'front'; // attacker in front -> front penalty
+  return 'side';
+}
+function opposite(f) {
+  return { N: 'S', S: 'N', E: 'W', W: 'E' }[f] ?? f;
 }
 
-// GDD §5 + §1: ability — instant vs pending Cast (charge>0); heal via item/ability power.
+// GDD §3: hit = Accuracy - Evasion + FacingBonus + HeightBonus, clamped 20-97.
+// We use formulas.hitChance which expects att.facing as 'front'/'back'/'side'.
+function rollHit(b, att, def, baseAcc) {
+  const fb = facingBonus(def, att.x ?? 0, att.y ?? 0);
+  const ah = (att.h ?? 0);
+  const dh = (def.h ?? 0);
+  // Build att with accuracy, facing, h for hitChance
+  const attForHit = { accuracy: baseAcc, speed: att.speed ?? 0, facing: fb, h: ah };
+  const defForHit = { speed: def.speed ?? 0, h: dh };
+  const hc = hitChance(attForHit, defForHit);
+  return b.rng ? b.rng.chance(hc / 100) : Math.random() < hc / 100;
+}
+
+// GDD §3: attack — physical, hit roll, crit roll, facing from action.
+function doAttack(b, unit, action) {
+  const t = action.target;
+  const hit = rollHit(b, unit, t, 90);
+  if (!hit) return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, miss: true };
+  const dmg = physicalDamage({ PA: unit.pa ?? 0, weaponPower: action.weapon?.power ?? 100 }, { pdef: t.paDef ?? 0 });
+  const cc = critChance(unit, t);
+  const crit = b.rng ? b.rng.chance(cc / 100) : Math.random() < cc / 100;
+  const applied = applyDamage(t, dmg, { crit });
+  checkKO(t);
+  return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, damage: dmg, crit };
+}
+
+// GDD §5 + §1: ability — instant vs pending Cast (charge>0); heal via healAmount; hit roll for damage.
 function doAbility(b, unit, action) {
   const t = action.target;
   const ability = action.ability || {};
+  const mpCost = ability.mp ?? 0;
+
   if (ability.heal != null) {
-    const heal = Math.min(ability.heal, t.maxHp - t.hp);
+    unit.mp = (unit.mp ?? 0) - mpCost;
+    const heal = Math.min(healAmount(ability.power ?? ability.heal, unit.ma ?? 0, t.maxHp), t.maxHp - t.hp);
     t.hp += heal;
     if (ability.status) applyStatus(t, ability.status, ability.statusDuration ?? 4);
     return { kind: 'heal', target: t, heal };
   }
-  unit.mp = (unit.mp ?? 0) - (ability.mp ?? 0);
+
+  unit.mp = (unit.mp ?? 0) - mpCost;
   if ((ability.charge ?? 0) > 0) {
-    // GDD §1: Cast object gains 10 CT per tick; resolves at Charge; MP not refunded on cancel.
     return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability }, target: t };
   }
+
+  // Hit roll for damaging ability
+  const hit = rollHit(b, unit, t, 85);
+  if (!hit) return { kind: 'ability', target: t, miss: true };
+
   const dmg = magicalDamage(
     { MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
     { mdef: t.maDef ?? 0, element: t.element, absorb: t.absorb, null: t.null, immune: t.immune, resists: t.resists, weak: t.weak });
@@ -56,32 +102,45 @@ function doAbility(b, unit, action) {
   return { kind: 'ability', target: t, damage: dmg };
 }
 
-// GDD §7 item: flat heal, overflow wasted.
+// GDD §7 item: flat heal, overflow wasted. Remove from inventory.
 function doItem(b, unit, action) {
   const t = action.target;
-  const heal = Math.min(action.item.heal ?? 0, t.maxHp - t.hp);
+  const item = action.item || {};
+  const heal = Math.min(item.heal ?? 0, t.maxHp - t.hp);
   t.hp += heal;
+  if (b.inventory && b.inventory[item.id]) b.inventory[item.id]--;
   return { kind: 'item', target: t, heal };
 }
 
-// Resolve an action; ends with GDD §1 CT adjustment via endTurn.
+// Resolve an action; GDD §1: one turn, one CT cost. Track unit.turn across calls.
+// endTurn only on {kind:'wait'}. Wait-only gives 40; move+act gives 0.
 export function resolve(b, unit, action) {
+  if (!unit.turn) unit.turn = { moved: false, acted: false };
   const from = { x: unit.x ?? 0, y: unit.y ?? 0 };
   let results = [];
   let moved = false;
   if (action.kind === 'move') {
     unit.x = action.to.x; unit.y = action.to.y; moved = true;
+    unit.turn.moved = true;
     results.push({ kind: 'move', from, to: { x: unit.x, y: unit.y } });
   } else if (action.kind === 'attack') {
+    unit.turn.acted = true;
     results.push(doAttack(b, unit, action));
   } else if (action.kind === 'ability') {
     if (!canAct(b, unit, action.target, action.ability)) return results;
+    unit.turn.acted = true;
     results.push(doAbility(b, unit, action));
   } else if (action.kind === 'item') {
+    unit.turn.acted = true;
     results.push(doItem(b, unit, action));
   }
-  const acted = action.kind !== 'wait';
-  endTurn(unit, { moved, acted });
-  results.push({ kind: 'endTurn', newCt: unit.ct });
+
+  if (action.kind === 'wait') {
+    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
+    results.push({ kind: 'endTurn', newCt: unit.ct });
+    unit.turn = { moved: false, acted: false };
+  } else {
+    results.push({ kind: 'endTurn', newCt: unit.ct });
+  }
   return results;
 }
