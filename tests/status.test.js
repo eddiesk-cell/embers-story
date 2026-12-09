@@ -42,10 +42,14 @@ test('GDD §6 Burn: duration 3, tick −8% HP', () => {
 });
 
 test('GDD §6 Regen: duration 3, tick +6% HP rounded down (min 1)', () => {
-  const u = unit({ hp: 30 });
+  const u = unit({ hp: 20 });
   applyStatus(u, 'regen', 3);
   tickStatuses(u);
-  assert.equal(u.hp, 32, '30 → +1 (floor(1.8))');
+  assert.equal(u.hp, 21, '20 → +1 (floor(1.2) = 1)');
+  const full = unit({ hp: 30 });
+  applyStatus(full, 'regen', 3);
+  tickStatuses(full);
+  assert.equal(full.hp, 30, 'regen never exceeds max HP');
 });
 
 test('GDD §6 Stop: CT set to 0, duration 1', () => {
