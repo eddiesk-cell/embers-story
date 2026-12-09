@@ -88,7 +88,24 @@ function doAbility(b, unit, action) {
     return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability }, target: t };
   }
 
-  // Hit roll for damaging ability
+  // GDD §5 area: rad > 0 and action.at -> hit every enemy within Manhattan rad of at
+  const rad = ability.rad ?? 0;
+  if (rad > 0 && action.at) {
+    const ax = action.at.x, ay = action.at.y;
+    const hits = b.units.filter(u => u !== unit && u.team !== unit.team &&
+      Math.abs(u.x - ax) + Math.abs(u.y - ay) <= rad);
+    for (const target of hits) {
+      const dmg = magicalDamage(
+        { MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
+        { mdef: target.maDef ?? 0, element: target.element, absorb: target.absorb, null: target.null, immune: target.immune, resists: target.resists, weak: target.weak });
+      applyDamage(target, dmg);
+      checkKO(target);
+      if (ability.status && dmg > 0) applyStatus(target, ability.status, ability.statusDuration ?? 4);
+    }
+    return { kind: 'ability', target: t, at: { x: ax, y: ay }, rad, hits };
+  }
+
+  // Hit roll for damaging ability (single target)
   const hit = rollHit(b, unit, t, 85);
   if (!hit) return { kind: 'ability', target: t, miss: true };
 
