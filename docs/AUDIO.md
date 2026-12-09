@@ -53,7 +53,13 @@ Each instrument patch specifies voice types, detune, filter settings, envelope, 
 
 ## Instruments
 
-All patches defined as plain data (see Synth section structure). Below are the exact parameters for 12+ instruments used throughout the game.
+All patches defined as plain data (see Synth section structure). Below are the exact parameters for 14 instruments used throughout the game.
+
+**Chord voicing rule**: Pads play 4-note chords in close position around C4 (middle C = 261.6 Hz). Voice leading follows smoothest motion between chords.
+
+**Unison**: When `unison: N` appears alongside a voice array, the engine duplicates the array N times, each detuned by the values in the array, creating N-1 additional chorus voices. `unison: 1` means single voice, no detuning.
+
+**Vibrato**: Strings, flute and choir use an LFO at 5.5 Hz, depth 8 cents, applied to oscillator detune via a ModulationOscillator connected to the detune parameter.
 
 ### Warm Strings Pad
 ```javascript
@@ -70,7 +76,47 @@ All patches defined as plain data (see Synth section structure). Below are the e
   unison: 3,
   reverbSend: 0.4,
   fm: null,
-  noise: null
+  noise: null,
+  vibrato: { rate: 5.5, depth: 8 }
+}
+```
+
+### Cello / Low Strings
+```javascript
+{
+  name: "cello-low-strings",
+  bus: "music",
+  voices: [
+    { type: "sawtooth", detune: -5, gain: 0.3 },
+    { type: "sawtooth", detune: 0, gain: 0.3 },
+    { type: "sawtooth", detune: 5, gain: 0.3 }
+  ],
+  filter: { type: "lowpass", freq: 800, Q: 1.5 },
+  envelope: { attack: 0.25, decay: 0.2, sustain: 0.8, release: 0.4 },
+  unison: 3,
+  reverbSend: 0.35,
+  fm: null,
+  noise: null,
+  vibrato: { rate: 5.5, depth: 8 }
+}
+```
+
+### Soft Horn Pad
+```javascript
+{
+  name: "soft-horn",
+  bus: "music",
+  voices: [
+    { type: "sawtooth", detune: -4, gain: 0.25 },
+    { type: "sawtooth", detune: 0, gain: 0.25 }
+  ],
+  filter: { type: "lowpass", freq: 1200, Q: 1.2 },
+  envelope: { attack: 0.4, decay: 0.2, sustain: 0.85, release: 0.5 },
+  unison: 2,
+  reverbSend: 0.4,
+  fm: null,
+  noise: null,
+  vibrato: { rate: 5.5, depth: 6 }
 }
 ```
 
@@ -81,7 +127,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
   bus: "music",
   voices: [{ type: "triangle", detune: 0, gain: 0.4 }],
   filter: { type: "bandpass", freq: 800, Q: 2.5 },
-  envelope: { attack: 0.005, decay: 0.15, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.005, decay: 0.15, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.15,
   fm: null,
@@ -103,7 +149,8 @@ All patches defined as plain data (see Synth section structure). Below are the e
   unison: 1,
   reverbSend: 0.25,
   fm: { ratio: 2.0, index: 8 },
-  noise: null
+  noise: null,
+  vibrato: { rate: 5.5, depth: 8 }
 }
 ```
 
@@ -114,7 +161,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
   bus: "music",
   voices: [{ type: "sine", detune: 0, gain: 0.4 }],
   filter: { type: "lowpass", freq: 6000, Q: 0.5 },
-  envelope: { attack: 0.01, decay: 0.6, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.01, decay: 0.6, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.3,
   fm: { ratio: 3.0, index: 15 },
@@ -151,12 +198,17 @@ All patches defined as plain data (see Synth section structure). Below are the e
     { type: "sawtooth", detune: 0, gain: 0.2 },
     { type: "sawtooth", detune: 12, gain: 0.2 }
   ],
-  filter: { type: "bandpass", freq: 700, Q: 3.0 },
+  formants: [
+    { type: "bandpass", freq: 730, Q: 4.0, gain: 1.0 },
+    { type: "bandpass", freq: 1090, Q: 5.0, gain: 0.7 },
+    { type: "bandpass", freq: 2440, Q: 6.0, gain: 0.5 }
+  ],
   envelope: { attack: 0.4, decay: 0.2, sustain: 0.8, release: 0.6 },
   unison: 3,
   reverbSend: 0.5,
   fm: null,
-  noise: null
+  noise: null,
+  vibrato: { rate: 5.5, depth: 8 }
 }
 ```
 
@@ -164,10 +216,10 @@ All patches defined as plain data (see Synth section structure). Below are the e
 ```javascript
 {
   name: "timpani",
-  bus: "sfx",
+  bus: "music",
   voices: [{ type: "sine", detune: 0, gain: 0.6 }],
   filter: { type: "lowpass", freq: 200, Q: 2.0 },
-  envelope: { attack: 0.01, decay: 0.5, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.01, decay: 0.5, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.3,
   fm: { ratio: 1.5, index: 20 },
@@ -179,10 +231,10 @@ All patches defined as plain data (see Synth section structure). Below are the e
 ```javascript
 {
   name: "snare",
-  bus: "sfx",
+  bus: "music",
   voices: [{ type: "noise", gain: 0.5 }],
   filter: { type: "highpass", freq: 400, Q: 1.0 },
-  envelope: { attack: 0.002, decay: 0.08, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.002, decay: 0.08, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.2,
   fm: null,
@@ -194,7 +246,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
 ```javascript
 {
   name: "cymbal",
-  bus: "sfx",
+  bus: "music",
   voices: [{ type: "noise", gain: 0.4 }],
   filter: { type: "highpass", freq: 6000, Q: 0.8 },
   envelope: { attack: 0.8, decay: 0.3, sustain: 0.7, release: 0.5 },
@@ -212,7 +264,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
   bus: "music",
   voices: [{ type: "sine", detune: 0, gain: 0.3 }],
   filter: { type: "bandpass", freq: 2000, Q: 8.0 },
-  envelope: { attack: 0.005, decay: 1.5, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.005, decay: 1.5, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.5,
   fm: { ratio: 3.5, index: 25 },
@@ -227,7 +279,7 @@ All patches defined as plain data (see Synth section structure). Below are the e
   bus: "music",
   voices: [{ type: "triangle", detune: 0, gain: 0.35 }],
   filter: { type: "lowpass", freq: 3000, Q: 1.5 },
-  envelope: { attack: 0.008, decay: 0.4, sustain: 0.0, release: 0.0 },
+  envelope: { attack: 0.008, decay: 0.4, sustain: 0.0, release: 0.03 },
   unison: 1,
   reverbSend: 0.2,
   fm: { ratio: 2.0, index: 10 },
