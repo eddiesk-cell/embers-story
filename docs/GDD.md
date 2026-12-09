@@ -347,8 +347,9 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Haste Root | Apply Haste 3 to one ally | 150 |
 | Poison Ward | Remove Poison from one ally | 80 |
 
-Items are used as the unit's action for the turn: the unit's CT pays −40 and the item resolves instantly
-at range 1–6, vertical tolerance 4, ignoring height and cover.
+Items are the unit's action for the turn: the §1 turn cost applies (CT − 100 after the turn, +20 if the
+unit did not move, +20 if it did not act — using an item counts as acting, so no +20) and the item
+resolves instantly at range 1–6, vertical tolerance 4, ignoring height and cover.
 
 ## 8. Enemies
 

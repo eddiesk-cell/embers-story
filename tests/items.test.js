@@ -128,9 +128,9 @@ test('GDD §7 Items: 8 consumables, verbatim heals/restore/revive numbers and pr
     'Cleanse Balm removes ALL bad statuses (edge: max removal)');
 });
 
-test('GDD §7 Items: used as action, CT pays −40, range 1–6, height/cover ignored', () => {
+test('GDD §7 Items: used as the unit\'s action (§1 turn cost applies), range 1–6, height/cover ignored', () => {
   const salve = find('consumable', 'Salve');
-  assert.equal(salve.ct, -40, 'item use costs CT −40');
+  assert.equal(salve.isAction, true, 'item use is the unit\'s action for the turn (§1: no +20 act bonus)');
   assert.deepEqual([salve.rngMin, salve.rngMax], [1, 6], 'item use range 1–6');
   assert.equal(salve.ignoresHeight, true);
   assert.equal(salve.ignoresCover, true);
