@@ -242,3 +242,25 @@ Notes:
 
 Pub/sub bus in `src/core/events.js`: `on(name, fn) -> off()`, `emit(name, payload)`, `clear()`.
 UI, audio and effects never import each other — they subscribe to the bus. The battle engine emits;
+the HUD reads; the town scene emits progress events; the audio layer listens only.
+
+| Event | Payload | Emitted by |
+|---|---|---|
+| `scene:enter` | `{ name }` | main.js on ctx.goto |
+| `scene:exit` | `{ name }` | main.js on ctx.goto |
+| `turn:start` | `{ turn, ct }` | battle engine |
+| `turn:unit` | `{ unitId }` | battle engine (active unit's turn) |
+| `unit:moved` | `{ unitId, from: {x,y}, to: {x,y} }` | battle engine |
+| `unit:damaged` | `{ unitId, amount, source, killed }` | battle engine |
+| `unit:healed` | `{ unitId, amount }` | battle engine |
+| `unit:status` | `{ unitId, statusId, on }` | battle engine |
+| `unit:ko` | `{ unitId }` | battle engine |
+| `ability:cast` | `{ unitId, abilityId, targetId }` | battle engine |
+| `ability:miss` | `{ unitId, abilityId }` | battle engine |
+| `battle:start` | `{ mapId }` | battle scene |
+| `battle:end` | `{ result: "win"|"lose", rewards: { marks, exp, jp } }` | battle scene |
+| `level:up` | `{ unitId, level }` | progression |
+| `job:switch` | `{ unitId, job }` | progression |
+| `story:flag` | `{ flag }` | story scene |
+| `money:change` | `{ delta, total }` | state |
+| `audio:track` | `{ track }` | audio layer (consumed only) |
