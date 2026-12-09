@@ -467,10 +467,15 @@ increase by the delta and the current HP/MP rise by the same amount.
 | Take damage | `damage taken / 30`, rounded |
 | Battle victory | battle's JP reward, split equally |
 
-**How abilities are learned.** An ability becomes learnable when the unit's **current job** matches the
-ability's job tag AND the unit has enough JP to pay the listed cost. Learning is manual in the party menu,
-costs the JP, and is permanent. A unit may learn abilities of jobs it has switched into, so cross-job
-learning is the intended route (e.g. Ashblade → learn `Back Cut`, switch to Silkcut, use it).
+**How abilities are learned.** JP is earned into the unit's **current job** — the job the unit holds at the
+moment the action is resolved. A unit learns its **current job's** abilities with that job's JP: learning is
+manual in the party menu, costs the listed JP, and is permanent, and the learned ability stays with the unit
+after it switches jobs. Switching jobs does not refund or erase learned abilities; it changes which job's
+JP pool you are earning into.
+
+**In battle.** A unit equips the learned **actives** of its current job, plus the learned actives of **one
+secondary job** (chosen in the party menu), plus **one** learned reaction and **one** learned support, which
+may come from any job.
 
 **Job change.** Any unit may switch between the 5 jobs at any time in the town party menu, for free,
 outside battle. Switching: resets CT to 0, keeps level and EXP, keeps learned abilities, recalculates
