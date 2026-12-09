@@ -291,9 +291,9 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 | Ember Sword | Sword | Ashblade, Silkcut | 1 | 130 | Fire | +10 power vs Ice targets | 1,400 |
 | Ash Bow | Bow | Longshot, Silkcut | 2–5 | 100 | Neutral | — | 260 |
 | Longstrike Bow | Bow | Longshot, Silkcut | 3–6 | 125 | Neutral | min range 3 | 1,500 |
-| Hearthkeeper Staff | Staff | Hearthkeeper | 1–4 | 150 | Holy | +15% heal power when worn by Hearthkeeper | 300 |
-| Ember Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 140 | Fire | Ember abilities cost 2 less MP | 1,200 |
-| Frost Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 90 | Ice | Ice abilities cost 2 less MP | 1,200 |
+| Hearthkeeper Staff | Staff | Hearthkeeper | 1–4 | 80 | Holy | +15% heal power when worn by Hearthkeeper | 300 |
+| Ember Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 80 | Fire | Ember abilities cost 2 less MP | 1,200 |
+| Frost Rod | Rod | Emberwright, Hearthkeeper | 1–5 | 80 | Ice | Ice abilities cost 2 less MP | 1,200 |
 | Knife | Knife | all | 1 | 70 | Neutral | +2 Speed when equipped | 120 |
 | Steel Axe | Axe | Ashblade | 1 | 145 | Neutral | −3 Speed | 900 |
 
