@@ -237,3 +237,4 @@ Notes:
   `secondaryJob` is the one extra job whose learned actives can be equipped (GDD §9).
 - `inventory.items` maps item id to stack count; consumables have no MP cost. Tavern offers are
   deterministic from `battleNumber * 1000 + recruitIndex` (GDD §10).
+
