@@ -28,6 +28,11 @@ for (let x = 6; x <= 7; x++) {
 for (const [x, y] of [[2, 3], [3, 11], [9, 2], [12, 6]]) tiles[y][x] = TILE('stone', 2, true);
 
 const heights = tiles.map((row) => row.map((t) => t.h * 0.5));
+// ART §2 render look per tile (src/render/terrain.js reads {size, heights, kinds}).
+const KINDS = { grass: 'grass', dirt: 'dirt', stone: 'stone', moss: 'moss', sand: 'sand',
+  water: 'water', lava: 'lava', road: 'dirt', hay: 'sand', wood: 'dirt',
+  shallowwater: 'water', deepwater: 'water', rubble: 'stone', rock: 'stone', torch: 'stone' };
+const kinds = tiles.map((row) => row.map((t) => KINDS[t.terrain]));
 
 // Palette bias per ART.md §1: dusk grade (grade-b3 tint #ffb090, exp 0.95, fog 0.015).
 const palette = {
@@ -46,6 +51,7 @@ export const B3 = {
   w: 14, h: 14,
   tiles,
   heights,
+  kinds,
   terrain: 'grass',
   palette,
   partyStart: [
