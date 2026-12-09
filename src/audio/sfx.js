@@ -11,7 +11,15 @@ const TABLE = [
 ];
 
 let ctx = null;
+let synth = null;
+export const useSynth = (s) => { synth = s; };
 const getCtx = () => (ctx || (ctx = new AudioContext()));
+const getSynth = () => {
+  if (synth) return synth;
+  const c = getCtx();
+  synth = { buses: { sfx: c.destination, ui: c.destination, music: c.destination, ambience: c.destination } };
+  return synth;
+};
 
 // stub: createBiquadFilter() forces filterType='lowpass'; keep our real type visible.
 function makeFilter(c, type, freq, Q) {
@@ -51,8 +59,10 @@ export const names = () => [...TABLE];
 
 export function sfx(name) {
   const c = getCtx();
+  const s = getSynth();
   const t = c.currentTime;
-  const out = c.destination;
+  const out = s.buses.sfx;
+  const outUI = s.buses.ui;
   const chain = (...nodes) => {
     for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
     return nodes;
