@@ -290,3 +290,182 @@ the HUD reads; the town scene emits progress events; the audio layer listens onl
 - **Version:** `v: 1` — bumped on any breaking shape change.
 - **Version mismatch:** `load()` returns `null` on mismatch (never partially merges); the title screen
   shows Continue greyed with "save from an older version", and New Game starts fresh.
+
+## Debug
+
+URL hooks for testing individual pieces in isolation:
+
+- `?scene=battle&battle=3` — opens battle scene on map B3 (battle engine setup)
+- `?autoplay=1` — AI plays both sides with fast timing; used for hands-free testing and screenshots
+- `?seed=12345` — seeds the RNG for deterministic battle results
+
+`window.__ember` exposes:
+
+- `ready: bool` — scene loaded and rendering
+- `scene: string` — current scene name
+- `errors: string[]` — console errors collected during load
+- In battle: `battle.turn`, `battle.result` — turn state and outcome
+
+**`tools/autoplay.mjs`** plays B1–B5 sequentially with autoplay enabled through Playwright, prints each battle result, screenshots every beat, exits non-zero on any console error. Usage: `node tools/autoplay.mjs`.
+
+## Build order
+
+Waves ordered by import depth — wave 1 has no project imports, wave 2 imports only from wave 1, and so on:
+
+**Wave 1** — no imports from the project (pure data, maths, synth):
+
+- `src/core/state.js`
+- `src/core/events.js`
+- `src/core/rng.js`
+- `src/data/jobs.js`
+- `src/data/items.js`
+- `src/data/enemies.js`
+- `src/art/palette.js`
+- `src/audio/synth.js`
+
+**Wave 2** — imports only wave 1:
+
+- `src/core/save.js` → `state.js`
+- `src/data/abilities.js` → `jobs.js`
+- `src/data/shop.js` → `items.js`
+- `src/data/recruits.js` → `jobs.js`
+- `src/audio/instruments.js` → `synth.js`
+- `src/art/textures.js` → `palette.js`
+- `src/art/sprites/body.js` → `palette.js`
+- `src/art/sprites/clothes.js` → `palette.js`
+- `src/art/sprites/weapons.js` → `palette.js`
+- `src/art/sprites/enemies.js` → `palette.js`
+- `src/art/portraits.js` → `palette.js`
+- `src/art/effects.js` → `palette.js`
+- `src/audio/sfx.js` → `synth.js`
+
+**Wave 3** — imports waves 1–2:
+
+- `src/core/progression.js` → `state.js`, `jobs.js`, `abilities.js`
+- `src/data/maps/b1.js` → `rng.js`, `palette.js`
+- `src/data/maps/b2.js` → `rng.js`, `palette.js`
+- `src/data/maps/b3.js` → `rng.js`, `palette.js`
+- `src/data/maps/b4.js` → `rng.js`, `palette.js`
+- `src/data/maps/b5.js` → `rng.js`, `palette.js`
+- `src/art/sprites/index.js` → `body.js`, `clothes.js`, `weapons.js`, `enemies.js`
+- `src/art/font.js` → `palette.js`
+- `src/audio/sequencer.js` → `instruments.js`
+- `src/render/renderer.js` → three
+- `src/render/camera.js` → three
+
+**Wave 4** — imports waves 1–3:
+
+- `src/data/maps/index.js` → `b1..b5.js`
+- `src/data/story/s1.js` through `src/data/story/s7.js` (no project imports)
+- `src/data/story/tutorial.js` (no project imports)
+- `src/data/story/battles.js` (no project imports)
+- `src/data/story/index.js` → `s1..s7.js`, `tutorial.js`, `battles.js`
+- `src/audio/tracks/title.js` → `sequencer.js`
+- `src/audio/tracks/story.js` → `sequencer.js`
+- `src/audio/tracks/town.js` → `sequencer.js`
+- `src/audio/tracks/worldmap.js` → `sequencer.js`
+- `src/audio/tracks/battle.js` → `sequencer.js`
+- `src/audio/tracks/boss.js` → `sequencer.js`
+- `src/audio/tracks/victory.js` → `sequencer.js`
+- `src/audio/tracks/defeat.js` → `sequencer.js`
+- `src/battle/ct.js` (no imports)
+- `src/battle/status.js` (no imports)
+- `src/ui/input.js` → three
+- `src/ui/frames.js` → `palette.js`, `font.js`
+- `src/art/props.js` → `palette.js`, `textures.js`
+- `src/render/lightRig.js` → three, `palette.js`
+
+**Wave 5** — imports waves 1–4:
+
+- `src/audio/tracks/index.js` → `sequencer.js` + all tracks
+- `src/battle/grid.js` → `rng.js`
+- `src/battle/formulas.js` → `jobs.js`
+- `src/render/postfx.js` → three, `palette.js`
+- `src/render/terrain.js` → three, `textures.js`
+- `src/render/units.js` → three, `sprites/index.js`, `grid.js`
+- `src/render/vfx.js` → three, `effects.js`, `events.js`
+- `src/ui/menus/party.js` → `frames.js`, `state.js`
+- `src/ui/menus/jobs.js` → `frames.js`, `jobs.js`, `progression.js`
+- `src/ui/menus/equipment.js` → `frames.js`, `items.js`, `state.js`
+- `src/ui/menus/items.js` → `frames.js`, `items.js`, `state.js`
+- `src/ui/menus/shop.js` → `frames.js`, `shop.js`, `state.js`
+- `src/ui/hud.js` → `frames.js`, `font.js`
+- `src/ui/battlemenu.js` → `frames.js`, `input.js`, `abilities.js`, `items.js`
+- `src/ui/turnbar.js` → `font.js`
+- `src/ui/dialogbox.js` → `frames.js`, `portraits.js`, `font.js`
+- `src/ui/tutorial.js` → `frames.js`, `tutorial.js` (data)
+- `src/ui/results.js` → `frames.js`, `progression.js`
+- `src/ui/options.js` → `frames.js`
+
+**Wave 6** — imports waves 1–5:
+
+- `src/battle/actions.js` → `grid.js`, `formulas.js`, `status.js`, `ct.js`
+- `src/ui/menus/index.js` → all menus
+- `src/scenes/title.js` → `save.js`, `frames.js`, tracks/index
+- `src/scenes/sandbox.js` → three
+- `src/scenes/worldmap.js` → `maps/index.js`, `state.js`, `input.js`
+- `src/scenes/town.js` → `state.js`, `menus/index.js`, `textures.js`, tracks/index, `input.js`
+- `src/scenes/story.js` → `story/index.js`, `dialogbox.js`, `terrain.js`, `lightRig.js`, `postfx.js`
+
+**Wave 7** — imports waves 1–6:
+
+- `src/battle/ai.js` → `grid.js`, `formulas.js`, `actions.js`
+- `src/battle/engine.js` → `grid.js`, `ct.js`, `ai.js`, `actions.js`, `status.js`
+- `src/scenes/battle.js` → `engine.js`, `hud.js`, `battlemenu.js`, `turnbar.js`, `tutorial.js`, `results.js`, `terrain.js`, `units.js`, `vfx.js`, `postfx.js`, `sprites/index.js`
+
+**Wave 8** — entry point, imports waves 1–7:
+
+- `src/main.js` → three, all scenes
+
+## Tests
+
+For each logic file, its test under `tests/` and the GDD section it verifies:
+
+- `tests/state.test.js` → `src/core/state.js` — no GDD rule; state shape and reset
+- `tests/events.test.js` → `src/core/events.js` — no GDD rule; pub/sub semantics
+- `tests/save.test.js` → `src/core/save.js` — no GDD rule; round-trip and version mismatch
+- `tests/rng.test.js` → `src/core/rng.js` — no GDD rule; seed determinism
+- `tests/progression.test.js` → `src/core/progression.js` — **GDD §9**: EXP curves, level-ups, JP spend, free job switch
+- `tests/grid.test.js` → `src/battle/grid.js` — **GDD §2**: moveRange, pathfinding, LOS, jump, facing bonus
+- `tests/ct.test.js` → `src/battle/ct.js` — **GDD §1**: CT ordering, charge-time abilities
+- `tests/formulas.test.js` → `src/battle/formulas.js` — **GDD §3**: damage math, hit chance, crit, heal against worked examples
+- `tests/status.test.js` → `src/battle/status.js` — **GDD §6**: status durations, tick-down, KO/Down states
+- `tests/actions.test.js` → `src/battle/actions.js` — no GDD rule; move/attack/ability/item/wait resolution edge cases
+- `tests/ai.test.js` → `src/battle/ai.js` — no GDD rule; enemy target scoring and action choice
+- `tests/engine.test.js` → `src/battle/engine.js` — no GDD rule; full B1 battle victory and defeat paths
+- `tests/jobs.test.js` → `src/data/jobs.js` — **GDD §4**: job stats and growths against the table
+- `tests/abilities.test.js` → `src/data/abilities.js` — **GDD §5**: ability costs, ranges, powers, elements against the table
+- `tests/items.test.js` → `src/data/items.js` — **GDD §7**: item stats and prices against the table
+- `tests/enemies.test.js` → `src/data/enemies.js` — **GDD §8**: enemy stats and Hollow Warden's 3 phases against the table
+- `tests/shop.test.js` → `src/data/shop.js` — **GDD §10**: stock stages after each battle
+- `tests/recruits.test.js` → `src/data/recruits.js` — no GDD rule; recruit pools and costs
+- `tests/maps.test.js` → `src/data/maps/index.js` — **GDD §12**: every map loads; heights, spawns, props valid
+- `tests/story.test.js` → `src/data/story/index.js`, `tutorial.js` — **GDD §11**: scripts reference real characters; tutorial steps complete
+- `tests/synth.test.js` → `src/audio/synth.js` — **AUDIO**: voice creation, node graph, dispose
+- `tests/instruments.test.js` → `src/audio/instruments.js` — **AUDIO**: every instrument builds voices on a stub context
+- `tests/sequencer.test.js` → `src/audio/sequencer.js` — **AUDIO**: step timing, play/stop, pattern scheduling
+- `tests/tracks.test.js` → `src/audio/tracks/index.js` — **AUDIO**: all 8 tracks load; every bar sums to its meter
+- `tests/sfx.test.js` → `src/audio/sfx.js` — **AUDIO**: every named sfx fires without error
+- `tests/palette.test.js` → `src/art/palette.js` — **ART §1**: all colours resolve inside the master palette
+- `tests/camera.test.js` → `src/render/camera.js` — no GDD rule; camera rigs frame targets, respect resize
+- `tests/terrain.test.js` → `src/render/terrain.js` — no GDD rule; terrain mesh matches MapDef heights and kinds
+- `tests/turnbar.test.js` → `src/ui/turnbar.js` — **GDD §1, §11 (T6)**: turn strip reflects CT order after tick
+- `tests/smoke-contract.test.js` → `tools/smoke.mjs` — no GDD rule; exit codes on real and missing scenes
+
+For each visual file, its sandbox scene opened with `?scene=sandbox-<name>`:
+
+- `src/scenes/sandbox.js` — 8×8 block grid, sprite card showing a unit, camera orbit. Open with `?scene=sandbox`. **Visible in screenshot:** terrain grid, unit sprite billboard, shadow under unit.
+- `src/art/sprites/body.js` — sandbox shows body part at all 4 directions. Open with `?scene=sandbox`. **Visible in screenshot:** 4 directional frames of a unit body.
+- `src/art/sprites/clothes.js` — sandbox shows armor and helmet overlays on a body. Open with `?scene=sandbox`. **Visible in screenshot:** unit with armor and helmet equipped.
+- `src/art/sprites/weapons.js` — sandbox shows weapon overlays for sword, axe, bow, staff, shield. Open with `?scene=sandbox`. **Visible in screenshot:** unit holding each weapon type.
+- `src/art/sprites/enemies.js` — sandbox shows enemy sprites including Hollow Warden 3 phases. Open with `?scene=sandbox`. **Visible in screenshot:** enemy sprite sheet with phase transitions.
+- `src/art/textures.js` — sandbox shows terrain texture variations by kind and map. Open with `?scene=sandbox`. **Visible in screenshot:** grass, dirt, stone textures with palette grades.
+- `src/art/effects.js` — sandbox shows effect textures: sparks, fire, smoke, embers. Open with `?scene=sandbox`. **Visible in screenshot:** each effect type rendered on a billboard.
+- `src/render/vfx.js` — battle scene with `?scene=battle&battle=1` triggers effects on damage and ability events. **Visible in screenshot:** sparks and smoke on hit, ability cast glow.
+- `src/render/postfx.js` — battle scene with `?scene=battle&battle=1`. **Visible in screenshot:** bloom on bright areas, tilt-shift blur at top/bottom, fog at distance, vignette darkening corners, grain overlay.
+- `src/render/lightRig.js` → `src/render/lights.js` — story scene `?scene=story&s1` shows per-map lighting. **Visible in screenshot:** directional shadows, ambient tint matching the map grade.
+- `src/scenes/title.js` — `?scene=title`. **Visible in screenshot:** title screen with game logo, Continue (greyed if no save), New Game button, background art.
+- `src/scenes/story.js` — `?scene=story&s1`. **Visible in screenshot:** dialogue box with typewriter text, character portrait, world backdrop.
+- `src/scenes/town.js` — `?scene=town`. **Visible in screenshot:** town layout with buildings, walking party member, menu accessible via key.
+- `src/scenes/worldmap.js` — `?scene=worldmap`. **Visible in screenshot:** node map showing B1–B5 connections, town node, world map art.
+- `src/scenes/battle.js` — `?scene=battle&battle=1`. **Visible in screenshot:** battle grid with terrain, units on tiles, HUD panels, CT turn order strip, battle menu.
