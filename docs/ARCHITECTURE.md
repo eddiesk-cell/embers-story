@@ -224,3 +224,4 @@ Each unit (`party[i]`):
   level: 1, exp: 0,
   jp: { ashblade: 0, longshot: 0, hearthkeeper: 0, emberwright: 0, silkcut: 0 },
   secondaryJob: null,
+  abilities: { learned: [], equipped: { actives: [], reaction: null, support: null } },
