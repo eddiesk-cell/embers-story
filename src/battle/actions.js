@@ -3,6 +3,7 @@ import { moveRange } from './grid.js';
 import { physicalDamage, magicalDamage, critChance, hitChance, healAmount, applyDamage } from './formulas.js';
 import { applyStatus } from './status.js';
 import { endTurn } from './ct.js';
+import { makeRng } from '../core/rng.js';
 
 // GDD §2: tile enterable and within move budget (grid Dijkstra decides pathability).
 export function canMove(b, unit, tile) {
@@ -52,7 +53,7 @@ function rollHit(b, att, def, baseAcc) {
   const attForHit = { accuracy: baseAcc, speed: att.speed ?? 0, facing: fb, h: ah };
   const defForHit = { speed: def.speed ?? 0, h: dh };
   const hc = hitChance(attForHit, defForHit);
-  return b.rng ? b.rng.chance(hc / 100) : Math.random() < hc / 100;
+  return b.rng.chance(hc / 100);
 }
 
 // GDD §3: attack — physical, hit roll, crit roll, facing from action.
@@ -62,7 +63,7 @@ function doAttack(b, unit, action) {
   if (!hit) return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, miss: true };
   const dmg = physicalDamage({ PA: unit.pa ?? 0, weaponPower: action.weapon?.power ?? 100 }, { pdef: t.paDef ?? 0 });
   const cc = critChance(unit, t);
-  const crit = b.rng ? b.rng.chance(cc / 100) : Math.random() < cc / 100;
+  const crit = b.rng.chance(cc / 100);
   const applied = applyDamage(t, dmg, { crit });
   checkKO(t);
   return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, damage: dmg, crit };
@@ -113,6 +114,7 @@ function doItem(b, unit, action) {
 // Resolve an action; GDD §1: one turn, one CT cost. Track unit.turn across calls.
 // endTurn only on {kind:'wait'}. Wait-only gives 40; move+act gives 0.
 export function resolve(b, unit, action) {
+  if (!b.rng) b.rng = makeRng(b.seed ?? 1);
   if (!unit.turn) unit.turn = { moved: false, acted: false };
   const from = { x: unit.x ?? 0, y: unit.y ?? 0 };
   let results = [];
