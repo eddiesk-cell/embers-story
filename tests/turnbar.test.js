@@ -95,13 +95,19 @@ test('GDD §1 edge: update([]) renders empty strip without throwing', () => {
   bar.dispose();
 });
 
-// GDD §1 edge: fewer than 12 units — strip shows what exists, never more.
-test('GDD §1 edge: 3 units yield at most 12 strip entries, never exceeding unit count', () => {
+// GDD §1 line 27: "The UI computes the next 12 turns" — units repeat, so 3 living
+// units yield EXACTLY 12 entries; higher Speed acts more often.
+test('GDD §1: 3 units yield exactly 12 entries; higher Speed appears more often', () => {
   const layer = makeLayer();
   const bar = createTurnBar(layer);
-  bar.update([U({ speed: 30, ct: 0 }), U({ speed: 20, ct: 0 }), U({ speed: 25, ct: 0, side: 'enemy' })]);
+  const fast = U({ speed: 30, ct: 0 });
+  const mid = U({ speed: 25, ct: 0, side: 'enemy' });
+  const slow = U({ speed: 20, ct: 0 });
+  bar.update([fast, mid, slow]);
   const order = stripOrder(layer);
-  assert.ok(order.length >= 1 && order.length <= 12, `strip length ${order.length} outside 1..12`);
+  assert.equal(order.length, 12, `strip length ${order.length}, expected exactly 12`);
+  const count = (u) => order.filter((x) => x === u).length;
+  assert.ok(count(fast) > count(slow), `Speed-30 appeared ${count(fast)}x, Speed-20 ${count(slow)}x`);
   bar.dispose();
 });
 
