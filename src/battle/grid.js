@@ -38,6 +38,7 @@ function dijkstra(grid, unit, env) {
       if (tile.terrain === 'shallowwater' && !(unit.jump >= SWIM_MIN_JUMP || unit.swim)) continue;
       const dh = tile.h - grid.tiles[cur.x][cur.y].h;
       if (Math.max(dh, 0) > unit.jump) continue;
+      if (-dh > unit.jump) continue;
       const move = curState.move + cost;
       const jump = curState.jump + Math.max(dh, 0);
       if (move > unit.move || jump > unit.jump) continue;
@@ -62,8 +63,8 @@ export function moveRange(grid, unit, env = {}) {
   return out;
 }
 
-export function reachable(grid, unit, tgt) {
-  const { best } = dijkstra(grid, unit, unit);
+export function reachable(grid, unit, tgt, env = {}) {
+  const { best } = dijkstra(grid, unit, env);
   let key = tgt.x + ',' + tgt.y;
   let state = best.get(key);
   if (!state) return null;
