@@ -27,7 +27,9 @@ test('moveRange honours Move budget and terrain costs (GDD §2)', () => {
   const g = makeGrid(m);
   const u = unit({ move: 5, pos: { x: 0, y: 0 } });
   const range = moveRange(g, u);
-  assert.ok(!range.some(p => p.x === 3 && p.y === 0), 'rubble costs 2, so with move 5 x=3 reachable at cost 2 — check costs');
+  assert.ok(range.some(p => p.x === 3 && p.y === 0), 'rubble costs 2: x=3 reachable within Move 5');
+  assert.ok(range.some(p => p.x === 4 && p.y === 0), 'x=4 reachable within Move 5');
+  assert.ok(!range.some(p => p.x === 5), 'x=5 out of reach (cost 6)');
   const cheap = moveRange(g, unit({ move: 1, pos: { x: 0, y: 0 } }));
   assert.deepEqual(cheap.map(p => p.x).sort(), [0, 1]);
 });
