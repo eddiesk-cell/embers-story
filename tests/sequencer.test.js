@@ -58,12 +58,12 @@ test('ARCHITECTURE §src/audio: createSequencer(synth) exposes play(pattern) and
   assert.equal(typeof seq.stop, 'function', 'missing stop()');
 });
 
-// AUDIO.md §Tracks: duration codes and the 4/4 rule. T1 bar 1 = 1+0.5+0.5+1+1 = 4 beats.
+// AUDIO.md §Tracks: duration codes and the 4/4 rule. T1 bar 1 = q+e+e+q+q = 4 beats.
 test('AUDIO §Tracks: step period is 60000/bpm/4 ms and a 4/4 bar holds 4 beats', () => {
-  const beatMs = stepMs(BPM.TITLE); // 72 BPM -> 208.333 ms per beat
-  assert.ok(Math.abs(beatMs - 60000 / 72) < 1e-9, `beat = ${beatMs}`);
-  assert.equal(DUR.s + DUR.e + DUR.e + DUR.q + DUR.q, 4, 'T1 A bar 1 sums to 4 beats');
-  assert.equal(stepMs(120), 125, 'BATTLE: 120 BPM -> 125 ms per beat');
+  const stepMs1 = stepMs(BPM.TITLE); // 72 BPM -> 208.333 ms per sixteenth step
+  assert.ok(Math.abs(stepMs1 - 60000 / 72 / 4) < 1e-9, `sixteenth step = ${stepMs1}`);
+  assert.equal(DUR.q + DUR.e + DUR.e + DUR.q + DUR.q, 4, 'T1 A bar 1 sums to 4 beats');
+  assert.equal(stepMs(120), 125, 'BATTLE: 120 BPM -> 125 ms per sixteenth step');
 });
 
 // AUDIO.md §Tracks + §Mixer: play() drives the synth's instrument on the clock.
