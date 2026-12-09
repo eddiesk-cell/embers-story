@@ -145,14 +145,16 @@ test('GDD §12 B2: wave("B2") returns 2× Soldier Lv2, 2× Crossbow Lv2, 1× Wol
   assert.equal(toads[0].lv[0], 2);
 });
 
-// --- B5 wave: includes boss (Hollow Warden) + 9 escorts -------------------
+// --- B5 wave: includes boss (Hollow Warden) + 8 escorts -------------------
 
-test('GDD §12 B5: wave("B5") returns 10 enemies including the Hollow Warden boss', () => {
+test('GDD §12 B5: wave("B5") returns 9 enemies including the Hollow Warden boss', () => {
   const w = wave('B5');
-  assert.equal(w.length, 10);
+  assert.equal(w.length, 9);
   const boss = w.find(e => e.name === 'the Hollow Warden');
   assert.ok(boss, 'missing boss');
   assert.ok(Array.isArray(boss.phases) && boss.phases.length === 3, 'boss must have 3 phases');
+  const trolls = w.filter(e => e.name === 'Bridge Troll');
+  assert.equal(trolls.length, 0, 'B5 has no Bridge Troll');
 });
 
 // --- Hollow Warden phases: edge case (all 3 phases with triggers) ---------
@@ -196,11 +198,11 @@ test('GDD §12 B3: wave("B3") returns 3× Soldier Lv4, 2× Crossbow Lv4, 1× Kni
   assert.equal(priests[0].lv[0], 4);
 });
 
-// --- B4 wave: 8 enemies + leader Sister Ilyra -----------------------------
+// --- B4 wave: 7 escorts + leader Sister Ilyra -----------------------------
 
-test('GDD §12 B4: wave("B4") returns 8 escorts + leader Sister Ilyra (War-priest Lv6)', () => {
+test('GDD §12 B4: wave("B4") returns 7 escorts + leader Sister Ilyra (War-priest Lv6)', () => {
   const w = wave('B4');
-  assert.equal(w.length, 9);
+  assert.equal(w.length, 8);
   const leader = w.find(e => e.name === 'Sister Ilyra');
   assert.ok(leader, 'missing leader Sister Ilyra');
   assert.equal(leader.type, 'Human');
@@ -217,4 +219,6 @@ test('GDD §12 B4: wave("B4") returns 8 escorts + leader Sister Ilyra (War-pries
   const wraiths = w.filter(e => e.name === 'Ash Wraith');
   assert.equal(wraiths.length, 1);
   assert.equal(wraiths[0].lv[0], 5);
+  const wolves = w.filter(e => e.name === 'Emberwolf');
+  assert.equal(wolves.length, 0, 'B4 has no Emberwolf');
 });
