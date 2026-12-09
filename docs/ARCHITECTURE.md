@@ -219,3 +219,5 @@ One object, created by `src/core/state.js#newState()`, held by `getState()`. Exa
   settings: { volume: 0.8, sfxVolume: 0.8, speed: 1 }
 }
 Each unit (`party[i]`):
+```js
+{ id: "seryn", name: "Seryn", job: "ashblade",
