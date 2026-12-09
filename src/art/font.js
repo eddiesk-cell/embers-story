@@ -88,7 +88,7 @@ const LOWER = {
   h: [0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b10001, 0b10001],
   i: [0b00100, 0, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110],
   k: [0b10000, 0b10000, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010],
-  l: [0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
+  l: [0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
   m: [0, 0b11010, 0b10101, 0b10101, 0b10101, 0b10101, 0b10001],
   n: [0, 0b11110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001],
   o: [0, 0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
@@ -102,14 +102,20 @@ const LOWER = {
   z: [0, 0b11111, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111],
 };
 
-// 5x9 descender cell: rows 0..4 are the 5x7 band (baseline row 5), rows 5..8 the four
-// rows below it. ART §10: the tail is 1 px, extending 2 rows below baseline.
+// 5x9 descender cell: rows 0..5 mirror the 5x7 lowercase layout (x-height rows 1..4,
+// baseline row 5), rows 6..7 are the 2-row tail below baseline, row 8 unused.
+// band:0 so the descender sits on the same baseline as every other lowercase letter.
 const DESCENDER = {
-  g: [0, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110, 0, 0],
-  j: [0b00010, 0, 0b00110, 0b00010, 0b00010, 0b10010, 0b01100, 0, 0],
-  p: [0, 0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b11110, 0, 0],
-  q: [0, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0, 0],
-  y: [0, 0b10001, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110, 0, 0],
+  // g: bowl rows 1..4, stem row 5, tail rows 6..7
+  g: [0, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110, 0b00100, 0],
+  // j: dot row 0, stem rows 2..5, tail rows 6..7
+  j: [0b00100, 0, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01100, 0],
+  // p: stem rows 1..5, bowl rows 1..4, tail rows 6..7
+  p: [0, 0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000, 0],
+  // q: bowl rows 1..4, stem rows 1..5, tail rows 6..7
+  q: [0, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b00001, 0],
+  // y: strokes meet at row 5, tail rows 6..7
+  y: [0, 0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b01100, 0],
 };
 
 const SETS = [UPPER, LOWER, DESCENDER];
@@ -117,15 +123,17 @@ const SETS = [UPPER, LOWER, DESCENDER];
 function glyph(ch) {
   for (let i = 0; i < SETS.length; i++) {
     const r = SETS[i][ch];
-    if (r) return { rows: r, band: i === 2 ? 5 : 0 };
+    if (r) return { rows: r, band: 0 };
   }
   return null;
 }
 
 // Lays the string into lines of { ch, ox }. Unknown characters take no width.
+// h accounts for descender tails (2 extra rows below the baseline of the last line).
 function layout(str) {
   const lines = [[]];
   let ox = 0;
+  let hasDescender = false;
   for (const ch of String(str)) {
     if (ch === '\n') {
       lines.push([]);
@@ -134,6 +142,7 @@ function layout(str) {
       ox += SPACE_W;
     } else if (glyph(ch)) {
       lines[lines.length - 1].push({ ch, ox });
+      if (DESCENDER[ch]) hasDescender = true;
       ox += CELL;
     }
   }
@@ -141,7 +150,7 @@ function layout(str) {
   for (const line of lines) {
     if (line.length) w = Math.max(w, line[line.length - 1].ox + 5);
   }
-  return { lines, w, h: lines.length * CELL };
+  return { lines, w, h: lines.length * CELL + (hasDescender ? 2 : 0) };
 }
 
 // Blits one glyph into ctx at (px, py) in unscaled cell units.
@@ -172,13 +181,14 @@ function render(str, colour, shadow, scale) {
   const g = scratch.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, cw, chh);
-  g.__fontColour = PALETTE.ink;
-  // ART §10: ink drop-shadow at +1,+1 before the main pass — every text gets it.
+  // ART §10: ONE ink copy at +1,+1 (cell units) drawn first, then main on top at (0,0).
+  // The shadow peeks out under-right as a thin dark edge. At scale 2 that is +2,+2 screen px.
   if (shadow) {
+    g.__fontColour = PALETTE.ink;
     for (const line of lines) {
       for (const { ch, ox } of line) {
         const gl = glyph(ch);
-        blit(g, gl.rows, 1 + ox, gl.band + 1, scale);
+        blit(g, gl.rows, pad + ox + 1, pad + gl.band + 1, scale);
       }
     }
   }
