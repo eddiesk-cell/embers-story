@@ -33,7 +33,7 @@ export async function create(ctx) {
 
   const rig = lightRig(scene, 'b1');
 
-  const spacing = 1.0;
+  const spacing = 3.0;
   const offsetX = -((KINDS.length - 1) * spacing) / 2;
   for (let i = 0; i < KINDS.length; i++) {
     const kind = KINDS[i];
