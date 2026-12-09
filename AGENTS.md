@@ -26,6 +26,7 @@ You are one of six builders. Your brief (the message you were given) is your onl
 - **Tests are locked.** In a code row never edit, add to or delete anything in `tests/`. Make the code pass the
   tests as written. If you are sure a test contradicts GDD.md, do not touch it: finish with the line
   `TEST WRONG: <test name>: <the GDD line it contradicts>` and stop. The reviewer decides.
+- **Commit only under your own row id.** A commit message that names another row is a false record.
 - **You can see.** When your work draws anything, your CHECK saves a screenshot in `shots/`. Open it with
   your read tool and look at it before you finish: is the thing you built actually on screen, lit, the right
   size and colour? Say in your finish note what you saw. A passing test with a blank or wrong picture fails
