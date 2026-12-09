@@ -117,7 +117,8 @@ function toTexture(c) {
 
 function drawGrass(g, w, h, rng, variant) {
   const noise = valueNoise(w, h, hash(1, variant, 100), 8);
-  noiseBase(g, w, h, noise, 8, variant, PALETTE['grass-mid'], PALETTE['grass-dark'], PALETTE['grass-light'], 0.14, 0.4, 0.6);
+  // Push dark/light patches harder: amp 0.28 (was 0.14), wider cuts 0.3/0.7 (was 0.4/0.6)
+  noiseBase(g, w, h, noise, 8, variant, PALETTE['grass-mid'], PALETTE['grass-dark'], PALETTE['grass-light'], 0.28, 0.3, 0.7);
   const blades = 3 + rng.int(4);
   for (let i = 0; i < blades; i++) {
     const bx = rng.int(w), by = rng.int(Math.floor(h / 3));
@@ -476,16 +477,27 @@ function drawProp(kind) {
     }
   } else if (kind === 'rock') {
     contactShadow(g, 16, 46);
-    for (let y = -6; y <= 6; y++) for (let x = -10; x <= 10; x++) {
-      if ((x / 10) ** 2 + (y / 6) ** 2 > 1) continue;
-      px(g, y < -2 ? PALETTE['stone-light'] : PALETTE['stone-mid'], 16 + x, 32 + y, 1);
+    // Rock body: stone-light top with noise, darker sides
+    const noise = valueNoise(32, 48, hash(0, 0, 99), 4);
+    for (let y = 26; y < 40; y++) {
+      for (let x = 6; x < 26; x++) {
+        const n = noise[y * 32 + x];
+        let col = PALETTE['stone-mid'];
+        if (y < 32) {
+          // Top face: stone-light with noise
+          col = n < 0.35 ? PALETTE['stone-mid'] : PALETTE['stone-light'];
+        } else {
+          // Sides: darker
+          col = mulHex(PALETTE['stone-mid'], 0.75);
+        }
+        px(g, col, x, y, 1);
+      }
     }
-    g.globalAlpha = 0.8; g.fillStyle = PALETTE['ink'];
-    g.fillRect(6, 26, 20, 1); g.fillRect(6, 38, 20, 1);
-    g.fillRect(6, 26, 1, 12); g.fillRect(25, 26, 1, 12);
-    g.globalAlpha = 1;
+    // 2 cracks in ink
     crack(g, rng, 32, 48, PALETTE.ink, 6, 0.7);
-    for (let i = 0; i < 12; i++) px(g, PALETTE['moss-mid'], 8 + rng.int(8), 30 + rng.int(6), 1);
+    crack(g, rng, 32, 48, PALETTE.ink, 5, 0.6);
+    // Moss patch only for B2/B4 (deterministic: moss-mid on one side)
+    for (let i = 0; i < 16; i++) px(g, PALETTE['moss-mid'], 8 + rng.int(6), 30 + rng.int(8), 0.8);
   } else if (kind === 'torch') {
     contactShadow(g, 16, 46);
     outline1px(g, 15, 12, 2, 30, PALETTE['wood-dark']);
