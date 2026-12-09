@@ -74,9 +74,22 @@ function doAbility(b, unit, action) {
   const t = action.target;
   const ability = action.ability || {};
   const mpCost = ability.mp ?? 0;
+  const rad = ability.rad ?? 0;
+  const isAlly = ability.target === 'ally';
 
   if (ability.heal != null) {
     unit.mp = (unit.mp ?? 0) - mpCost;
+    if (rad > 0 && action.at) {
+      const ax = action.at.x, ay = action.at.y;
+      const targets = b.units.filter(u => u.hp > 0 && u.team === unit.team &&
+        Math.abs(u.x - ax) + Math.abs(u.y - ay) <= rad);
+      for (const ally of targets) {
+        const heal = Math.min(healAmount(ability.power ?? ability.heal, unit.ma ?? 0, ally.maxHp), ally.maxHp - ally.hp);
+        ally.hp += heal;
+      }
+      if (ability.status) for (const ally of targets) applyStatus(ally, ability.status, ability.statusDuration ?? 4);
+      return { kind: 'heal', target: t, at: { x: ax, y: ay }, rad, targets };
+    }
     const heal = Math.min(healAmount(ability.power ?? ability.heal, unit.ma ?? 0, t.maxHp), t.maxHp - t.hp);
     t.hp += heal;
     if (ability.status) applyStatus(t, ability.status, ability.statusDuration ?? 4);
@@ -88,8 +101,7 @@ function doAbility(b, unit, action) {
     return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability, at: action.at }, target: t };
   }
 
-  // GDD §5 area: rad > 0 and action.at -> hit every living unit within Manhattan rad of at (all teams unless target:'ally'/'enemy')
-  const rad = ability.rad ?? 0;
+  // GDD §5 area: rad > 0 and action.at -> hit every living unit within Manhattan rad of at
   if (rad > 0 && action.at) {
     const ax = action.at.x, ay = action.at.y;
     const targetFilter = ability.target === 'ally' ? u => u.team === unit.team :
@@ -98,28 +110,34 @@ function doAbility(b, unit, action) {
     const hits = b.units.filter(u => u !== unit && u.hp > 0 && targetFilter(u) &&
       Math.abs(u.x - ax) + Math.abs(u.y - ay) <= rad);
     for (const target of hits) {
-      const hit = rollHit(b, unit, target, 85);
-      if (!hit) continue;
-      const dmg = magicalDamage(
-        { MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
-        { mdef: target.maDef ?? 0, element: target.element, absorb: target.absorb, null: target.null, immune: target.immune, resists: target.resists, weak: target.weak });
+      if (!isAlly) {
+        const hit = rollHit(b, unit, target, 85);
+        if (!hit) continue;
+      }
+      const dmg = ability.stat === 'pa'
+        ? physicalDamage({ PA: unit.pa ?? 0, weaponPower: ability.power ?? 100 }, { pdef: target.paDef ?? 0 })
+        : magicalDamage({ MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
+            { mdef: target.maDef ?? 0, element: target.element, absorb: target.absorb, null: target.null, immune: target.immune, resists: target.resists, weak: target.weak });
       applyDamage(target, dmg);
       checkKO(target);
-      if (ability.status && dmg > 0) applyStatus(target, ability.status, ability.statusDuration ?? 4);
+      if (ability.status && (isAlly || dmg > 0)) applyStatus(target, ability.status, ability.statusDuration ?? 4);
     }
     return { kind: 'ability', target: t, at: { x: ax, y: ay }, rad, hits };
   }
 
   // Hit roll for damaging ability (single target)
-  const hit = rollHit(b, unit, t, 85);
-  if (!hit) return { kind: 'ability', target: t, miss: true };
+  if (!isAlly) {
+    const hit = rollHit(b, unit, t, 85);
+    if (!hit) return { kind: 'ability', target: t, miss: true };
+  }
 
-  const dmg = magicalDamage(
-    { MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
-    { mdef: t.maDef ?? 0, element: t.element, absorb: t.absorb, null: t.null, immune: t.immune, resists: t.resists, weak: t.weak });
+  const dmg = ability.stat === 'pa'
+    ? physicalDamage({ PA: unit.pa ?? 0, weaponPower: ability.power ?? 100 }, { pdef: t.paDef ?? 0 })
+    : magicalDamage({ MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
+        { mdef: t.maDef ?? 0, element: t.element, absorb: t.absorb, null: t.null, immune: t.immune, resists: t.resists, weak: t.weak });
   const applied = dmg >= 0 ? applyDamage(t, dmg) : (t.hp = Math.min(t.maxHp, t.hp - dmg), -dmg);
   checkKO(t);
-  if (ability.status && dmg > 0) applyStatus(t, ability.status, ability.statusDuration ?? 4);
+  if (ability.status && (isAlly || dmg > 0)) applyStatus(t, ability.status, ability.statusDuration ?? 4);
   return { kind: 'ability', target: t, damage: dmg };
 }
 
