@@ -98,9 +98,9 @@ export function buildTerrain(map, scene) {
 
       positions.push(
         cx - 0.5, cy, cz - 0.5,
-        cx + 0.5, cy, cz - 0.5,
+        cx - 0.5, cy, cz + 0.5,
         cx + 0.5, cy, cz + 0.5,
-        cx - 0.5, cy, cz + 0.5
+        cx + 0.5, cy, cz - 0.5
       );
       normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
       uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
