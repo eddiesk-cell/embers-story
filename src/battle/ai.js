@@ -92,6 +92,25 @@ function tryAbilities(state, enemy, target, allies) {
     if (ab.rad != null && ab.rad > 0) {
       const inRad = band.filter((u) => dist(enemy, u) <= ab.rad);
       if (inRad.length < 2) continue;
+      // Find the best tile in ability range that covers 2+ players (ties by y then x).
+      let bestAt = null;
+      for (let ax = 0; ax < grid.w; ax++) {
+        for (let ay = 0; ay < grid.h; ay++) {
+          const ad = Math.abs(ax - enemy.x) + Math.abs(ay - enemy.y);
+          if (ad < (ab.rngMin ?? 1) || ad > (ab.rngMax ?? enemy.rngMax ?? 1)) continue;
+          const covered = band.filter((u) => Math.abs(ax - u.x) + Math.abs(ay - u.y) <= ab.rad);
+          if (covered.length >= 2) {
+            const score = { count: covered.length, y: ay, x: ax };
+            if (!bestAt || score.count > bestAt.count || (score.count === bestAt.count && (ay < bestAt.y || (ay === bestAt.y && ax < bestAt.x))))
+              bestAt = { x: ax, y: ay, ...score };
+          }
+        }
+      }
+      if (bestAt) {
+        const covered = inRad.filter((u) => Math.abs(bestAt.x - u.x) + Math.abs(bestAt.y - u.y) <= ab.rad);
+        const t = covered.sort((a, b) => dist(enemy, a) - dist(enemy, b) || a.x - b.x || a.y - b.y)[0];
+        return { kind: 'ability', ability: ab.name, target: t, at: { x: bestAt.x, y: bestAt.y } };
+      }
       const t = inRad.sort((a, b) => dist(enemy, a) - dist(enemy, b) || a.x - b.x || a.y - b.y)[0];
       return { kind: 'ability', ability: ab.name, target: t };
     }
@@ -126,113 +145,160 @@ function bossScript(state, enemy) {
   return null;
 }
 
+// GDD §1 Facing: nearest player unit direction (N/E/S/W) for wait actions.
+function faceToward(enemy, target) {
+  const dx = target.x - enemy.x, dy = target.y - enemy.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'E' : 'W';
+  return dy > 0 ? 'S' : 'N';
+}
+
 // GDD §8 one behaviour line per enemy; anything unknown falls through to Aggressive.
 export function chooseAction(state, enemy) {
   const grid = gridFor(state);
   const enemies = state.units.filter((u) => u !== enemy && u.side === enemy.side && alive(u));
   const players = state.units.filter((u) => u.side !== enemy.side && alive(u));
   const near = nearest(state, enemy);
-  if (!players.length) return { kind: 'wait' }; // edge: nothing to fight
+  if (!players.length) return { kind: 'wait', facing: 'S' };
+
+  const moved = enemy.moved === true;
+  const acted = enemy.acted === true;
+  const canMove = !moved;
+  const canActFlag = !acted;
 
   // GDD §8 Area blocker (Bridge Troll): hold the chokepoint; Ground Slam only with 2+ units in radius 1.
   if (enemy.ai === 'Area blocker' && enemy.holdTile) {
-    if (dist(enemy, enemy.holdTile) > 0) {
+    if (dist(enemy, enemy.holdTile) > 0 && canMove) {
       const to = leashed(state, enemy, grid, enemy.holdTile.x, enemy.holdTile.y);
       if (to) return { kind: 'move', to };
-      return { kind: 'wait' };
     }
-    const ab = (enemy.abilities || [])[0];
-    if (ab && canAct(state, enemy, near && near.u, ab) && players.filter((u) => dist(enemy, u) <= (ab.rad ?? 1)).length >= 2)
-      return { kind: 'ability', ability: ab.name, target: near.u };
-    if (near && dist(enemy, near.u) <= 1) return { kind: 'attack', target: near.u };
-    return { kind: 'wait' };
+    if (canAct) {
+      const ab = (enemy.abilities || [])[0];
+      if (ab && canAct(state, enemy, near && near.u, ab) && players.filter((u) => dist(enemy, u) <= (ab.rad ?? 1)).length >= 2)
+        return { kind: 'ability', ability: ab.name, target: near.u };
+      if (near && dist(enemy, near.u) <= 1) return { kind: 'attack', target: near.u };
+    }
+    return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
   // GDD §8 Guards the leader (Cinder Knight): never leaves its boss within 3 tiles; intercepts at 2.
   if (enemy.ai === 'Guards the leader' && enemy.boss) {
-    if (near && dist(enemy, near.u) <= 2 && dist(enemy, near.u) <= (enemy.rng ?? 1)) return { kind: 'attack', target: near.u };
-    if (dist(enemy, enemy.boss) <= 3) return { kind: 'wait' }; // already within leash
-    return { kind: 'move', to: leashed(state, enemy, grid, enemy.boss.x, enemy.boss.y) || enemy.holdTile || { x: enemy.x, y: enemy.y } };
+    if (near && dist(enemy, near.u) <= 2 && dist(enemy, near.u) <= (enemy.rng ?? 1) && canAct) return { kind: 'attack', target: near.u };
+    if (near && dist(enemy, near.u) <= 2 && canMove) {
+      const to = leashed(state, enemy, grid, near.u.x, near.u.y);
+      if (to) return { kind: 'move', to };
+    }
+    if (dist(enemy, enemy.boss) > 3 && canMove)
+      return { kind: 'move', to: leashed(state, enemy, grid, enemy.boss.x, enemy.boss.y) || enemy.holdTile || { x: enemy.x, y: enemy.y } };
+    return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
   // GDD §8 Ranged kiter (Compact Crossbow): stay 3+ tiles out; attack anything inside its 2-5 band.
   if (enemy.ai === 'Ranged kiter' && near) {
     const d = dist(enemy, near.u);
-    if (d >= (enemy.rngMin ?? 2) && d <= (enemy.rngMax ?? 5)) return { kind: 'attack', target: near.u };
-    const to = stepToward(state, enemy, grid, near.u.x + (near.u.x - enemy.x) * 2 || near.u.x + 1, near.u.y + (near.u.y - enemy.y) * 2);
-    const away = stepToward(state, enemy, grid, enemy.x + (enemy.x - near.u.x) * 3, enemy.y + (enemy.y - near.u.y) * 3);
-    const pick = away || to;
-    if (pick) return { kind: 'move', to: pick };
-    return { kind: 'wait' };
+    if (d >= (enemy.rngMin ?? 2) && d <= (enemy.rngMax ?? 5) && canAct) return { kind: 'attack', target: near.u };
+    if (d < 3 && canMove) {
+      const env = envFor(state, enemy, grid);
+      const cells = moveRange(grid, { ...enemy, pos: { x: enemy.x, y: enemy.y }, team: 'ally' }, env);
+      let best = null;
+      for (const t of cells) {
+        const minDist = Math.min(...players.map((p) => Math.abs(t.x - p.x) + Math.abs(t.y - p.y)));
+        if (minDist >= 3) {
+          const targetInRange = players.some((p) => {
+            const pd = dist(t, p);
+            return pd >= (enemy.rngMin ?? 2) && pd <= (enemy.rngMax ?? 5);
+          });
+          if (targetInRange && (!best || minDist > best.d)) best = { t, d: minDist };
+        }
+      }
+      if (best) return { kind: 'move', to: best.t };
+    }
+    return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
   // GDD §8 Cautious healer: heal the lowest-HP ally below 70% within 5, then act offensively.
   if (enemy.ai === 'Cautious healer') {
-    const ab = (enemy.abilities || []).find((a) => a.target === 'ally');
-    if (ab && canAct(state, enemy, null, ab)) {
-      const hurt = enemies.concat(enemy).filter((u) => u !== enemy && alive(u) && u.hp / u.maxHp < 0.7 && dist(enemy, u) <= 5)
-        .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      if (hurt) return { kind: 'ability', ability: ab.name, target: hurt };
+    if (enemy.hp / enemy.maxHp < 0.4 && canMove) {
+      const env = envFor(state, enemy, grid);
+      const cells = moveRange(grid, { ...enemy, pos: { x: enemy.x, y: enemy.y }, team: 'ally' }, env);
+      let best = null;
+      for (const t of cells) {
+        const minDist = Math.min(...players.map((p) => Math.abs(t.x - p.x) + Math.abs(t.y - p.y)));
+        if (minDist >= 2 && (!best || minDist > best.d)) best = { t, d: minDist };
+      }
+      if (best) return { kind: 'move', to: best.t };
     }
-    const act = tryAbilities(state, enemy, near && near.u, enemies);
-    if (act) return act;
-    if (near && dist(enemy, near.u) <= 1) return { kind: 'attack', target: near.u };
-    if (near && near.d <= (enemy.rngMax ?? 5)) {
+    if (canAct) {
+      const ab = (enemy.abilities || []).find((a) => a.target === 'ally');
+      if (ab && canAct(state, enemy, null, ab)) {
+        const hurt = enemies.concat(enemy).filter((u) => u !== enemy && alive(u) && u.hp / u.maxHp < 0.7 && dist(enemy, u) <= 5)
+          .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        if (hurt) return { kind: 'ability', ability: ab.name, target: hurt };
+      }
+      const act = tryAbilities(state, enemy, near && near.u, enemies);
+      if (act) return act;
+      if (near && dist(enemy, near.u) <= 1) return { kind: 'attack', target: near.u };
+    }
+    if (near && canMove && near.d <= (enemy.rngMax ?? 5)) {
       const to = stepToward(state, enemy, grid, near.u.x, near.u.y);
       if (to) return { kind: 'move', to };
     }
-    return { kind: 'wait' };
+    return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
   // GDD §8 Flanker (Emberwolf): pathfind behind the target and attack the back.
   if (enemy.ai === 'Flanker' && near) {
     const t = near.u;
-    if (dist(enemy, t) <= (enemy.rng ?? 1)) {
-      const back = BACK[t.facing || 'S'];
-      const fromFront = t.facing === 'S' ? enemy.y > t.y : t.facing === 'N' ? enemy.y < t.y : enemy.x > t.x;
-      if (fromFront) {
+    if (dist(enemy, t) <= (enemy.rng ?? 1) && canAct) {
+      const [bx, by] = BACK[t.facing || 'S'];
+      const onBack = enemy.x === t.x + bx && enemy.y === t.y + by;
+      if (!onBack) {
         const to = flanker(state, enemy, grid, t);
-        if (to) return { kind: 'move', to };
+        if (to && canMove) return { kind: 'move', to };
       }
       return { kind: 'attack', target: t };
     }
-    const to = flanker(state, enemy, grid, t);
-    if (to) return { kind: 'move', to };
-    return { kind: 'wait' };
+    if (canMove) {
+      const to = flanker(state, enemy, grid, t);
+      if (to) return { kind: 'move', to };
+    }
+    return { kind: 'wait', facing: faceToward(enemy, t) };
   }
 
   // GDD §8 Boss script (Hollow Warden): phase gates first, then the phase-1 rotation; leash to its gate.
   if (enemy.ai === 'Boss script') {
-    const scripted = bossScript(state, enemy);
-    if (scripted) return scripted;
-    const ab = tryAbilities(state, enemy, near && near.u, enemies);
-    if (ab) return ab;
-    if (near && dist(enemy, near.u) <= (enemy.rng ?? 1)) return { kind: 'attack', target: near.u };
-    if (near) {
+    if (canAct) {
+      const scripted = bossScript(state, enemy);
+      if (scripted) return scripted;
+      const ab = tryAbilities(state, enemy, near && near.u, enemies);
+      if (ab) return ab;
+      if (near && dist(enemy, near.u) <= (enemy.rng ?? 1)) return { kind: 'attack', target: near.u };
+    }
+    if (near && canMove) {
       const to = leashed(state, enemy, grid, near.u.x, near.u.y);
       if (to && dist(to, enemy) > 0) return { kind: 'move', to };
     }
-    return { kind: 'wait' };
+    return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
   // GDD §8 Aggressive (default): special ability if usable, else close to the nearest unit and attack.
-  const act = tryAbilities(state, enemy, near && near.u, enemies);
-  if (act) return act;
-  const meleeMax = enemy.rngMax ?? enemy.rng ?? 1; // GDD §8: attack only within real band
-  if (near) {
-    const d = dist(enemy, near.u);
-    if (d <= meleeMax) return { kind: 'attack', target: near.u };
-    // Move toward the nearest target; attack if the move step lands in range
+  if (canAct) {
+    const act = tryAbilities(state, enemy, near && near.u, enemies);
+    if (act) return act;
+    const meleeMax = enemy.rngMax ?? enemy.rng ?? 1;
+    if (near && dist(enemy, near.u) <= meleeMax) return { kind: 'attack', target: near.u };
+  }
+  if (near && canMove) {
+    const meleeMax = enemy.rngMax ?? enemy.rng ?? 1;
     const env = envFor(state, enemy, grid);
     const cells = moveRange(grid, { ...enemy, pos: { x: enemy.x, y: enemy.y }, team: 'ally' }, env);
     let best = null;
     for (const t of cells) {
       const dt = Math.abs(t.x - near.u.x) + Math.abs(t.y - near.u.y);
-      if (dt <= meleeMax) { if (!best || dt < best.d) best = { t, d: dt }; }
+      if (dt <= meleeMax && (!best || dt < best.d)) best = { t, d: dt };
     }
-    if (best) return { kind: 'attack', target: near.u };
+    if (best) return { kind: 'move', to: best.t };
     const to = stepToward(state, enemy, grid, near.u.x, near.u.y);
     if (to) return { kind: 'move', to };
   }
-  return { kind: 'wait' };
+  return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
 }
