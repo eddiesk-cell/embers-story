@@ -1,0 +1,124 @@
+# Ember's Story — Chapter 1 Architecture
+
+The game is a Three.js browser app: `src/main.js` owns the renderer and scene loader, and every scene is a
+module exporting `create(ctx)` that returns `{ scene, camera, update(dt), dispose() }`. Scenes swap via
+`ctx.goto(name)`; tests and tooling drive everything through `window.__ember`. Chapter 1 ships five jobs,
+CT-based grid battles on maps B1–B5, seven story scenes, and a procedural paper-doll art style built only
+from the master palette. All audio is synthesised in WebAudio; there are no binary assets.
+
+## File map
+
+### Root
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `index.html` | Page shell; mounts `<canvas id="c">`, loads `src/main.js` | — | `src/main.js` |
+| `src/main.js` | Renderer + scene loader + RAF loop; owns `ctx` and `window.__ember` | — (entry point) | `three`, `src/scenes/*` |
+| `src/scenes/sandbox.js` | Dev sandbox: 8×8 block grid, sprite card, camera orbit (contract reference) | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `three` |
+| `tests/smoke-contract.test.js` | Asserts `tools/smoke.mjs` exit codes on real and missing scenes | — (node:test) | `tools/smoke.mjs` |
+| `tools/smoke.mjs` | Serves repo, loads a scene in headless Chromium, screenshots to `shots/`, exits non-zero on console errors | — (CLI: `[scene] [extra-params]`, `--serve`) | `node:http`, `node:fs`, `node:path`, `playwright` |
+
+### `src/core/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/core/state.js` | Global game state: party, inventory, flags, chapter progress | `newState() -> GameState`, `getState() -> GameState`, `resetState()` | — |
+| `src/core/events.js` | Pub/sub bus for scene and game events | `on(name, fn) -> off()`, `emit(name, payload)`, `clear()` | — |
+| `src/core/save.js` | Save/load to `localStorage` with versioned schema | `save(state) -> ok`, `load() -> GameState|null`, `hasSave() -> bool` | `src/core/state.js` |
+| `src/core/rng.js` | Seeded RNG (battle determinism, terrain noise) | `makeRng(seed) -> {next(), int(n), pick(arr), chance(p)}` | — |
+
+### `src/data/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/data/jobs.js` | The 5 jobs: base stats, growths, move/jump, equipment slots (GDD §4) | `JOBS -> {Ashblade, Longshot, Hearthkeeper, Emberwright, Silkcut}` | — |
+| `src/data/abilities.js` | Ability table: JP/MP/charge/range/power/element/status (GDD §5) | `ABILITIES`, `byJob(job) -> Ability[]` | `src/data/jobs.js` |
+| `src/data/items.js` | Weapons, armor, helmets, accessories, consumables (GDD §7) | `ITEMS`, `byKind(kind) -> Item[]` | — |
+| `src/data/enemies.js` | B1–B5 enemy rosters incl. the Hollow Warden's 3 phases (GDD §8) | `ENEMIES`, `wave(battleId) -> EnemyDef[]` | — |
+| `src/data/maps.js` | Grid maps B1–B5: terrain heights, props, spawns, palettes | `MAPS`, `get(id) -> MapDef` | `src/core/rng.js` |
+| `src/data/story.js` | Script for S1–S7, battle dialogue, tutorial steps (STORY.md) | `STORY`, `scene(id) -> Node[]`, `battleDialogue(id) -> Node[]`, `tutorialSteps() -> Step[]` | — |
+
+### `src/battle/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/battle/grid.js` | Battle grid: heights, line of sight, jump, pathfinding (GDD §2) | `makeGrid(map) -> Grid`, `moveRange(grid, unit) -> Tile[]`, `reachable(grid, unit, tgt) -> Path|null`, `los(grid, a, b) -> bool`, `facingBonus(att, def) -> number` | `src/core/rng.js` |
+| `src/battle/ct.js` | CT turn order; charge-time abilities (GDD §1) | `tick(units) -> Turn[]`, `nextTurns(units, n) -> Turn[]`, `advance(unit, ticks)` | — |
+| `src/battle/formulas.js` | Damage, hit chance, crit, heal math (GDD §3) | `physicalDamage(att, def) -> int`, `magicalDamage(att, def) -> int`, `hitChance(att, def) -> number`, `applyDamage(unit, dmg) -> int` | `src/data/jobs.js` |
+| `src/battle/status.js` | Status effects: durations, ticks, KO/Down (GDD §6) | `applyStatus(unit, id, turns)`, `tickStatuses(unit) -> expired[]`, `isKO(unit) -> bool` | — |
+| `src/battle/ai.js` | Enemy AI: aggro, target scoring, movement, ability choice | `chooseAction(state, enemy) -> Action` | `src/battle/grid.js`, `src/battle/formulas.js` |
+| `src/battle/engine.js` | Battle state machine: setup, turns, victory/defeat, tutorial hooks | `startBattle(mapId, party) -> Battle`, `battleUpdate(b, dt)`, `serialize(b) -> object` | `src/battle/grid.js`, `src/battle/ct.js`, `src/battle/ai.js`, `src/battle/status.js` |
+
+### `src/art/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/art/palette.js` | Master palette and per-map grades (ART §1) | `PALETTE`, `grade(mapId) -> {tint, exposure, fog}` | — |
+| `src/art/textures.js` | Procedural terrain textures: layered recipes, variation (ART §2) | `terrainTexture(kind, mapId) -> CanvasTexture`, `propTexture(kind) -> CanvasTexture` | `src/art/palette.js` |
+| `src/art/sprites.js` | Paper-doll sprite assembly, 4-direction frames, palette swaps (ART §3–4) | `unitSprite(job, equip) -> SpriteSheet`, `frameCount(dir) -> number` | `src/art/palette.js` |
+| `src/art/portraits.js` | Face portraits from expressions, per STORY.md (ART §5) | `portrait(charId, expression) -> CanvasTexture` | `src/art/palette.js` |
+| `src/art/props.js` | Props and set dressing: trees, ruins, torches, gates (ART §2) | `prop(kind, mapId) -> THREE.Group` | `src/art/palette.js`, `src/art/textures.js` |
+| `src/art/font.js` | Bitmap font renderer for all in-game text (ART §10) | `drawText(g, str, x, y, opts)`, `measure(str) -> {w, h}` | `src/art/palette.js` |
+| `src/art/effects.js` | Effect textures: sparks, fire, smoke, embers (ART §8) | `effectTexture(kind) -> CanvasTexture` | `src/art/palette.js` |
+
+### `src/render/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/render/renderer.js` | WebGL renderer setup, resize, shadow config | `createRenderer(canvas) -> THREE.WebGLRenderer`, `resize(renderer, camera)` | `three` |
+| `src/render/postfx.js` | EffectComposer chain: bloom, tilt-shift, fog, vignette, grain (ART §7) | `createPostfx(renderer, scene, camera) -> {setMap(mapId), setSize(w, h), render(dt)}` | `three`, `src/art/palette.js` |
+| `src/render/camera.js` | Scene cameras: battle orbit, town follow, story framing | `battleCamera(scene) -> CameraRig`, `townCamera(scene) -> CameraRig` | `three` |
+| `src/render/lights.js` | Per-map light rigs from ART §6 | `lightRig(scene, mapId) -> {update(dt), dispose()}` | `three`, `src/art/palette.js` |
+
+### `src/audio/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/audio/synth.js` | WebAudio engine: voices, filters, reverb bus (AUDIO) | `createSynth() -> Synth` | — |
+| `src/audio/instruments.js` | Instrument definitions feeding the synth | `INSTRUMENTS`, `get(name) -> Instrument` | `src/audio/synth.js` |
+| `src/audio/sequencer.js` | Step sequencer driving instruments on a clock | `createSequencer(synth) -> {play(pattern), stop()}` | `src/audio/instruments.js` |
+| `src/audio/tracks.js` | Song definitions: town, battle, story themes | `TRACKS`, `playTrack(id)`, `stopTrack()` | `src/audio/sequencer.js` |
+| `src/audio/sfx.js` | One-shot sound effects: hits, UI, footsteps | `sfx(name)`, `names() -> string[]` | `src/audio/synth.js` |
+
+### `src/ui/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/ui/frames.js` | Window-frame widget shared by every menu (ART §9) | `frame(g, x, y, w, h, title)` | `src/art/palette.js`, `src/art/font.js` |
+| `src/ui/menus.js` | Party menu, job switch, equipment, item use | `openMenu(kind, ctx) -> MenuHandle` | `src/ui/frames.js`, `src/data/*` |
+| `src/ui/hud.js` | In-battle HUD: unit stats panel, minimap | `createHud(layer) -> {update(b), dispose()}` | `src/ui/frames.js`, `src/art/font.js` |
+| `src/ui/turnbar.js` | CT turn-order strip (GDD §1, tutorial T6) | `createTurnBar(layer) -> {update(units), dispose()}` | `src/art/font.js` |
+| `src/ui/dialogbox.js` | Story dialogue box: typewriter, expressions, choices | `playDialogue(scene, layer, onEnd)` | `src/ui/frames.js`, `src/art/portraits.js`, `src/art/font.js` |
+| `src/ui/tutorial.js` | Tutorial overlay: dim-out, instruction box, step tracking (GDD §11) | `createTutorial(layer) -> {run(steps), check(stepId)}` | `src/ui/frames.js`, `src/data/story.js` |
+
+### `src/scenes/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `src/scenes/title.js` | Title screen; continue/new game | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `src/core/save.js`, `src/ui/frames.js`, `src/audio/tracks.js` |
+| `src/scenes/story.js` | S1–S7 dialogue scenes over world backdrops | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `src/data/story.js`, `src/ui/dialogbox.js`, `src/render/*` |
+| `src/scenes/worldmap.js` | Node map between battles; travel and town entry | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `src/data/maps.js`, `src/core/state.js` |
+| `src/scenes/town.js` | Redwells town: walking, party menu, shop | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `src/core/state.js`, `src/ui/menus.js`, `src/art/textures.js`, `src/audio/tracks.js` |
+| `src/scenes/battle.js` | Battle scene wiring engine, HUD, tutorial, postfx | `create(ctx) -> {scene, camera, update(dt), dispose()}` | `src/battle/engine.js`, `src/ui/*`, `src/render/*`, `src/art/sprites.js` |
+
+### `tests/`
+
+| path | purpose | exports | imports |
+|---|---|---|---|
+| `tests/state.test.js` | State creation, reset, flags | — (node:test) | `src/core/state.js` |
+| `tests/events.test.js` | Bus subscribe/emit/clear semantics | — (node:test) | `src/core/events.js` |
+| `tests/save.test.js` | Round-trip save/load, bad version | — (node:test) | `src/core/save.js` |
+| `tests/rng.test.js` | Seed determinism and distribution | — (node:test) | `src/core/rng.js` |
+| `tests/grid.test.js` | moveRange, pathfinding, LOS, jump, facing | — (node:test) | `src/battle/grid.js` |
+| `tests/ct.test.js` | CT ordering, charge-time resolution | — (node:test) | `src/battle/ct.js` |
+| `tests/formulas.test.js` | Damage/hit math against GDD §3 examples | — (node:test) | `src/battle/formulas.js` |
+| `tests/status.test.js` | Status application, tick-down, KO/Down | — (node:test) | `src/battle/status.js` |
+| `tests/ai.test.js` | Enemy action selection on scripted boards | — (node:test) | `src/battle/ai.js` |
+| `tests/engine.test.js` | Full B1 battle to victory, defeat path | — (node:test) | `src/battle/engine.js` |
+| `tests/palette.test.js` | All colours resolve inside the master palette | — (node:test) | `src/art/palette.js` |
+| `tests/camera.test.js` | Camera rigs frame targets, respect resize | — (node:test) | `src/render/camera.js` |
+| `tests/turnbar.test.js` | Turn strip reflects CT order after tick | — (node:test) | `src/ui/turnbar.js` |
+
+Rules: no file over ~400 lines (split rather than grow); imports point downward only — `data` and `core`
+import nothing upward, scenes import everything, no cycles. Every logic file ships as its own
+`tests/<name>.test.js` row above and runs under `node --test`.
