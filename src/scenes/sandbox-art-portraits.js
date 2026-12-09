@@ -1,9 +1,12 @@
 import { portrait } from '../art/portraits.js';
 import { PALETTE } from '../art/palette.js';
 
+// Two screenshots: one per character, each a 3x2 grid of the 6 expressions.
+// ?char=<index> picks which character's grid to render; camera centres on it.
 const CAST = ['seryn', 'kestrel'];
 const EXPR = ['neutral', 'smile', 'angry', 'sad', 'hurt', 'surprise'];
 const CELL = 256; // 64 px portrait at 4x (ART §5)
+const COLS = 3, ROWS = 2;
 
 function frame(g) {
   // ART §5 dialogue frame: slate -> ink background gradient, 2 px ink border, 1 px gold inner line.
@@ -21,52 +24,51 @@ function frame(g) {
 }
 
 export async function create(ctx) {
-  const { THREE } = ctx;
+  const { THREE, params } = ctx;
+  const ci = Math.min(CAST.length - 1, Math.max(0, parseInt(params.get('char') || '0', 10)));
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.ink);
 
-  // Two characters x 6 expressions: one column per character, expressions down the column.
-  // Work in world units: 1 world unit = 1 px, so each plane is CELL wide and the
-  // orthographic frustum matches the grid size exactly (no aspect letterboxing).
   const pad = 8;
-  const cols = CAST.length, rows = EXPR.length;
-  const gw = cols * CELL + (cols + 1) * pad;
-  const gh = rows * CELL + (rows + 1) * pad;
+  const gw = COLS * CELL + (COLS + 1) * pad;
+  const gh = ROWS * CELL + (ROWS + 1) * pad;
 
   const tex = [];
   const planes = [];
-  CAST.forEach((id, c) => {
-    EXPR.forEach((ex, r) => {
-      const cv = document.createElement('canvas');
-      cv.width = CELL; cv.height = CELL;
-      const g = cv.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      frame(g);
-      g.drawImage(portrait(id, ex).image, 0, 0, CELL, CELL);
-      const t = new THREE.CanvasTexture(cv);
-      t.magFilter = t.minFilter = THREE.NearestFilter;
-      t.generateMipmaps = false;
-      t.colorSpace = THREE.SRGBColorSpace;
-      tex.push(t);
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CELL, CELL), new THREE.MeshBasicMaterial({ map: t }));
-      mesh.position.set((c - (cols - 1) / 2) * (CELL + pad), ((rows - 1) / 2 - r) * (CELL + pad), 0);
-      scene.add(mesh);
-      planes.push(mesh);
-    });
+  EXPR.forEach((ex, i) => {
+    const cv = document.createElement('canvas');
+    cv.width = CELL; cv.height = CELL;
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    frame(g);
+    g.drawImage(portrait(CAST[ci], ex).image, 0, 0, CELL, CELL);
+    const t = new THREE.CanvasTexture(cv);
+    t.magFilter = t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.SRGBColorSpace;
+    tex.push(t);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CELL, CELL), new THREE.MeshBasicMaterial({ map: t }));
+    mesh.position.set(
+      ((i % COLS) - (COLS - 1) / 2) * (CELL + pad),
+      ((ROWS - 1) / 2 - Math.floor(i / COLS)) * (CELL + pad), 0,
+    );
+    scene.add(mesh);
+    planes.push(mesh);
   });
 
-  // Orthographic camera sized exactly to the grid.
+  // Aspect-keeping orthographic frustum: halfH from the grid height, halfW from
+  // the screen aspect, so cells stay square on any screen.
   const aspect = window.innerWidth / window.innerHeight;
-  const halfW = (gw + pad) / 2, halfH = (gh + pad) / 2;
+  const halfH = (gh + pad) / 2;
+  const halfW = halfH * aspect;
   const cam = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 100);
   cam.position.set(0, 0, 50);
   cam.lookAt(0, 0, 0);
   cam.updateProjectionMatrix();
-  // main.js resize() sets camera.aspect = NaN on an orthographic camera, which
-  // blanks the projection matrix. Keep aspect defined so resize stays harmless.
-  cam.aspect = 1;
-  cam.updateProjectionMatrix();
-  window.__ember.probe = { scene, cam, planes, gw, gh, zoom: cam.zoom };
+  cam.aspect = 1; // keep main.js resize() harmless on an ortho camera
+
+  window.__ember.probe = { scene, cam, planes, gw, gh, zoom: cam.zoom, char: CAST[ci], charIndex: ci };
+
   return {
     scene,
     camera: cam,
