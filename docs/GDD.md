@@ -102,11 +102,11 @@ hit  = clamp(hit, 20, 97)                  %
 | Critical hit | +0 (crits use their own roll, see below) |
 
 **Worked example 1 — Seryn (Ashblade, sword) attacks a Compact Soldier from the side, level parity:**
-Seryn `PA 60`, `weaponPower 100`. Compact Soldier `PA Def 42`, `Speed 13` → evasion `floor(13/2) = 6`.
-`dmg = round(60 * 100 / 100 * 100 / (42 + 100)) = 42`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
+Seryn `PA 66`, `weaponPower 100`. Compact Soldier `PA Def 42`, `Speed 13` → evasion `floor(13/2) = 6`.
+`dmg = round(66 * 100 / 100 * 100 / (42 + 100)) = 46`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
 
 **Worked example 2 — Seryn attacks a Compact Soldier's back from 1 half-block higher:**
-Same damage 42. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
+Same damage 46. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
 
 **Worked example 3 — Emberwright's Fire ability (power 120) into a Compact Soldier with MA Def 24, Speed 13:**
 `MA 62`, `power 120`, `mdef 24` → `dmg = round(62 * 120 / 100 * 100 / (24 + 100)) = 60`. Fire is resisted
@@ -148,21 +148,21 @@ resets CT to 0 and clears job-scoped buffs.
 
 | Job | Role | Base stats (Lv1) | Growth per level (PA/MA/PAD/MAD/HP/MP/Spd) | Move | Jump | Equipment |
 |---|---|---|---|---|---|---|
-| **Ashblade** | Sword fighter, front line | PA 60 · MA 22 · PAD 55 · MAD 30 · HP 62 · MP 12 · Spd 12 | +4 / +1 / +4 / +2 / +9 / +2 / +1 | 5 | 3 | Sword, Axe, Knife, Shield, Heavy armor, Helm, Acc |
-| **Longshot** | Archer, ranged striker | PA 52 · MA 20 · PAD 44 · MAD 28 · HP 52 · MP 12 · Spd 16 | +3 / +1 / +3 / +2 / +7 / +2 / +2 | 5 | 3 | Bow, Knife, Crossbow, Light armor, Helm, Acc |
+| **Ashblade** | Sword fighter, front line | PA 66 · MA 22 · PAD 55 · MAD 30 · HP 62 · MP 12 · Spd 12 | +4 / +1 / +4 / +2 / +9 / +2 / +1 | 5 | 3 | Sword, Axe, Knife, Shield, Heavy armor, Helm, Acc |
+| **Longshot** | Archer, ranged striker | PA 66 · MA 20 · PAD 44 · MAD 28 · HP 52 · MP 12 · Spd 16 | +3 / +1 / +3 / +2 / +7 / +2 / +2 | 5 | 3 | Bow, Knife, Crossbow, Light armor, Helm, Acc |
 | **Hearthkeeper** | Healer / support | PA 34 · MA 58 · PAD 40 · MAD 52 · HP 46 · MP 40 · Spd 13 | +1 / +4 / +2 / +4 / +6 / +7 / +1 | 4 | 2 | Knife, Staff, Rod, Light armor, Helm, Acc |
 | **Emberwright** | Fire/element caster (the "ember" theme) | PA 36 · MA 62 · PAD 38 · MAD 48 · HP 44 · MP 44 · Spd 14 | +1 / +4 / +2 / +3 / +5 / +8 / +1 | 4 | 2 | Rod, Knife, Staff, Light armor, Helm, Acc |
-| **Silkcut** | Rogue / thief, flanker | PA 55 · MA 24 · PAD 46 · MAD 32 · HP 50 · MP 16 · Spd 20 | +4 / +1 / +3 / +2 / +7 / +3 / +3 | 6 | 4 | Knife, Sword, Bow, Light armor, Helm, Acc |
+| **Silkcut** | Rogue / thief, flanker | PA 66 · MA 24 · PAD 46 · MAD 32 · HP 50 · MP 16 · Spd 20 | +4 / +1 / +3 / +2 / +7 / +3 / +3 | 6 | 4 | Knife, Sword, Bow, Light armor, Helm, Acc |
 
 Stat ceilings at level 10 (base + 9 × growth):
 
 | Job | PA | MA | PAD | MAD | HP | MP | Spd |
 |---|---|---|---|---|---|---|---|
-| Ashblade | 96 | 31 | 91 | 48 | 143 | 30 | 21 |
+| Ashblade | 84 | 31 | 91 | 48 | 143 | 30 | 21 |
 | Longshot | 79 | 29 | 71 | 46 | 115 | 30 | 34 |
 | Hearthkeeper | 43 | 94 | 58 | 88 | 100 | 103 | 22 |
 | Emberwright | 45 | 98 | 56 | 75 | 89 | 116 | 23 |
-| Silkcut | 91 | 33 | 73 | 50 | 113 | 43 | 47 |
+| Silkcut | 84 | 33 | 73 | 50 | 113 | 43 | 47 |
 
 Starting party: **Seryn** (Ashblade, the hero) from the start. **Tomas** (Ashblade, player-controlled) and
 **Mother Heslop** (Emberwright, player-controlled) fight in B1 only; Tomas stays in town afterwards.
@@ -202,8 +202,8 @@ Support abilities (1 per job) are passive while equipped, no MP, no activation.
 | Twin Arrow | Active | 200 | 9 | 0 | 2–5 | 0 | 2 | 80 ×2 | Neutral | — | 0 | — | Fires two arrows at the same target; two independent rolls. |
 | Flare Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Fire | Burn 2 | 0 | — | Explodes on impact, area radius 1, may Burn. |
 | Frost Arrow | Active | 250 | 12 | 0 | 2–5 | 1 | 2 | 120 | Ice | Slow 2 | 0 | — | Explodes on impact, area radius 1, may Slow. |
-| Aimed Shot | Active | 400 | 20 | 0 | 3–7 | 0 | 2 | 175 | Neutral | — | 2.0 | — | Charged long shot at the weakest point: 175 power, always hits from behind or the side. |
-| Skyfall, Full Power | Active | 500 | 26 | 40 | 3–7 | 2 | 4 | 270 | Bolt | — | 0 | — | Longshot ultimate: delayed heavy strike from above at 270 power; ignores height and cover. |
+| Aimed Shot | Active | 400 | 20 | 0 | 3–7 | 0 | 2 | 160 | Neutral | — | 2.0 | — | Charged long shot at the weakest point: 160 power, always hits from behind or the side. |
+| Skyfall, Full Power | Active | 500 | 26 | 40 | 3–7 | 2 | 4 | 245 | Bolt | — | 0 | — | Longshot ultimate: delayed heavy strike from above at 245 power; ignores height and cover. |
 | Vanish Step | Active | 300 | 8 | 0 | 0 | 0 | 0 | 0 | Neutral | Haste 3 | 0 | — | Teleport up to 4 tiles to any visible empty tile and gain Haste 3. |
 | Cover Fire | Reaction | 200 | 0 | 0 | 2–6 | 0 | 2 | 70 | Neutral | — | 0 | — | When an ally within 6 tiles is hit, shoot the attacker for 70 power. Once per turn. |
 | Hawk Eye | Support | 250 | 0 | 0 | 0 | 0 | 0 | — | — | — | 0 | — | While equipped: +15 to this unit's hit chance with bows, and ignores 5 of the target's evasion. |
@@ -390,40 +390,41 @@ nuke that also destroys terrain objects in radius 3.
 Formula (§3) applied against the two reference enemies — B1 **Compact Soldier** (HP 140, PAD 42, MAD 24)
 and B3 **Cinder Knight** (HP 160, PAD 65, MAD 14). "Basic" = weapon attack with the job's starting
 weapon power (fighters 100, Hearthkeeper staff 80, Emberwright rod 90). "First ability" = the job's
-highest-power attack ability (Ashblade Blade Rush 150, Longshot Aimed Shot 135, Silkcut Assassin's Hour
-160, Hearthkeeper Smite 90, Emberwright Ember Bolt 160). "Ultimate" = Skyfall (Ashblade 230), Skyfall
-Full Power (Longshot 220), Assassin's Hour ultimate strike (Silkcut 245); Hearthkeeper has no damage
-ultimate; Emberwright Emberfall 340. Physical abilities land on enemy PA Def, magic on MA Def.
+highest-power attack ability (Ashblade Blade Rush 150, Longshot Aimed Shot 160, Silkcut Assassin's Hour
+160, Hearthkeeper Smite 140, Emberwright Ember Bolt 160). "Ultimate" = Skyfall (Ashblade 230), Skyfall
+Full Power (Longshot 245), Hour of Reckoning (Silkcut 245); Hearthkeeper has no damage
+ultimate; Emberwright Emberfall 320. Physical abilities land on enemy PA Def, magic on MA Def.
 
 Target bands: fighters' basic = 25–40% of equal-level enemy max HP; first ability = 1.3–1.7× basic
-(casters 1.7–1.9×, since their basics are weak); 400+ JP abilities = 2.0–2.5× basic (casters scale
-higher — Emberwright's power lives in spells, not weapons). All rows below verified with `python3`.
+(casters 1.7–1.9×, since their basics are weak); 400+ JP abilities = 2.0–2.5× basic (Emberwright scales
+higher — 3.4–3.8×, since its power lives in spells, not weapons). All rows below verified with `python3`.
 
 | Job | Lv | Enemy | Basic | % HP | First ability | % HP | Ratio | Ultimate | % HP | Ratio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Ashblade | 1 | Soldier | 42 | 30.0% | 63 | 45.0% | 1.50 | 97 | 69.3% | 2.31 |
-| Ashblade | 1 | Cinder | 36 | 22.5% | 55 | 34.4% | 1.53 | 84 | 52.5% | 2.33 |
-| Ashblade | 5 | Soldier | 48 | 34.3% | 72 | 51.4% | 1.50 | 110 | 78.6% | 2.29 |
-| Ashblade | 5 | Cinder | 41 | 25.6% | 62 | 38.8% | 1.51 | 95 | 59.4% | 2.32 |
-| Longshot | 1 | Soldier | 37 | 26.4% | 49 | 35.0% | 1.32 | 81 | 57.9% | 2.19 |
-| Longshot | 1 | Cinder | 32 | 20.0% | 43 | 26.9% | 1.34 | 69 | 43.1% | 2.16 |
-| Longshot | 5 | Soldier | 41 | 29.3% | 55 | 39.3% | 1.34 | 90 | 64.3% | 2.20 |
-| Longshot | 5 | Cinder | 35 | 21.9% | 47 | 29.4% | 1.34 | 77 | 48.1% | 2.20 |
-| Silkcut | 1 | Soldier | 39 | 27.9% | 62 | 44.3% | 1.59 | 95 | 67.9% | 2.44 |
-| Silkcut | 1 | Cinder | 33 | 20.6% | 53 | 33.1% | 1.61 | 82 | 51.2% | 2.48 |
-| Silkcut | 5 | Soldier | 44 | 31.4% | 71 | 50.7% | 1.61 | 109 | 77.9% | 2.48 |
-| Silkcut | 5 | Cinder | 38 | 23.8% | 61 | 38.1% | 1.61 | 94 | 58.8% | 2.47 |
-| Hearthkeeper | 1 | Soldier | 37 | 26.4% | 42 | 30.0% | 1.14 | — | — | — |
-| Hearthkeeper | 1 | Cinder | 41 | 25.6% | 46 | 28.8% | 1.12 | — | — | — |
-| Hearthkeeper | 5 | Soldier | 43 | 30.7% | 48 | 34.3% | 1.12 | — | — | — |
-| Hearthkeeper | 5 | Cinder | 46 | 28.8% | 52 | 32.5% | 1.13 | — | — | — |
-| Emberwright | 1 | Soldier | 45 | 32.1% | 80 | 57.1% | 1.78 | 170 | 121.4% | 3.78 |
-| Emberwright | 1 | Cinder | 49 | 30.6% | 87 | 54.4% | 1.78 | 185 | 115.6% | 3.78 |
-| Emberwright | 5 | Soldier | 51 | 36.4% | 90 | 64.3% | 1.76 | 192 | 137.1% | 3.76 |
-| Emberwright | 5 | Cinder | 55 | 34.4% | 98 | 61.2% | 1.78 | 209 | 130.6% | 3.80 |
+| Ashblade | 1 | Soldier | 46 | 32.9% | 70 | 50.0% | 1.52 | 107 | 76.4% | 2.33 |
+| Ashblade | 1 | Cinder | 40 | 25.0% | 60 | 37.5% | 1.50 | 92 | 57.5% | 2.30 |
+| Ashblade | 5 | Soldier | 52 | 37.1% | 78 | 55.7% | 1.50 | 120 | 85.7% | 2.31 |
+| Ashblade | 5 | Cinder | 45 | 28.1% | 67 | 41.9% | 1.49 | 103 | 64.4% | 2.29 |
+| Longshot | 1 | Soldier | 46 | 32.9% | 74 | 52.9% | 1.61 | 114 | 81.4% | 2.48 |
+| Longshot | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.60 | 98 | 61.2% | 2.45 |
+| Longshot | 5 | Soldier | 51 | 36.4% | 81 | 57.9% | 1.59 | 124 | 88.6% | 2.43 |
+| Longshot | 5 | Cinder | 44 | 27.5% | 70 | 43.8% | 1.59 | 107 | 66.9% | 2.43 |
+| Silkcut | 1 | Soldier | 46 | 32.9% | 74 | 52.9% | 1.61 | 114 | 81.4% | 2.48 |
+| Silkcut | 1 | Cinder | 40 | 25.0% | 64 | 40.0% | 1.60 | 98 | 61.2% | 2.45 |
+| Silkcut | 5 | Soldier | 52 | 37.1% | 83 | 59.3% | 1.60 | 128 | 91.4% | 2.46 |
+| Silkcut | 5 | Cinder | 45 | 28.1% | 72 | 45.0% | 1.60 | 110 | 68.8% | 2.44 |
+| Hearthkeeper | 1 | Soldier | 37 | 26.4% | 65 | 46.4% | 1.76 | — | — | — |
+| Hearthkeeper | 1 | Cinder | 41 | 25.6% | 71 | 44.4% | 1.73 | — | — | — |
+| Hearthkeeper | 5 | Soldier | 43 | 30.7% | 75 | 53.6% | 1.74 | — | — | — |
+| Hearthkeeper | 5 | Cinder | 46 | 28.8% | 81 | 50.6% | 1.76 | — | — | — |
+| Emberwright | 1 | Soldier | 45 | 32.1% | 80 | 57.1% | 1.78 | 160 | 114.3% | 3.56 |
+| Emberwright | 1 | Cinder | 49 | 30.6% | 87 | 54.4% | 1.78 | 174 | 108.8% | 3.55 |
+| Emberwright | 5 | Soldier | 51 | 36.4% | 90 | 64.3% | 1.76 | 181 | 129.3% | 3.55 |
+| Emberwright | 5 | Cinder | 55 | 34.4% | 98 | 61.2% | 1.78 | 196 | 122.5% | 3.56 |
 
 All rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
-jobs use PA against enemy PA Def. Weapon powers were tuned to place basics at 25–40% of equal-level HP.
+jobs use PA against enemy PA Def. Fighter PA bases (66) were tuned to place basics at 25–40% of
+equal-level HP at weapon power 100.
 Casters' ratios run high because their weapons are weak (staff 80, rod 90) — their power lives in spells,
 which is intended.
 
