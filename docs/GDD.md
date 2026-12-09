@@ -116,11 +116,11 @@ hit  = clamp(hit, 20, 97)                  %
 | Attacker `H` lower than target | −5 per half-block, max −15 |
 | Critical hit | +0 (crits use their own roll, see below) |
 
-**Worked example 1 — Hero (sword) attacks a bandit from the side, level parity:**
-Hero `PA 62`, `weaponPower 100` → `base 62`. Bandit `PA Def 24` →
-`mitig = 62 * 24/124 = 12.0`. `dmg = round(62 − 12) = 50`. Hit: `90 − 12 (bandit Speed) + 0 (side) + 0 (same H) = 78%`.
+**Worked example 1 — Seryn (sword) attacks a Compact Soldier from the side, level parity:**
+Seryn `PA 62`, `weaponPower 100` → `base 62`. Compact Soldier `PA Def 24` →
+`mitig = 62 * 24/124 = 12.0`. `dmg = round(62 − 12) = 50`. Hit: `90 − 12 (Compact Soldier Speed) + 0 (side) + 0 (same H) = 78%`.
 
-**Worked example 2 — Hero attacks a bandit's back from 1 half-block higher:**
+**Worked example 2 — Seryn attacks a Compact Soldier's back from 1 half-block higher:**
 Same damage 50. Hit: `90 − 12 + 20 (back) + 5 (height) = 103` → clamped to **97%**.
 
 **Worked example 3 — Caster's Fire ability (power 120) into a Compact Soldier with MA Def 10:**
@@ -179,8 +179,11 @@ Stat ceilings at level 10 (base + 9 × growth):
 | Emberwright | 45 | 98 | 56 | 75 | 89 | 116 | 23 |
 | Silkcut | 91 | 33 | 73 | 50 | 113 | 43 | 47 |
 
-Starting party: **Hero** = Ashblade. **Recruit 1**, **Recruit 2**, **Recruit 3** join after B1, B3 and B5
-respectively with the job assigned in STORY.md; if unspecified, use Hearthkeeper, Emberwright, Silkcut.
+Starting party: **Seryn** (Ashblade, the hero) from the start. **Tomas** (Ashblade, player-controlled) and
+**Mother Heslop** (Emberwright, player-controlled) fight in B1 only; Tomas stays in town afterwards.
+**Kestrel** (Longshot) joins after B1. **Marrow** (Hearthkeeper) joins after B2. **Ash** (Emberwright)
+joins after B3. **Vess** (Silkcut) joins before B4. Mother Heslop knows one charged spell, `Hearth Flare`:
+Charge 30, Rng 1–5, Power 100, Fire — she casts it for tutorial step T7.
 ## 5. Abilities
 
 Columns: **JP** = JP cost to learn · **MP** = MP cost per use · **Charge** = charge time in ticks
@@ -484,7 +487,7 @@ status = fresh: 0 EXP, 0 JP, level = tavernLevelTable value, full HP/MP
 ```
 
 Buying a recruit adds them to the party roster (max 6 in a battle, unlimited in the roster). Story recruits
-(Recruit 1/2/3) are NOT bought — they join by script and cost no marks.
+(Kestrel, Marrow, Ash and Vess) are NOT bought — they join by script and cost no marks.
 
 ## 11. Tutorial (battle B1, guided)
 
@@ -493,15 +496,15 @@ condition** (the check that advances the tutorial). Steps run in order; a step c
 
 | # | Step | Player instruction | Trigger | Complete condition |
 |---|---|---|---|---|
-| T1 | Select a unit | "Select the Hero." | Any click/tap on a friendly unit | That unit is selected (its move range is drawn) |
+| T1 | Select a unit | "Select Seryn." | Any click/tap on a friendly unit | That unit is selected (its move range is drawn) |
 | T2 | Move | "Move onto the highlighted tile." | Unit selected | Unit's position equals the highlighted tile, OR the unit has used its move |
 | T3 | Height and jump | "Climb the ledge to reach higher ground." | Unit is adjacent to a tile with `H` higher than its own | Unit's `H` is ≥ the ledge tile's `H`, and it is standing on it |
-| T4 | Attack | "Attack the bandit." | Enemy within the unit's weapon range and line of sight | An attack was declared on any enemy (resolution is automatic) |
-| T5 | Facing and back attack | "Circle behind the bandit and strike its back." | Unit is in a tile orthogonally opposite the enemy's facing | A hit landed while the defender's facing gave +20 (back) |
+| T4 | Attack | "Attack the Compact Soldier." | Enemy within the unit's weapon range and line of sight | An attack was declared on any enemy (resolution is automatic) |
+| T5 | Facing and back attack | "Circle behind the Compact Soldier and strike its back." | Unit is in a tile orthogonally opposite the enemy's facing | A hit landed while the defender's facing gave +20 (back) |
 | T6 | Turn order | "Watch the turn-order strip." | T5 completed | The strip has been visible for 3 seconds, OR the player has advanced the turn once |
-| T7 | Ability with charge time | "Cast Ember Bolt on the bandit." | Emberwright is in the party and within range | The spell has resolved (delayed or instant) |
+| T7 | Ability with charge time | "Cast Hearth Flare on the Compact Soldier." | Mother Heslop is in the party and within range | `Hearth Flare` has resolved (Charge 30, Rng 1–5, Power 100, Fire) |
 | T8 | Wait and set facing | "End your turn with Wait and choose a facing." | Any unit's turn | A Wait was chosen AND a facing was picked; the unit's facing changed |
-| T9 | Finish | "Defeat the remaining bandits." | T1–T8 complete | All enemies in B1 are KO'd or Down |
+| T9 | Finish | "Defeat the remaining Compact Soldiers." | T1–T8 complete | All enemies in B1 are KO'd or Down |
 
 Tutorial rules: the UI dims everything outside the highlighted tile(s); the instruction box is not
 dismissable; the player cannot lose B1 during T1–T8 (any KO'd tutorial unit is auto-revived at 30% HP at
@@ -518,11 +521,11 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 |---|---|
 | Map | **12×12** |
 | Terrain | Flat village road (H 0) with one 2-half-block stone ledge at `4,5`–`6,5`; 3 haystacks as obstacles at `2,8`, `8,3`, `9,9`; shallow water 1 tile at `10,6`. |
-| Party start | Hero at `1,6`. Emberwright at `1,7` (joins for T7 only, scripted). |
+| Party start | Seryn `1,6`; Tomas `1,7`; Mother Heslop `0,6`. |
 | Enemies | 3× Compact Soldier Lv1 at `8,4`, `9,6`, `7,9`. |
 | Objective | Defeat all (guided, §11). |
-| Reward | 300  marks, 120 EXP, 60 JP. |
-| After | **Recruit 1 joins** (scripted, Hearthkeeper). Town hub unlocks. |
+| Reward | 300 marks, 120 EXP, 60 JP. |
+| After | **Kestrel joins** (Longshot). Tomas and Mother Heslop leave the party. Town hub unlocks. |
 
 ### B2 — Forest ravine (mossy ravine, noon, god-rays)
 
@@ -530,11 +533,11 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 |---|---|
 | Map | **13×13** |
 | Terrain | A ravine trench of depth 3 half-blocks running `y = 6` across `x = 2..10` (walls on both sides, crossable only at `x = 2` and `x = 10` where the slope is 1). Mossy ground H 0–2 elsewhere. 6 tree obstacles. |
-| Party start | Hero `1,2`; Recruit 1 `0,3`; all remaining party at `0,1`–`1,4`. |
+| Party start | Seryn `1,2`; Kestrel `0,3`; all remaining party at `0,1`–`1,4`. |
 | Enemies | 2× Compact Soldier Lv3 (`4,8`, `8,8`), 2× Compact Crossbow Lv3 (`3,10`, `9,10`), 1× Emberwolf Lv4 (`6,11`), 1× Moss Toad Lv3 (`6,3`). |
 | Objective | Defeat all enemies. |
-| Reward | 700  marks, 300 EXP, 150 JP. |
-| After | Shop stock stage 2. No recruit. |
+| Reward | 700 marks, 300 EXP, 150 JP. |
+| After | Shop stock stage 2. **Marrow joins** (Hearthkeeper). |
 
 ### B3 — River crossing (river ford + bridge, dusk)
 
@@ -542,11 +545,11 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 |---|---|
 | Map | **14×14** |
 | Terrain | River runs `x = 6..7` top to bottom: deep water (blocked) except a **bridge** at `y = 4..5` and a **ford** at `y = 10..11` (shallow water, cost 3). West bank H 1, east bank H 2. 4 rock obstacles. |
-| Party start | Hero `1,7`; Recruit 1 `0,8`; party spread `0,6`–`1,9`. **Guest** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
+| Party start | Seryn `1,7`; Kestrel `0,7`; Marrow `0,8`; party spread `0,6`–`1,9`. **Guest: Wren** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
 | Enemies | 3× Compact Soldier Lv4 (`10,3`, `11,7`, `10,11`), 2× Compact Crossbow Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,7`), 1× Compact War-priest Lv4 (`12,8`). |
 | Objective | **Protect the Guest** — lose if the Guest is KO'd. Defeat all enemies to win. The Guest may move 3 tiles per turn toward the east bank exit at `13,7`; reaching it wins immediately if all enemies are also defeated. |
-| Reward | 1,100  marks, 520 EXP, 260 JP. |
-| After | **Recruit 2 joins** (scripted, Emberwright). Shop stock stage 3. |
+| Reward | 1,100 marks, 520 EXP, 260 JP. |
+| After | **Ash joins** (Emberwright). Shop stock stage 3. |
 
 ### B4 — Ruined chapel (ruins at night, torches, fireflies)
 
@@ -554,11 +557,11 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 |---|---|
 | Map | **15×15** |
 | Terrain | Chapel floor H 0 inside walls `x = 3..11`, `y = 2..12` with 3 broken-wall gaps. Rubble (cost 2) at 8 scattered tiles. 4 torch tiles that emit light and take out 1 obstacle each if attacked (HP 20). 2 shallow puddles. Leader's dais at `7,3`–`8,3`, H 2. |
-| Party start | Hero `7,13`; Recruit 1 `6,14`; Recruit 2 `8,14`; party spread `5,13`–`9,14`. |
-| Enemies | **Leader: Compact War-priest Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Compact Crossbow Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
-| Objective | **Defeat the leader** — the battle ends the moment the Compact War-priest is KO'd, regardless of escorts. |
-| Reward | 1,800  marks, 900 EXP, 450 JP. |
-| After | Shop stock stage 4. No recruit. |
+| Party start | Seryn `7,13`; Kestrel `6,14`; Marrow `8,14`; Ash `5,13`; Vess `9,13`. |
+| Enemies | **Leader: Sister Ilyra, Compact War-priest Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Compact Crossbow Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
+| Objective | **Defeat the leader** — the battle ends the moment Sister Ilyra is KO'd, regardless of escorts. |
+| Reward | 1,800 marks, 900 EXP, 450 JP. |
+| After | Shop stock stage 4. No join. |
 
 ### B5 — Ember gate (burning fortress gate, firelight)
 
@@ -566,11 +569,12 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 |---|---|
 | Map | **16×16** |
 | Terrain | Gate plaza H 0. Lava tiles (enter = Burn) in a band `y = 12..13` at `x = 3..5` and `x = 10..12`. Two raised flanks H 3 at `x = 0..2` and `x = 13..15`, `y = 4..11`, reachable only by 2-step ramps at `0,8` and `15,8`. The gate itself `7,0`–`8,0` is an obstacle wall; the boss stands at `7,2`–`8,2` on an H 2 dais. 6 pillar obstacles. |
-| Party start | Hero `7,15`; Recruit 1 `6,15`; Recruit 2 `8,15`; Recruit 3 `9,15`; party spread `5,14`–`10,15`. |
-| Enemies | Boss **Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Compact Soldier Lv7 (`7,10`, `7,11`). |
+| Party start | Seryn `7,15`; Kestrel `6,15`; Marrow `8,15`; Ash `9,15`; Vess `5,15`. |
+| Enemies | Boss **the Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Compact Soldier Lv7 (`7,10`, `7,11`). |
+| Pre-battle | **Commander Draven** appears in the scene before B5 and then leaves. He does not fight. |
 | Objective | Defeat the boss. Escorts may live or die. Losing all party members loses the battle. |
-| Reward | 3,000  marks, 1,600 EXP, 800 JP, boss drop 600  marks. |
-| After | **Recruit 3 joins** (scripted, Silkcut). Chapter 1 ends. |
+| Reward | 3,000 marks, 1,600 EXP, 800 JP, boss drop 600 marks. |
+| After | Chapter 1 ends. No join. |
 
 **Party cap.** 6 units may be deployed per battle. Roster is unlimited. If the roster exceeds 6, the
 player chooses the deployment set in the pre-battle screen.
