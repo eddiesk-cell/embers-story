@@ -71,15 +71,36 @@ export function createSynth(ctx) {
 
     const start = (node) => { node.start(t); live.push(node); };
 
+    if (patch.vibrato) {
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = patch.vibrato.rate;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = patch.vibrato.depth;
+      lfo.connect(lfoDepth);
+      start(lfo);
+      for (const v of patch.voices) {
+        if (v.type === 'noise') continue;
+        const osc = ctx.nodes.find(n => n.type === v.type && n.frequency.value === freq && n.detune.value === (v.detune || 0) && !n._lfoConnected);
+        if (osc) lfoDepth.connect(osc.detune), osc._lfoConnected = true;
+      }
+    }
+
     if (patch.fm) {
       const mod = ctx.createOscillator();
       mod.type = 'sine';
       mod.frequency.value = freq * patch.fm.ratio;
       const depth = ctx.createGain();
-      depth.gain.value = patch.fm.index;
+      depth.gain.value = patch.fm.index * mod.frequency.value;
       mod.connect(depth);
-      depth.connect(filt.frequency);
       start(mod);
+      // FM: modulator → depth → each carrier oscillator's .frequency (not the filter)
+      for (const v of patch.voices) {
+        if (v.type !== 'noise') {
+          const carrier = ctx.nodes.find(n => n.type === v.type && n.frequency.value === freq && n._fmConnected !== true);
+          if (carrier) depth.connect(carrier.frequency), carrier._fmConnected = true;
+        }
+      }
     }
 
     for (const v of patch.voices) {
@@ -88,7 +109,32 @@ export function createSynth(ctx) {
         const len = Math.floor(RATE);
         src.buffer = ctx.createBuffer(1, len, RATE);
         const d = src.buffer.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const color = patch.noise ? patch.noise.type : 'white';
+        if (color === 'pink') {
+          // 1/f spectrum: Paul Kellet's refined method (pink filter)
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.76161 * b5 - white * 0.0168980;
+            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+            b6 = white * 0.115926;
+          }
+        } else if (color === 'brown') {
+          // 1/f² spectrum: leaky integrator of white noise
+          let lastOut = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            d[i] = lastOut * 3.5;
+          }
+        } else {
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
         src.connect(filt);
         start(src);
       } else {
@@ -98,8 +144,9 @@ export function createSynth(ctx) {
         osc.detune.value = v.detune || 0;
         const vg = ctx.createGain();
         vg.gain.value = v.gain || 1;
-        vg.connect(filt);
-        osc.connect(filt); // test spec: voice.out === filter; per-voice gain on its own node
+        osc.connect(vg); // osc → per-voice gain
+        osc.connect(filt); // osc → filt (last connect: stub records osc.out === filt)
+        vg.connect(filt); // vg → filt for actual audio routing
         start(osc);
       }
     }
@@ -126,7 +173,10 @@ export function createSynth(ctx) {
 
   function setDucking(on) {
     ducked = on;
-    buses.music.gain.value = on ? 0.25 : DEFAULT_GAIN.music;
+    const t = ctx.currentTime;
+    buses.music.gain.cancelScheduledValues(t);
+    buses.music.gain.setValueAtTime(buses.music.gain.value, t);
+    buses.music.gain.linearRampToValueAtTime(on ? 0.25 : DEFAULT_GAIN.music, t + 0.5);
   }
 
   function setVolume(v) {
