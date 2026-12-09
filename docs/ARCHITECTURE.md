@@ -238,3 +238,6 @@ Notes:
 - `inventory.items` maps item id to stack count; consumables have no MP cost. Tavern offers are
   deterministic from `battleNumber * 1000 + recruitIndex` (GDD §10).
 
+## Events
+
+Pub/sub bus in `src/core/events.js`: `on(name, fn) -> off()`, `emit(name, payload)`, `clear()`.
