@@ -130,6 +130,7 @@ export function createPostfx(renderer, scene, camera) {
 
   const blurH = new ShaderPass(BlurShader);
   const blurV = new ShaderPass(BlurShader);
+  blurV.uniforms.uDir.value.set(0, 1);
   composer.addPass(blurH);
   composer.addPass(blurV);
 
