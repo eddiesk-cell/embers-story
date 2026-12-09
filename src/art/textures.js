@@ -116,7 +116,7 @@ function toTexture(c) {
 // Each recipe: (g, w, h, rng, variant) draws the TOP face; sides drawn separately, darker.
 
 function drawGrass(g, w, h, rng, variant) {
-  const noise = valueNoise(w, h, variant, 8);
+  const noise = valueNoise(w, h, hash(1, variant, 100), 8);
   noiseBase(g, w, h, noise, 8, variant, PALETTE['grass-mid'], PALETTE['grass-dark'], PALETTE['grass-light'], 0.14, 0.4, 0.6);
   const blades = 3 + rng.int(4);
   for (let i = 0; i < blades; i++) {
@@ -138,7 +138,7 @@ function grassSide(g, w, h, rng) {
 }
 
 function drawDirt(g, w, h, rng, variant) {
-  const noise = valueNoise(w, h, variant, 6);
+  const noise = valueNoise(w, h, hash(2, variant, 100), 6);
   noiseBase(g, w, h, noise, 6, variant, PALETTE['dirt-mid'], PALETTE['dirt-dark'], PALETTE['dirt-light'], 0.10, 0.4, 0.6);
   const clusters = 2 + rng.int(3);
   for (let i = 0; i < clusters; i++) {
@@ -153,7 +153,7 @@ function drawDirt(g, w, h, rng, variant) {
 }
 
 function drawStone(g, w, h, rng, variant) {
-  const noise = valueNoise(w, h, variant, 5);
+  const noise = valueNoise(w, h, hash(3, variant, 100), 5);
   noiseBase(g, w, h, noise, 5, variant, PALETTE['stone-mid'], desatHex(PALETTE['slate'], 0), PALETTE['stone-light'], 0.12, 0.4, 0.6);
   const cracks = 3 + rng.int(3);
   for (let i = 0; i < cracks; i++) crack(g, rng, w, h, PALETTE.ink, 4 + rng.int(5), 0.7);
@@ -178,7 +178,7 @@ function stoneSide(g, w, h) {
 
 function drawMoss(g, w, h, rng, variant) {
   drawGrass(g, w, h, rng, variant);
-  const noise = valueNoise(w, h, variant + 7, 6);
+  const noise = valueNoise(w, h, hash(4, variant, 100), 6);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (noise[y * w + x] > 0.55) px(g, PALETTE['moss-mid'], x, y, 1);
@@ -190,7 +190,7 @@ function drawMoss(g, w, h, rng, variant) {
 }
 
 function drawSand(g, w, h, rng, variant) {
-  const noise = valueNoise(w, h, variant, 10);
+  const noise = valueNoise(w, h, hash(5, variant, 100), 10);
   noiseBase(g, w, h, noise, 10, variant, PALETTE['sand-mid'], PALETTE['sand-dark'], PALETTE['sand-light'], 0.08, 0.4, 0.6);
   // 4-8 ripple arcs: 1 px sand-dark curves 5-9 px wide, alpha 0.5, spaced 6-8 px
   const arcs = 4 + rng.int(5);
@@ -215,7 +215,7 @@ function sandSide(g, w, h) {
 }
 
 function drawWood(g, w, h, rng, variant) {
-  const noise = valueNoise(w, h, variant, 6);
+  const noise = valueNoise(w, h, hash(6, variant, 100), 6);
   noiseBase(g, w, h, noise, 6, variant, PALETTE['wood-mid'], PALETTE['wood-dark'], PALETTE['wood-light'], 0.08, 0.4, 0.6);
   // 4 horizontal planks of 8 px, gaps 1 px (wood-dark)
   for (let p = 0; p < 4; p++) {
@@ -232,7 +232,7 @@ function drawWood(g, w, h, rng, variant) {
 }
 
 function drawWater(g, w, h, rng, t) {
-  const noise = valueNoise(w, h, 1, 6);
+  const noise = valueNoise(w, h, hash(7, Math.round(t * 10), 100), 6);
   // noise offset by time: scroll x by t*2 px, wrap
   const off = Math.round(t * 2);
   const base = rgb(PALETTE['water-mid']);
@@ -264,7 +264,7 @@ function drawWater(g, w, h, rng, t) {
 }
 
 function drawLava(g, w, h, rng, t) {
-  const noise = valueNoise(w, h, 2, 7);
+  const noise = valueNoise(w, h, hash(8, Math.round(t * 10), 100), 7);
   const off = Math.round(t * 1.5);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -307,7 +307,19 @@ function drawRoof(g, w, h, rng, variant) {
   }
   g.globalAlpha = 0.5; g.fillStyle = PALETTE['blue-light']; g.fillRect(0, 0, w, 1); g.globalAlpha = 1;
   bakeAO(g, w, h);
-  void variant;
+  // vary roof pattern by variant: offset scallop rows
+  if (variant > 0) {
+    g.fillStyle = mulHex(col, 0.9);
+    for (let r = 0; r < 4; r++) {
+      const y0 = r * 8;
+      for (let sx = 0; sx < w; sx += 4) {
+        for (let k = 0; k < 6; k++) {
+          const dx = Math.round(Math.sin(((k + variant) / 7) * Math.PI));
+          px(g, mulHex(col, 0.95), sx + dx, y0 + k, 1);
+        }
+      }
+    }
+  }
 }
 
 const RECIPES = {
@@ -323,7 +335,7 @@ const RECIPES = {
 };
 
 // --- public API ------------------------------------------------------------
-// ART §2: 4 variants per material, seed = variant (0..3). mapId drives the grade tint bias.
+// ART §2: 4 variants per material, seed = (kind, variant, mapId). mapId drives the grade tint bias.
 const cache = new Map();
 const animated = new Set();
 
@@ -334,31 +346,64 @@ const GRADE_BIAS = {
 export function terrainTexture(kind, mapId = '') {
   const k = String(kind).toLowerCase();
   const map = String(mapId || '').toLowerCase();
-  // mapId drives per-tile brightness jitter and the dominant-terrain bias (ART §1 palette bias).
-  const seed = hash(k.length, map.length, GRADE_BIAS[map] === k ? 1 : 0);
-  const key = `${k}:${map}:${seed}`;
-  if (cache.has(key)) return cache.get(key);
   const recipe = RECIPES[k];
   if (!recipe) return terrainTexture('dirt', mapId);
-  const variant = seed & 3;
-  const rng = makeRngLike(hash(k.length, variant + 1, 99));
-  const { c, g } = makeCanvas(32, 32);
-  recipe.draw(g, 32, 32, rng, variant);
-  // per-map grade: multiply the whole face by the grade tint (ART §1 grade is the tint multiplier)
-  const gr = grade(map);
-  if (gr.tint !== '#ffffff') {
-    g.globalCompositeOperation = 'multiply';
-    g.globalAlpha = 0.25;
-    g.fillStyle = gr.tint;
-    g.fillRect(0, 0, 32, 32);
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = 'source-over';
+  
+  // Generate all 4 variants for this kind/map combination
+  const textures = [];
+  for (let variant = 0; variant < 4; variant++) {
+    // Seed by (kind, variant, mapId) so all random placements differ clearly
+    const seed = hash(k.charCodeAt(0), variant, map.charCodeAt(0) || 0);
+    const key = `${k}:${map}:${variant}`;
+    
+    if (cache.has(key)) {
+      textures.push(cache.get(key));
+      continue;
+    }
+    
+    const rng = makeRngLike(seed);
+    const { c, g } = makeCanvas(32, 32);
+    recipe.draw(g, 32, 32, rng, variant);
+    
+    // per-map grade: multiply the whole face by the grade tint (ART §1 grade is the tint multiplier)
+    const gr = grade(map);
+    if (gr.tint !== '#ffffff') {
+      g.globalCompositeOperation = 'multiply';
+      g.globalAlpha = 0.25;
+      g.fillStyle = gr.tint;
+      g.fillRect(0, 0, 32, 32);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+    }
+    
+    const tex = toTexture(c);
+    tex.__kind = k;
+    tex.__variant = variant;
+    cache.set(key, tex);
+    textures.push(tex);
+    if (k === 'water' || k === 'lava') animated.add(tex);
   }
-  const tex = toTexture(c);
-  tex.__kind = k;
-  cache.set(key, tex);
-  if (k === 'water' || k === 'lava') animated.add(tex);
-  return tex;
+  
+  // Return variant 0 by default (for backward compatibility)
+  return textures[0];
+}
+
+// Get all 4 variants for a kind/map combination
+export function terrainTextureVariants(kind, mapId = '') {
+  const k = String(kind).toLowerCase();
+  const map = String(mapId || '').toLowerCase();
+  const recipe = RECIPES[k];
+  if (!recipe) return [];
+  
+  // Ensure all variants are generated
+  terrainTexture(kind, mapId);
+  
+  const variants = [];
+  for (let variant = 0; variant < 4; variant++) {
+    const key = `${k}:${map}:${variant}`;
+    if (cache.has(key)) variants.push(cache.get(key));
+  }
+  return variants;
 }
 
 export function propTexture(kind) {
@@ -371,17 +416,35 @@ export function propTexture(kind) {
 }
 
 // --- prop billboards (ART §2 "Props": 1 px ink outline, 4-tone shading) ----
+// Contact shadow: 0.35 alpha ellipse under the prop (16x8 px centered at bottom)
+function contactShadow(g, cx, cy) {
+  g.globalAlpha = 0.35;
+  g.fillStyle = PALETTE.ink;
+  for (let y = -4; y <= 4; y++) {
+    for (let x = -8; x <= 8; x++) {
+      if ((x / 8) ** 2 + (y / 4) ** 2 <= 1) px(g, PALETTE.ink, cx + x, cy + y, 0.35);
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+function outline1px(g, x, y, w, h, col) {
+  g.fillStyle = PALETTE['ink'];
+  g.fillRect(x - 1, y, w + 2, 1);
+  g.fillRect(x - 1, y + h, w + 2, 1);
+  g.fillRect(x, y - 1, 1, h + 2);
+  g.fillRect(x + w, y - 1, 1, h + 2);
+  g.fillStyle = col;
+  g.fillRect(x, y, w, h);
+}
+
 function drawProp(kind) {
   const { c, g } = makeCanvas(32, 48);
   const rng = makeRngLike(hash(kind.length, 7, 5));
-  const outline = (x, y, w, h, col) => {
-    g.fillStyle = PALETTE.black;
-    g.fillRect(x - 1, y, w + 2, 1); g.fillRect(x - 1, y + h, w + 2, 1);
-    g.fillRect(x, y - 1, 1, h + 2); g.fillRect(x + w, y - 1, 1, h + 2);
-    g.fillStyle = col; g.fillRect(x, y, w, h);
-  };
+
   if (kind === 'tree') {
-    outline(13, 28, 6, 18, PALETTE['wood-dark']);
+    contactShadow(g, 16, 46);
+    outline1px(g, 13, 28, 6, 18, PALETTE['wood-dark']);
     for (let i = 0; i < 3; i++) px(g, PALETTE['wood-mid'], 14 + i * 2, 30 + rng.int(12), 1);
     const blobs = [[16, 20, 12], [10, 24, 10], [22, 24, 10]];
     for (const [cx, cy, r] of blobs) {
@@ -397,15 +460,30 @@ function drawProp(kind) {
     }
     for (let i = 0; i < 5; i++) px(g, PALETTE.ink, 8 + rng.int(16), 16 + rng.int(16), 1);
     for (let i = 0; i < 4; i++) px(g, PALETTE['grass-light'], 8 + rng.int(16), 46 + rng.int(2), 1);
+  } else if (kind === 'dead-tree') {
+    contactShadow(g, 16, 46);
+    outline1px(g, 14, 20, 4, 26, PALETTE['wood-dark']);
+    for (let i = 0; i < 2; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
+    const branches = [[18, 24, 4], [12, 28, 3], [17, 32, 5]];
+    for (const [bx, by, len] of branches) {
+      for (let i = 0; i < len; i++) px(g, PALETTE['wood-dark'], bx + i, by + (i % 2 === 0 ? 0 : 1), 1);
+    }
+    for (let i = 0; i < 3; i++) px(g, PALETTE.ink, 14 + rng.int(4), 26 + rng.int(12), 1);
   } else if (kind === 'rock') {
+    contactShadow(g, 16, 46);
     for (let y = -6; y <= 6; y++) for (let x = -10; x <= 10; x++) {
       if ((x / 10) ** 2 + (y / 6) ** 2 > 1) continue;
       px(g, y < -2 ? PALETTE['stone-light'] : PALETTE['stone-mid'], 16 + x, 32 + y, 1);
     }
+    g.globalAlpha = 0.8; g.fillStyle = PALETTE['ink'];
+    g.fillRect(6, 26, 20, 1); g.fillRect(6, 38, 20, 1);
+    g.fillRect(6, 26, 1, 12); g.fillRect(25, 26, 1, 12);
+    g.globalAlpha = 1;
     crack(g, rng, 32, 48, PALETTE.ink, 6, 0.7);
     for (let i = 0; i < 12; i++) px(g, PALETTE['moss-mid'], 8 + rng.int(8), 30 + rng.int(6), 1);
   } else if (kind === 'torch') {
-    outline(15, 12, 2, 30, PALETTE['wood-dark']);
+    contactShadow(g, 16, 46);
+    outline1px(g, 15, 12, 2, 30, PALETTE['wood-dark']);
     g.fillStyle = PALETTE.slate; g.fillRect(13, 16, 6, 3);
     for (const [r, col] of [[4, PALETTE['lava-dark']], [3, PALETTE['lava-mid']], [2, PALETTE['ember-glow']]]) {
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
@@ -413,20 +491,49 @@ function drawProp(kind) {
       }
     }
   } else if (kind === 'crate') {
-    outline(4, 20, 24, 24, PALETTE['wood-mid']);
+    contactShadow(g, 16, 46);
+    outline1px(g, 4, 20, 24, 24, PALETTE['wood-mid']);
     g.fillStyle = PALETTE['wood-dark'];
     g.fillRect(4, 20, 24, 2); g.fillRect(4, 42, 24, 2);
     for (let i = 0; i < 24; i++) { px(g, PALETTE['wood-dark'], 4 + i, 20 + i, 1); px(g, PALETTE['wood-dark'], 27 - i, 20 + i, 1); }
     for (const [nx, ny] of [[6, 22], [25, 22], [6, 41], [25, 41]]) px(g, PALETTE.slate, nx, ny, 1);
   } else if (kind === 'fence') {
-    for (let p = 0; p < 3; p++) outline(2 + p * 12, 8, 4, 32, PALETTE['wood-mid']);
+    for (let p = 0; p < 3; p++) outline1px(g, 2 + p * 12, 8, 4, 32, PALETTE['wood-mid']);
     g.fillStyle = PALETTE['wood-mid'];
     g.fillRect(0, 14, 32, 3); g.fillRect(0, 26, 32, 3);
     g.fillStyle = PALETTE['wood-dark'];
     g.fillRect(0, 17, 32, 1); g.fillRect(0, 29, 32, 1);
     for (let i = 0; i < 10; i++) px(g, PALETTE['wood-dark'], rng.int(32), 14 + rng.int(3), 0.6);
+  } else if (kind === 'pillar') {
+    contactShadow(g, 16, 46);
+    outline1px(g, 10, 8, 12, 38, PALETTE['stone-mid']);
+    g.fillStyle = PALETTE['stone-light'];
+    for (let y = 8; y < 46; y += 4) g.fillRect(11, y, 10, 1);
+    g.fillStyle = PALETTE.slate;
+    for (let y = 8; y < 46; y += 8) g.fillRect(10, y, 12, 1);
+    g.globalAlpha = 0.7; g.fillStyle = PALETTE['stone-light'];
+    g.fillRect(9, 8, 14, 3);
+    g.globalAlpha = 1;
+  } else if (kind === 'house') {
+    contactShadow(g, 16, 46);
+    outline1px(g, 4, 16, 24, 30, PALETTE['stone-mid']);
+    g.fillStyle = PALETTE['wood-mid'];
+    g.fillRect(14, 32, 4, 14);
+    for (let i = 0; i < 4; i++) px(g, PALETTE['wood-dark'], 14, 34 + i * 3, 1);
+    g.fillStyle = PALETTE['wood-light'];
+    g.fillRect(14, 32, 4, 2);
+    for (const [wx, wy] of [[8, 22], [20, 22]]) {
+      g.fillStyle = PALETTE['wood-dark'];
+      g.fillRect(wx, wy, 4, 4);
+      g.fillStyle = PALETTE['sand-light'];
+      g.fillRect(wx + 1, wy + 1, 2, 2);
+    }
+    g.fillStyle = PALETTE.red;
+    for (let i = 0; i < 12; i++) px(g, PALETTE.red, 4 + i, 16 - Math.floor(i / 3), 1);
+    for (let i = 0; i < 12; i++) px(g, PALETTE['red-light'], 4 + i, 15 - Math.floor(i / 3), 1);
   } else {
-    outline(6, 8, 20, 34, PALETTE['stone-mid']);
+    contactShadow(g, 16, 46);
+    outline1px(g, 6, 8, 20, 34, PALETTE['stone-mid']);
     crack(g, rng, 32, 48, PALETTE.ink, 8, 0.7);
   }
   return c;
