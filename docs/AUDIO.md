@@ -452,38 +452,38 @@ A2 w|F2 w|C3 w|G2 w|A2 w|E2 w|
 
 **Main melody** (A section, lute):
 ```
-G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 q, D4 q|
-E4 e, F4 e, G4 q, B4 q, G4 e, F4 e, E4 q, B3 q|
-C4 e, D4 e, E4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
-D4 e, E4 e, F4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
-G4 e, A4 e, B4 q, D5 q, B4 e, A4 e, G4 q, D4 q|
-C4 e, D4 e, E4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
-D4 e, E4 e, F4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
-E4 e, F4 e, G4 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+G4 e, A4 e, B4 q, D5 q, B4 e, A4 e|
+E4 e, F4 e, G4 q, B4 q, G4 e, F4 e|
+C4 e, D4 e, E4 q, G4 q, E4 e, D4 e|
+D4 e, E4 e, F4 q, A4 q, F4 e, E4 e|
+G4 e, A4 e, B4 q, D5 q, B4 e, A4 e|
+C4 e, D4 e, E4 q, G4 q, E4 e, D4 e|
+D4 e, E4 e, F4 q, A4 q, F4 e, E4 e|
+E4 e, F4 e, G4 q, B4 q, G4 e, F4 e|
 ```
 
 **Main melody** (B section, lute):
 ```
-G5 e, F5 e, E5 q, D5 q, B4 e, A4 e, G4 q, D4 q|
-E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
-C5 e, B4 e, A4 q, G4 q, E4 e, D4 e, C4 q, G3 q|
-D5 e, C5 e, B4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
-G5 e, F5 e, E5 q, D5 q, B4 e, A4 e, G4 q, D4 q|
-E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
-D5 e, C5 e, B4 q, A4 q, F4 e, E4 e, D4 q, A3 q|
-E5 e, D5 e, C5 q, B4 q, G4 e, F4 e, E4 q, B3 q|
+G5 e, F5 e, E5 q, D5 q, B4 e, A4 e|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e|
+C5 e, B4 e, A4 q, G4 q, E4 e, D4 e|
+D5 e, C5 e, B4 q, A4 q, F4 e, E4 e|
+G5 e, F5 e, E5 q, D5 q, B4 e, A4 e|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e|
+D5 e, C5 e, B4 q, A4 q, F4 e, E4 e|
+E5 e, D5 e, C5 q, B4 q, G4 e, F4 e|
 ```
 
 **Bass line** (pizzicato, quarter notes on beats 1 and 3):
 ```
-G2 q, D2 q, G2 q, D2 q, G2 q, E2 q, C3 q, D2 q|
-G2 q, D2 q, G2 q, D2 q, C2 q, G2 q, D2 q, E2 q|
+G2 q, D2 q, G2 q, D2 q|
+C2 q, G2 q, D2 q, E2 q|
 ```
 
 **Drum pattern** (B section only, snare on 2 and 4):
 ```
-|--|--|sn|--|--|--|sn|--|
-|--|--|sn|--|--|--|sn|--|
+|--|sn|--|sn|
+|--|sn|--|sn|
 ```
 
 ### T4 — World Map
