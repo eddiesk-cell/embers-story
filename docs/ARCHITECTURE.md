@@ -180,4 +180,26 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 
 Rules: no file over ~400 lines (split rather than grow); imports point downward only — `data` and `core`
 import nothing upward, scenes import everything, no cycles. Every logic file ships as its own
-`tests/<name>.test.js` row above and runs under `node --test`.
+`tests/<name>.test.js` row above and runs under `node --test`.## Scenes
+
+Chapter order (all scenes are modules exporting `create(ctx) -> {scene, camera, update(dt), dispose()}`; scenes swap via `ctx.goto(name)`):
+
+| # | Scene module | Shows | Leads to it from |
+|---|---|---|---|
+| 0 | title | Title screen with Continue (only if a save exists) and New Game | — (app start) |
+| S1 | story | The Ember Taken — village outskirts at dawn; the shrine is emptied. Mother Heslop's beat before the tutorial | title (New Game / Continue) |
+| B1 | battle | Tutorial skirmish, guided (steps T1–T9); Seryn, Tomas, Mother Heslop vs Compact soldiers | S1 (story beat ends) |
+| S2 | town | Redwells, and the Road to the Ravine — smithy yard, morning; town hub opens (party menu, shop, tavern) | B1 (victory -> results -> worldmap) |
+| S3 | story | The Courier's Plea — world map, river road; travel beat between B2 and B3 | town (travel via worldmap) |
+| B2 | battle | Forest ravine at noon; Kestrel joins after victory | S3 (travel beat ends) |
+| S4 | story | The Deserter — roadside camp; Vess arrives before B4 | B2 (victory -> results -> worldmap) |
+| B3 | battle | River crossing at dusk; protect the guest Wren; Ash joins after victory | S4 (travel beat ends) |
+| S5 | story | The Burned Letter — ruined chapel at night; Sister Ilyra revealed, taken prisoner | B3 (victory -> results -> worldmap) |
+| B4 | battle | Ruined chapel at night; defeat the leader (Vess knows her route and keys) | S5 (story beat ends) |
+| S6 | story | What the Gate Kept — burning fortress gate; the Hollow Warden fallen and dimming | B4 (victory -> results -> worldmap) |
+| B5 | battle | Ember gate; defeat the 3-phase Hollow Warden (final battle) | S6 (story beat ends) |
+| S7 | story | The Road Back — hearth-shrine at night; chapter-end scene, then back to title | B5 (victory -> results) |
+
+Rules: every story scene sets one story flag on completion and is replayable from the title only via
+Continue at the last saved progress. The worldmap node map is the only travel surface; town is entered from
+a worldmap node. B1 is the only scripted-tutorial battle.
