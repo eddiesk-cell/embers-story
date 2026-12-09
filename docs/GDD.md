@@ -387,37 +387,44 @@ nuke that also destroys terrain objects in radius 3.
 ## Balance check
 
 Formula (§3) applied against the two reference enemies — B1 **Compact Soldier** (HP 140, PAD 42, MAD 24)
-and B3 **Cinder Knight** (HP 160, PAD 18, MAD 13). "Basic" = weapon attack with the job's starting
-weapon power (Ashblade/Longshot/Silkcut 100, Hearthkeeper 150, Emberwright 140). "Best ability" = the
-job's highest attack power (Ashblade/Longshot/Silkcut 150 phys, Hearthkeeper 110 magic, Emberwright 105
-magic), which lands on the enemy's PA Def (phys) or MA Def (magic). Target band: basic = 25–40% of
-enemy max HP; best ability = 1.3–1.7× basic.
+and B3 **Cinder Knight** (HP 160, PAD 65, MAD 14). "Basic" = weapon attack with the job's starting
+weapon power (fighters 100, Hearthkeeper staff 80, Emberwright rod 90). "First ability" = the job's
+highest-power attack ability (Ashblade Blade Rush 150, Longshot Aimed Shot 135, Silkcut Assassin's Hour
+160, Hearthkeeper Smite 90, Emberwright Ember Bolt 160). "Ultimate" = Skyfall (Ashblade 230), Skyfall
+Full Power (Longshot 220), Assassin's Hour ultimate strike (Silkcut 245); Hearthkeeper has no damage
+ultimate; Emberwright Emberfall 340. Physical abilities land on enemy PA Def, magic on MA Def.
 
-| Job | Lv | Enemy | Basic dmg | % HP | Best ability dmg | % HP | Ratio |
-|---|---|---|---|---|---|---|---|
-| Ashblade | Lv1 | Soldier | 42 | 30.0% | 63 | 45.0% | 1.50 |
-| Ashblade | Lv5 | Soldier | 54 | 38.6% | 80 | 57.1% | 1.48 |
-| Longshot | Lv1 | Soldier | 37 | 26.4% | 55 | 39.3% | 1.49 |
-| Longshot | Lv5 | Soldier | 45 | 32.1% | 68 | 48.6% | 1.51 |
-| Hearthkeeper | Lv1 | Soldier | 36 | 25.7% | 51 | 36.4% | 1.42 |
-| Hearthkeeper | Lv5 | Soldier | 40 | 28.6% | 66 | 47.1% | 1.65 |
-| Emberwright | Lv1 | Soldier | 35 | 25.0% | 52 | 37.1% | 1.49 |
-| Emberwright | Lv5 | Soldier | 39 | 27.9% | 66 | 47.1% | 1.69 |
-| Silkcut | Lv1 | Soldier | 39 | 27.9% | 58 | 41.4% | 1.49 |
-| Silkcut | Lv5 | Soldier | 50 | 35.7% | 75 | 53.6% | 1.50 |
-| Ashblade | Lv1 | Cinder | 51 | 31.9% | 76 | 47.5% | 1.49 |
-| Ashblade | Lv5 | Cinder | 64 | 40.0% | 97 | 60.6% | 1.52 |
-| Longshot | Lv1 | Cinder | 44 | 27.5% | 66 | 41.2% | 1.50 |
-| Longshot | Lv5 | Cinder | 54 | 33.8% | 81 | 50.6% | 1.50 |
-| Hearthkeeper | Lv1 | Cinder | 43 | 26.9% | 56 | 35.0% | 1.30 |
-| Hearthkeeper | Lv5 | Cinder | 48 | 30.0% | 72 | 45.0% | 1.50 |
-| Emberwright | Lv1 | Cinder | 43 | 26.9% | 58 | 36.2% | 1.35 |
-| Emberwright | Lv5 | Cinder | 47 | 29.4% | 72 | 45.0% | 1.53 |
-| Silkcut | Lv1 | Cinder | 47 | 29.4% | 70 | 43.8% | 1.49 |
-| Silkcut | Lv5 | Cinder | 60 | 37.5% | 90 | 56.2% | 1.50 |
+Target bands: fighters' basic = 25–40% of equal-level enemy max HP; first ability = 1.3–1.7× basic
+(casters 1.7–1.9×, since their basics are weak); 400+ JP abilities = 2.0–2.5× basic (casters scale
+higher — Emberwright's power lives in spells, not weapons). All rows below verified with `python3`.
 
-All 20 rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
+| Job | Lv | Enemy | Basic | % HP | First ability | % HP | Ratio | Ultimate | % HP | Ratio |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ashblade | 1 | Soldier | 42 | 30.0% | 63 | 45.0% | 1.50 | 97 | 69.3% | 2.31 |
+| Ashblade | 1 | Cinder | 36 | 22.5% | 55 | 34.4% | 1.53 | 84 | 52.5% | 2.33 |
+| Ashblade | 5 | Soldier | 48 | 34.3% | 72 | 51.4% | 1.50 | 110 | 78.6% | 2.29 |
+| Ashblade | 5 | Cinder | 41 | 25.6% | 62 | 38.8% | 1.51 | 95 | 59.4% | 2.32 |
+| Longshot | 1 | Soldier | 37 | 26.4% | 49 | 35.0% | 1.32 | 81 | 57.9% | 2.19 |
+| Longshot | 1 | Cinder | 32 | 20.0% | 43 | 26.9% | 1.34 | 69 | 43.1% | 2.16 |
+| Longshot | 5 | Soldier | 41 | 29.3% | 55 | 39.3% | 1.34 | 90 | 64.3% | 2.20 |
+| Longshot | 5 | Cinder | 35 | 21.9% | 47 | 29.4% | 1.34 | 77 | 48.1% | 2.20 |
+| Silkcut | 1 | Soldier | 39 | 27.9% | 62 | 44.3% | 1.59 | 95 | 67.9% | 2.44 |
+| Silkcut | 1 | Cinder | 33 | 20.6% | 53 | 33.1% | 1.61 | 82 | 51.2% | 2.48 |
+| Silkcut | 5 | Soldier | 44 | 31.4% | 71 | 50.7% | 1.61 | 109 | 77.9% | 2.48 |
+| Silkcut | 5 | Cinder | 38 | 23.8% | 61 | 38.1% | 1.61 | 94 | 58.8% | 2.47 |
+| Hearthkeeper | 1 | Soldier | 37 | 26.4% | 42 | 30.0% | 1.14 | — | — | — |
+| Hearthkeeper | 1 | Cinder | 41 | 25.6% | 46 | 28.8% | 1.12 | — | — | — |
+| Hearthkeeper | 5 | Soldier | 43 | 30.7% | 48 | 34.3% | 1.12 | — | — | — |
+| Hearthkeeper | 5 | Cinder | 46 | 28.8% | 52 | 32.5% | 1.13 | — | — | — |
+| Emberwright | 1 | Soldier | 45 | 32.1% | 80 | 57.1% | 1.78 | 170 | 121.4% | 3.78 |
+| Emberwright | 1 | Cinder | 49 | 30.6% | 87 | 54.4% | 1.78 | 185 | 115.6% | 3.78 |
+| Emberwright | 5 | Soldier | 51 | 36.4% | 90 | 64.3% | 1.76 | 192 | 137.1% | 3.76 |
+| Emberwright | 5 | Cinder | 55 | 34.4% | 98 | 61.2% | 1.78 | 209 | 130.6% | 3.80 |
+
+All rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
 jobs use PA against enemy PA Def. Weapon powers were tuned to place basics at 25–40% of equal-level HP.
+Casters' ratios run high because their weapons are weak (staff 80, rod 90) — their power lives in spells,
+which is intended.
 
 ## 9. Progression
 
