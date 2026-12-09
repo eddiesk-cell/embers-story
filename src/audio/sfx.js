@@ -142,3 +142,33 @@ export function sfx(name) {
   }
   return { stop() {} };
 }
+
+export function ambience(name) {
+  const c = getCtx();
+  const s = getSynth();
+  const amb = s.buses.ambience;
+  let running = true;
+  let tid;
+  const play = () => {
+    if (!running) return;
+    const t = c.currentTime;
+    if (name === 'Wind') {
+      const src = noise(c, 2); const f = makeFilter(c, 'lowpass', 600, 1.5);
+      const g = c.createGain(); g.gain.value = 0.08; chain(src, f, g, amb);
+      src.stop(t + 2); tid = setTimeout(play, 2000);
+    } else if (name === 'River') {
+      const src = noise(c, 3); const f = makeFilter(c, 'bandpass', 1200, 1);
+      const g = c.createGain(); g.gain.value = 0.06; chain(src, f, g, amb);
+      src.stop(t + 3); tid = setTimeout(play, 3000);
+    } else if (name === 'Crackling fire') {
+      const src = noise(c, 2); const f = makeFilter(c, 'bandpass', 800, 2);
+      const g = c.createGain(); g.gain.value = 0.07; chain(src, f, g, amb);
+      src.stop(t + 2); tid = setTimeout(play, 2000);
+    } else {
+      const o = osc(c, 'sine', 4000, t); const g = c.createGain(); g.gain.value = 0.03;
+      o.connect(g); g.connect(amb); o.stop(t + 2); tid = setTimeout(play, 2000);
+    }
+  };
+  play();
+  return { stop() { running = false; clearTimeout(tid); } };
+}
