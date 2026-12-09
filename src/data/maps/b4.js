@@ -1,9 +1,10 @@
 // m-data-maps-b4 — B4 ruined chapel: ruins at night, torches, fireflies (GDD §12 B4).
-// Map 15x15. Chapel floor H 0 inside walls x 3..11, y 2..12 with 3 broken-wall gaps.
-// Rubble (cost 2) at 8 scattered tiles. 4 torch tiles (light, HP 20, removes 1 obstacle when attacked).
-// 2 shallow puddles. Leader's dais at 7,3–8,3 H 2. Party: Seryn 7,13; Kestrel 6,14;
-// Marrow 8,14; Ash 5,13; Vess 9,13. Enemies: Sister Ilyra Lv6 leader + 7 escorts.
-// Objective: Defeat the leader (battle ends when Sister Ilyra is KO'd).
+// Map 15x15. tiles[y][x].h in half-blocks (integers, GDD §2): chapel floor H 0 inside walls
+// x 3..11, y 2..12 with 3 broken-wall gaps. Rubble (cost 2) at 8 scattered tiles.
+// 4 torch tiles (light, HP 20, removes 1 obstacle when attacked). 2 shallow puddles.
+// Leader's dais at 7,3–8,3 h 2. heights[y][x] = h * 0.5 (plain numbers, world units, ART §2);
+// kinds[y][x] = ART §2 render kind. Party: Seryn 7,13; Kestrel 6,14; Marrow 8,14; Ash 5,13; Vess 9,13.
+// Enemies: Sister Ilyra Lv6 leader + 7 escorts. Objective: Defeat the leader.
 // Reward 1800 marks / 2300 EXP / 450 JP. After: shop stage 4. No join.
 import { makeRng } from '../../core/rng.js';
 import { PALETTE, grade } from '../../art/palette.js';
@@ -11,35 +12,41 @@ import { PALETTE, grade } from '../../art/palette.js';
 // shortcut: GDD §12 names terrain kinds only; ids here follow src/battle/grid.js COST keys.
 const TILE = (terrain, h = 0, blocked = false) => ({ terrain, h, blocked });
 
+// Reviewer rule: render kind per ART §2 (terrain.js reads {size, heights, kinds}).
+const KIND = { grass: 'grass', dirt: 'dirt', stone: 'stone', moss: 'moss', sand: 'sand',
+  water: 'water', lava: 'lava', road: 'dirt', hay: 'sand', wood: 'dirt', bridge: 'dirt',
+  shallowwater: 'water', deepwater: 'water', rubble: 'stone', rock: 'stone', torch: 'stone' };
+
 const tiles = Array.from({ length: 15 }, (_, y) =>
   Array.from({ length: 15 }, (_, x) => TILE('grass', 0, false)));
 
-// Chapel floor H 0 inside walls x 3..11, y 2..12.
+// Chapel floor h 0 inside walls x 3..11, y 2..12.
 for (let y = 2; y <= 12; y++) for (let x = 3; x <= 11; x++) tiles[y][x] = TILE('stone', 0, false);
 
-// Walls around the chapel interior: x=3..11 at y=1 and y=13, plus y=2..12 at x=2 and x=12.
-// 3 broken-wall gaps (shortcut: GDD names 3 gaps, no coords; chosen for party access).
-const gaps = [[7, 13], [5, 1], [2, 7]];
-for (let x = 3; x <= 11; x++) { tiles[1][x] = TILE('stone', 2.0, true); tiles[13][x] = TILE('stone', 2.0, true); }
-for (let y = 2; y <= 12; y++) { tiles[y][2] = TILE('stone', 2.0, true); tiles[y][12] = TILE('stone', 2.0, true); }
-for (const [gx, gy] of gaps) tiles[gy][gx] = TILE('rubble', 1.0, false);
+// Walls: x=3..11 at y=1 and y=13, plus y=2..12 at x=2 and x=12. South door: y=13 x=5..9 floor.
+for (let x = 3; x <= 11; x++) { tiles[1][x] = TILE('stone', 2, true); tiles[13][x] = TILE('stone', 2, true); }
+for (let y = 2; y <= 12; y++) { tiles[y][2] = TILE('stone', 2, true); tiles[y][12] = TILE('stone', 2, true); }
+for (let x = 5; x <= 9; x++) tiles[13][x] = TILE('stone', 0, false);
+
+// 3 broken-wall gaps (shortcut: GDD names 3 gaps, no coords; east wall + north).
+for (const [gx, gy] of [[2, 7], [12, 7], [5, 1]]) tiles[gy][gx] = TILE('rubble', 1, false);
 
 // 8 scattered rubble tiles (cost 2 per grid.js). Deterministic positions (shortcut: "scattered", no coords).
-const RUBLE = [[4, 4], [10, 4], [4, 8], [10, 8], [6, 10], [8, 10], [6, 7], [8, 7]];
-for (const [x, y] of RUBLE) tiles[y][x] = TILE('rubble', 1.0, false);
+for (const [x, y] of [[4, 4], [10, 4], [4, 8], [10, 8], [6, 10], [8, 10], [6, 7], [8, 7]]) tiles[y][x] = TILE('rubble', 1, false);
 
 // 4 torch tiles: emit light, HP 20, take out 1 obstacle each if attacked.
-for (const [x, y] of [[3, 2], [11, 2], [3, 12], [11, 12]]) {
-  tiles[y][x] = { terrain: 'torch', h: 0, blocked: false, hp: 20, light: true };
-}
+for (const [x, y] of [[3, 2], [11, 2], [3, 12], [11, 12]]) tiles[y][x] = { terrain: 'torch', h: 0, blocked: false, hp: 20, light: true };
 
-// 2 shallow puddles (cost 3, swimmable with jump >= 4).
+// 2 shallow puddles (cost 3 per GDD §2).
 tiles[6][5] = TILE('shallowwater', 0, false);
 tiles[6][9] = TILE('shallowwater', 0, false);
 
-// Leader's dais at 7,3–8,3, H 2.
-tiles[3][7] = TILE('stone', 2.0, false);
-tiles[3][8] = TILE('stone', 2.0, false);
+// Leader's dais at 7,3–8,3, h 2.
+tiles[3][7] = TILE('stone', 2, false);
+tiles[3][8] = TILE('stone', 2, false);
+
+const heights = tiles.map((row) => row.map((t) => t.h * 0.5));
+const kinds = tiles.map((row) => row.map((t) => KIND[t.terrain]));
 
 // Palette bias per ART.md §1: B4 night deep blue, torch-lit pools (#7080c0 tint, exp 0.8).
 const palette = {
@@ -58,7 +65,8 @@ export const B4 = {
   size: [15, 15],
   w: 15, h: 15,
   tiles,
-  heights: tiles,
+  heights,
+  kinds,
   terrain: 'stone',
   palette,
   partyStart: [
