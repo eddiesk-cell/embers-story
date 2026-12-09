@@ -588,7 +588,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **13×13** |
 | Terrain | A ravine trench of depth 3 half-blocks running `y = 6` across `x = 2..10` (walls on both sides, crossable only at `x = 2` and `x = 10` where the slope is 1). Mossy ground H 0–2 elsewhere. 6 tree obstacles. |
 | Party start | Seryn `1,2`; Kestrel `0,3`; all remaining party at `0,1`–`1,4`. |
-| Enemies | 2× Compact Soldier Lv3 (`4,8`, `8,8`), 2× Compact Crossbow Lv3 (`3,10`, `9,10`), 1× Emberwolf Lv4 (`6,11`), 1× Moss Toad Lv3 (`6,3`). |
+| Enemies | 2× Compact Soldier Lv2 (`4,8`, `8,8`), 2× Compact Crossbow Lv2 (`3,10`, `9,10`), 1× Emberwolf Lv3 (`6,11`), 1× Moss Toad Lv2 (`6,3`). |
 | Objective | Defeat all enemies. |
 | Reward | 700 marks, 300 EXP, 150 JP. |
 | After | Shop stock stage 2. **Marrow joins** (Hearthkeeper). |
@@ -600,7 +600,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **14×14** |
 | Terrain | River runs `x = 6..7` top to bottom: deep water (blocked) except a **bridge** at `y = 4..5` and a **ford** at `y = 10..11` (shallow water, cost 3). West bank H 1, east bank H 2. 4 rock obstacles. |
 | Party start | Seryn `1,7`; Kestrel `0,7`; Marrow `0,8`; party spread `0,6`–`1,9`. **Guest: Wren** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
-| Enemies | 3× Compact Soldier Lv4 (`10,3`, `11,7`, `10,11`), 2× Compact Crossbow Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,7`), 1× Compact War-priest Lv4 (`12,8`). |
+| Enemies | 3× Compact Soldier Lv4 (`10,3`, `11,7`, `10,11`), 2× Compact Crossbow Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,8`), 1× Compact War-priest Lv4 (`12,8`). |
 | Objective | **Protect the Guest** — lose if the Guest is KO'd. Defeat all enemies to win. The Guest may move 3 tiles per turn toward the east bank exit at `13,7`; reaching it wins immediately if all enemies are also defeated. |
 | Reward | 1,100 marks, 520 EXP, 260 JP. |
 | After | **Ash joins** (Emberwright). Shop stock stage 3. |
@@ -612,7 +612,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **15×15** |
 | Terrain | Chapel floor H 0 inside walls `x = 3..11`, `y = 2..12` with 3 broken-wall gaps. Rubble (cost 2) at 8 scattered tiles. 4 torch tiles that emit light and take out 1 obstacle each if attacked (HP 20). 2 shallow puddles. Leader's dais at `7,3`–`8,3`, H 2. |
 | Party start | Seryn `7,13`; Kestrel `6,14`; Marrow `8,14`; Ash `5,13`; Vess `9,13`. |
-| Enemies | **Leader: Sister Ilyra, Compact War-priest Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Compact Crossbow Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
+| Enemies | **Leader: Sister Ilyra, Compact War-priest Lv6** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv5 (`6,4`, `8,4`), 2× Compact Crossbow Lv4 (`4,6`, `10,6`), 2× Moss Toad Lv4 (`5,9`, `9,9`), 1× Ash Wraith Lv5 (`7,10`). |
 | Objective | **Defeat the leader** — the battle ends the moment Sister Ilyra is KO'd, regardless of escorts. |
 | Reward | 1,800 marks, 900 EXP, 450 JP. |
 | After | Shop stock stage 4. No join. |
@@ -624,7 +624,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Map | **16×16** |
 | Terrain | Gate plaza H 0. Lava tiles (enter = Burn) in a band `y = 12..13` at `x = 3..5` and `x = 10..12`. Two raised flanks H 3 at `x = 0..2` and `x = 13..15`, `y = 4..11`, reachable only by 2-step ramps at `0,8` and `15,8`. The gate itself `7,0`–`8,0` is an obstacle wall; the boss stands at `7,2`–`8,2` on an H 2 dais. 6 pillar obstacles. |
 | Party start | Seryn `7,15`; Kestrel `6,15`; Marrow `8,15`; Ash `9,15`; Vess `5,15`. |
-| Enemies | Boss **the Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Compact Soldier Lv7 (`7,10`, `7,11`). |
+| Enemies | Boss **the Hollow Warden** (§8) at `7,2`. 2× Cinder Knight Lv7 (`6,4`, `8,4`), 2× Ember Sentinel Lv7 (`5,9`, `9,9`), 2× Ash Wraith Lv7 (`3,11`, `11,11`), 2× Compact Soldier Lv6 (`7,10`, `7,11`). |
 | Pre-battle | **Commander Draven** appears in the scene before B5 and then leaves. He does not fight. |
 | Objective | Defeat the boss. Escorts may live or die. Losing all party members loses the battle. |
 | Reward | 3,000 marks, 1,600 EXP, 800 JP, boss drop 600 marks. |
