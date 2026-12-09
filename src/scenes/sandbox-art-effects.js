@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { effectTexture } from '../art/effects.js';
 import { PALETTE } from '../art/palette.js';
 
-const KINDS = ['sparks', 'fire', 'smoke', 'embers', 'ring', 'flash', 'bolt'];
+const KINDS = ['sparks', 'fire', 'smoke', 'embers', 'ring', 'flash', 'bolt', 'shard'];
 
 function labelTexture(text) {
   const c = document.createElement('canvas');
