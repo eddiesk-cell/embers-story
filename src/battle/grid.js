@@ -1,6 +1,6 @@
 // Battle grid: heights, move range, pathfinding, LOS, facing (GDD §2) — ARCHITECTURE.md §src/battle/grid.js
 
-const COST = { ground: 1, road: 1, stone: 1, wood: 1, grass: 1, bridge: 1, rubble: 4, rock: 4, fire: 1, lava: 1, shallowwater: 3, deepwater: Infinity };
+const COST = { ground: 1, road: 1, stone: 1, wood: 1, grass: 1, bridge: 1, rubble: 2, rock: 2, fire: 1, lava: 1, shallowwater: 3, deepwater: Infinity };
 // shortcut: shallow water swimmable with Swim or Jump>=4; Ch.1 units have no Swim.
 const SWIM_MIN_JUMP = 4;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
