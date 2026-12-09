@@ -103,12 +103,15 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 | `src/audio/synth.js` | WebAudio engine: voices, filters, reverb bus (AUDIO) | `createSynth() -> Synth` | — |
 | `src/audio/instruments.js` | Instrument definitions feeding the synth | `INSTRUMENTS`, `get(name) -> Instrument` | `src/audio/synth.js` |
 | `src/audio/sequencer.js` | Step sequencer driving instruments on a clock | `createSequencer(synth) -> {play(pattern), stop()}` | `src/audio/instruments.js` |
-| `src/audio/tracks/index.js` | Track registry and playback API | `TRACKS`, `playTrack(id)`, `stopTrack()` | `src/audio/sequencer.js`, `src/audio/tracks/title.js`, `src/audio/tracks/town.js`, `src/audio/tracks/battle.js`, `src/audio/tracks/boss.js`, `src/audio/tracks/story.js` |
-| `src/audio/tracks/title.js` | Title theme | `TITLE -> Track` | `src/audio/sequencer.js` |
-| `src/audio/tracks/town.js` | Redwells town theme | `TOWN -> Track` | `src/audio/sequencer.js` |
-| `src/audio/tracks/battle.js` | Standard battle theme | `BATTLE -> Track` | `src/audio/sequencer.js` |
-| `src/audio/tracks/boss.js` | Hollow Warden boss theme | `BOSS -> Track` | `src/audio/sequencer.js` |
-| `src/audio/tracks/story.js` | Story scene underscore theme | `STORY -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/index.js` | Track registry and playback API | `TRACKS`, `playTrack(id)`, `stopTrack()` | `src/audio/sequencer.js`, `src/audio/tracks/title.js`, `src/audio/tracks/story.js`, `src/audio/tracks/town.js`, `src/audio/tracks/worldmap.js`, `src/audio/tracks/battle.js`, `src/audio/tracks/boss.js`, `src/audio/tracks/victory.js`, `src/audio/tracks/defeat.js` |
+| `src/audio/tracks/title.js` | T1 — Title theme | `TITLE -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/story.js` | T2 — Story scene underscore theme | `STORY -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/town.js` | T3 — Redwells town theme | `TOWN -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/worldmap.js` | T4 — World map travel theme | `WORLDMAP -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/battle.js` | T5 — Standard battle theme | `BATTLE -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/boss.js` | T6 — Hollow Warden boss theme | `BOSS -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/victory.js` | T7 — Victory jingle | `VICTORY -> Track` | `src/audio/sequencer.js` |
+| `src/audio/tracks/defeat.js` | T8 — Defeat jingle | `DEFEAT -> Track` | `src/audio/sequencer.js` |
 | `src/audio/sfx.js` | One-shot sound effects: hits, UI, footsteps | `sfx(name)`, `names() -> string[]` | `src/audio/synth.js` |
 
 ### `src/ui/`
@@ -168,7 +171,7 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 | `tests/synth.test.js` | Voice creation, node graph, dispose | — (node:test) | `src/audio/synth.js` |
 | `tests/instruments.test.js` | Every instrument builds voices on a stub audio context | — (node:test) | `src/audio/instruments.js` |
 | `tests/sequencer.test.js` | Step timing, play/stop, pattern scheduling | — (node:test) | `src/audio/sequencer.js` |
-| `tests/tracks.test.js` | Every bar adds up to its meter; all tracks load | — (node:test) | `src/audio/tracks/index.js` |
+| `tests/tracks.test.js` | All 8 tracks load; every bar adds up to its meter | — (node:test) | `src/audio/tracks/index.js` |
 | `tests/sfx.test.js` | Every named sfx fires without error | — (node:test) | `src/audio/sfx.js` |
 | `tests/palette.test.js` | All colours resolve inside the master palette | — (node:test) | `src/art/palette.js` |
 | `tests/camera.test.js` | Camera rigs frame targets, respect resize | — (node:test) | `src/render/camera.js` |
