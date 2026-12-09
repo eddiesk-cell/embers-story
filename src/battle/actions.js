@@ -24,20 +24,18 @@ function checkKO(u) {
 
 // GDD §3: facing bonus from target's facing direction relative to attacker position.
 // target.facing is N/E/S/W. Attacker is at (ax,ay), target at (tx,ty).
-// If attacker is in front of target's facing -> back bonus (+20), behind -> front bonus (-10), else side (0).
+// If target faces the attacker -> FRONT (penalty -10 for attacker); if opposite -> BACK (+20 for attacker); else SIDE (0).
 function facingBonus(target, ax, ay) {
   const dx = ax - (target.x ?? 0);
   const dy = ay - (target.y ?? 0);
-  // Determine direction from target to attacker
+  // Determine direction from target to attacker; for ranged attackers take dominant axis
   let dirToAttacker;
-  if (dx === 0 && dy === -1) dirToAttacker = 'N';
-  else if (dx === 1 && dy === 0) dirToAttacker = 'E';
-  else if (dx === 0 && dy === 1) dirToAttacker = 'S';
-  else if (dx === -1 && dy === 0) dirToAttacker = 'W';
-  else dirToAttacker = 'S'; // default, shouldn't matter for multi-tile
+  if (dx === 0 && dy === 0) dirToAttacker = 'S';
+  else if (Math.abs(dx) >= Math.abs(dy)) dirToAttacker = dx > 0 ? 'E' : 'W';
+  else dirToAttacker = dy > 0 ? 'S' : 'N';
   const f = target.facing ?? 'S';
-  if (f === dirToAttacker) return 'back';   // attacker behind target -> target faces attacker -> back bonus for attacker
-  if (opposite(f) === dirToAttacker) return 'front'; // attacker in front -> front penalty
+  if (f === dirToAttacker) return 'front';   // target faces attacker -> front penalty
+  if (opposite(f) === dirToAttacker) return 'back'; // attacker behind target -> back bonus
   return 'side';
 }
 function opposite(f) {
