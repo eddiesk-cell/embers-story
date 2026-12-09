@@ -469,11 +469,21 @@ increase by the delta and the current HP/MP rise by the same amount.
 **Expected party level per battle.** The party's level when it enters each battle should be: **B1 1, B2 2,
 B3 3–4, B4 5, B5 6**. Enemy levels in §12 are set to match these ±1.
 
-**Reachability.** A battle's victory reward is 120 / 300 / 520 / 900 / 1,600 EXP (B1–B5, split equally among
-living party members). A typical battle's kills add ~150–250 EXP on top of the victory reward. Cumulative
-EXP by battle entry: B2 ≈ 270–370 (Lv2 needs 40 — reached), B3 ≈ 770–870 (Lv3 needs 140, Lv4 needs 330 —
-both reached, Lv4 near threshold), B4 ≈ 1,490–1,590 (Lv5 needs 650 — reached), B5 ≈ 2,590–2,690 (Lv6 needs
-1,150 — reached). Every expected level is reachable with margin; no battle needs over-level grinding.
+**Entry-level table.** Victory rewards and kill EXP are tuned (not the curve) so each battle's entry level
+equals its expected level. EXP per unit at entry = cumulative EXP divided equally among living party members;
+kill EXP estimates are pre-split (victory + kills) per battle.
+
+| Battle | Party size | EXP per unit at entry | Level at entry | Expected |
+|---|---|---|---|---|
+| B1 | 3 | 0 | 1 | 1 |
+| B2 | 2 | 82 | 2 | 2 |
+| B3 | 3 | 327 | 3 | 3–4 |
+| B4 | 5 | 722 | 5 | 5 |
+| B5 | 5 | 1,238 | 6 | 6 |
+
+Tuned victory EXP rewards: B1 120, B2 300, B3 900, B4 2,300 (B5 1,600 unchanged — final battle).
+Kill+damage EXP estimates per battle: B1 ~127, B2 ~190, B3 ~283, B4 ~283 (pre-split, all party members).
+See §12 for the matching reward lines.
 
 **JP per action** (job points, spent to learn abilities):
 
@@ -608,7 +618,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Party start | Seryn `1,7`; Kestrel `0,7`; Marrow `0,8`; party spread `0,6`–`1,9`. **Guest: Wren** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
 | Enemies | 3× Compact Soldier Lv4 (`10,3`, `11,7`, `10,11`), 2× Compact Crossbow Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,8`), 1× Compact War-priest Lv4 (`12,8`). |
 | Objective | **Protect the Guest** — lose if the Guest is KO'd. Defeat all enemies to win. The Guest may move 3 tiles per turn toward the east bank exit at `13,7`; reaching it wins immediately if all enemies are also defeated. |
-| Reward | 1,100 marks, 520 EXP, 260 JP. |
+| Reward | 1,100 marks, 900 EXP, 260 JP. |
 | After | **Ash joins** (Emberwright). Shop stock stage 3. |
 
 ### B4 — Ruined chapel (ruins at night, torches, fireflies)
@@ -620,7 +630,7 @@ spawns are fixed tiles (scripted), so autoplay is reproducible.
 | Party start | Seryn `7,13`; Kestrel `6,14`; Marrow `8,14`; Ash `5,13`; Vess `9,13`. |
 | Enemies | **Leader: Sister Ilyra, Compact War-priest Lv6** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv5 (`6,4`, `8,4`), 2× Compact Crossbow Lv4 (`4,6`, `10,6`), 2× Moss Toad Lv4 (`5,9`, `9,9`), 1× Ash Wraith Lv5 (`7,10`). |
 | Objective | **Defeat the leader** — the battle ends the moment Sister Ilyra is KO'd, regardless of escorts. |
-| Reward | 1,800 marks, 900 EXP, 450 JP. |
+| Reward | 1,800 marks, 2,300 EXP, 450 JP. |
 | After | Shop stock stage 4. No join. |
 
 ### B5 — Ember gate (burning fortress gate, firelight)
