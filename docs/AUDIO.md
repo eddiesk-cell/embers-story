@@ -325,9 +325,10 @@ Four buses, each a GainNode chain to the master limiter:
 - Master volume: 0.0–1.0, default 0.8
 - Music volume: 0.0–1.0, default 0.7
 - SFX volume: 0.0–1.0, default 0.8
+- UI volume: 0.0–1.0, default 0.9
 - Ambience volume: 0.0–1.0, default 0.6
 
-Final bus gain = bus default gain × user volume setting.
+Final bus gain = bus default gain × user volume setting. All five sliders appear in the settings UI.
 
 ### Master Limiter
 
@@ -763,447 +764,48 @@ A2 w|F2 w|D3 w|E2 w|A2 w|A2 w|
 
 ## SFX
 
-All sound effects synthesized by code. Each recipe specifies oscillator types, filters, envelopes, and noise sources. All effects are short (< 1 second) except ambience beds.
+All sound effects synthesized by code. Each SFX has 2-3 layers with pitch envelopes (`freq: [start, end, seconds]`) and filter sweeps. Compact table format: name · layers · pitch/filter motion · length · bus.
 
-### UI Sounds
-
-**Cursor move**  
-```javascript
-{
-  osc: { type: "sine", freq: 800, detune: 0 },
-  filter: { type: "lowpass", freq: 2000, Q: 1.0 },
-  envelope: { attack: 0.001, decay: 0.03, sustain: 0.0, release: 0.0 },
-  gain: 0.15,
-  bus: "ui"
-}
-```
-
-**Confirm**  
-```javascript
-{
-  osc: { type: "sine", freq: 1200, detune: 0 },
-  filter: { type: "lowpass", freq: 3000, Q: 0.7 },
-  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "ui"
-}
-```
-
-**Cancel**  
-```javascript
-{
-  osc: { type: "sine", freq: 600, detune: 0 },
-  filter: { type: "lowpass", freq: 1500, Q: 1.0 },
-  envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "ui"
-}
-```
-
-**Error**  
-```javascript
-{
-  osc: { type: "square", freq: 300, detune: 0 },
-  filter: { type: "lowpass", freq: 800, Q: 2.0 },
-  envelope: { attack: 0.01, decay: 0.15, sustain: 0.0, release: 0.0 },
-  gain: 0.3,
-  bus: "ui"
-}
-```
-
-**Menu open**  
-```javascript
-{
-  osc: [
-    { type: "sine", freq: 400, detune: 0, startTime: 0, duration: 0.05 },
-    { type: "sine", freq: 600, detune: 0, startTime: 0.05, duration: 0.05 }
-  ],
-  filter: { type: "lowpass", freq: 2000, Q: 0.8 },
-  envelope: { attack: 0.005, decay: 0.03, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "ui"
-}
-```
-
-### Footsteps
-
-**Grass**  
-```javascript
-{
-  noise: { type: "white", gain: 0.1 },
-  filter: { type: "bandpass", freq: 2000, Q: 2.0 },
-  envelope: { attack: 0.001, decay: 0.02, sustain: 0.0, release: 0.0 },
-  gain: 0.15,
-  bus: "sfx"
-}
-```
-
-**Stone**  
-```javascript
-{
-  noise: { type: "white", gain: 0.15 },
-  filter: { type: "highpass", freq: 1000, Q: 1.5 },
-  envelope: { attack: 0.001, decay: 0.015, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "sfx"
-}
-```
-
-**Wood**  
-```javascript
-{
-  osc: { type: "triangle", freq: 400, detune: 0 },
-  filter: { type: "bandpass", freq: 800, Q: 3.0 },
-  envelope: { attack: 0.002, decay: 0.04, sustain: 0.0, release: 0.0 },
-  gain: 0.18,
-  bus: "sfx"
-}
-```
-
-### Combat Sounds
-
-**Sword swing**  
-```javascript
-{
-  noise: { type: "white", gain: 0.3 },
-  filter: { type: "bandpass", freq: 3000, Q: 1.5 },
-  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Sword hit**  
-```javascript
-{
-  osc: { type: "sawtooth", freq: 150, detune: 0 },
-  noise: { type: "white", gain: 0.4 },
-  filter: { type: "lowpass", freq: 800, Q: 2.0 },
-  envelope: { attack: 0.002, decay: 0.1, sustain: 0.0, release: 0.0 },
-  gain: 0.35,
-  bus: "sfx"
-}
-```
-
-**Arrow loose**  
-```javascript
-{
-  noise: { type: "white", gain: 0.2 },
-  filter: { type: "bandpass", freq: 2500, Q: 2.0 },
-  envelope: { attack: 0.002, decay: 0.05, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "sfx"
-}
-```
-
-**Arrow hit**  
-```javascript
-{
-  osc: { type: "sine", freq: 1200, detune: 0 },
-  noise: { type: "white", gain: 0.3 },
-  filter: { type: "bandpass", freq: 1500, Q: 3.0 },
-  envelope: { attack: 0.001, decay: 0.06, sustain: 0.0, release: 0.0 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Staff hit**  
-```javascript
-{
-  osc: { type: "triangle", freq: 200, detune: 0 },
-  filter: { type: "bandpass", freq: 600, Q: 2.5 },
-  envelope: { attack: 0.003, decay: 0.08, sustain: 0.0, release: 0.0 },
-  gain: 0.3,
-  bus: "sfx"
-}
-```
-
-**Fire**  
-```javascript
-{
-  noise: { type: "brown", gain: 0.4 },
-  filter: { type: "lowpass", freq: 500, Q: 1.5 },
-  envelope: { attack: 0.05, decay: 0.3, sustain: 0.6, release: 0.2 },
-  gain: 0.3,
-  bus: "sfx"
-}
-```
-
-**Ice**  
-```javascript
-{
-  osc: { type: "sine", freq: 2000, detune: 0 },
-  filter: { type: "highpass", freq: 1000, Q: 1.0 },
-  envelope: { attack: 0.01, decay: 0.15, sustain: 0.0, release: 0.0 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Bolt**  
-```javascript
-{
-  osc: { type: "sawtooth", freq: 800, detune: 0 },
-  filter: { type: "bandpass", freq: 1200, Q: 2.0 },
-  envelope: { attack: 0.002, decay: 0.05, sustain: 0.0, release: 0.0 },
-  gain: 0.3,
-  bus: "sfx"
-}
-```
-
-**Heal**  
-```javascript
-{
-  osc: [
-    { type: "sine", freq: 600, detune: 0, startTime: 0, duration: 0.1 },
-    { type: "sine", freq: 800, detune: 0, startTime: 0.1, duration: 0.1 },
-    { type: "sine", freq: 1000, detune: 0, startTime: 0.2, duration: 0.1 }
-  ],
-  filter: { type: "lowpass", freq: 3000, Q: 0.8 },
-  envelope: { attack: 0.01, decay: 0.05, sustain: 0.7, release: 0.2 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Holy**  
-```javascript
-{
-  osc: { type: "sine", freq: 1400, detune: 0 },
-  filter: { type: "bandpass", freq: 2000, Q: 4.0 },
-  envelope: { attack: 0.05, decay: 0.2, sustain: 0.8, release: 0.3 },
-  gain: 0.3,
-  bus: "sfx",
-  reverbSend: 0.6
-}
-```
-
-**Dark**  
-```javascript
-{
-  noise: { type: "brown", gain: 0.5 },
-  filter: { type: "lowpass", freq: 300, Q: 3.0 },
-  envelope: { attack: 0.08, decay: 0.3, sustain: 0.7, release: 0.3 },
-  gain: 0.35,
-  bus: "sfx"
-}
-```
-
-**Poison tick**  
-```javascript
-{
-  osc: { type: "sine", freq: 400, detune: 0 },
-  filter: { type: "bandpass", freq: 600, Q: 3.0 },
-  envelope: { attack: 0.002, decay: 0.04, sustain: 0.0, release: 0.0 },
-  gain: 0.15,
-  bus: "sfx"
-}
-```
-
-**Status cure**  
-```javascript
-{
-  osc: { type: "sine", freq: 1000, detune: 0 },
-  filter: { type: "lowpass", freq: 2500, Q: 0.8 },
-  envelope: { attack: 0.01, decay: 0.1, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "sfx"
-}
-```
-
-**Level up**  
-```javascript
-{
-  osc: [
-    { type: "sine", freq: 600, detune: 0, startTime: 0, duration: 0.15 },
-    { type: "sine", freq: 800, detune: 0, startTime: 0.15, duration: 0.15 },
-    { type: "sine", freq: 1000, detune: 0, startTime: 0.3, duration: 0.2 }
-  ],
-  filter: { type: "lowpass", freq: 3500, Q: 0.7 },
-  envelope: { attack: 0.01, decay: 0.08, sustain: 0.8, release: 0.3 },
-  gain: 0.3,
-  bus: "sfx",
-  reverbSend: 0.4
-}
-```
-
-**KO**  
-```javascript
-{
-  osc: { type: "sawtooth", freq: 100, detune: 0 },
-  filter: { type: "lowpass", freq: 400, Q: 2.5 },
-  envelope: { attack: 0.01, decay: 0.25, sustain: 0.0, release: 0.0 },
-  gain: 0.4,
-  bus: "sfx"
-}
-```
-
-**Revive**  
-```javascript
-{
-  osc: [
-    { type: "sine", freq: 400, detune: 0, startTime: 0, duration: 0.1 },
-    { type: "sine", freq: 600, detune: 0, startTime: 0.1, duration: 0.1 },
-    { type: "sine", freq: 800, detune: 0, startTime: 0.2, duration: 0.15 }
-  ],
-  filter: { type: "lowpass", freq: 2000, Q: 1.0 },
-  envelope: { attack: 0.01, decay: 0.05, sustain: 0.7, release: 0.2 },
-  gain: 0.3,
-  bus: "sfx",
-  reverbSend: 0.5
-}
-```
-
-**Critical hit**  
-```javascript
-{
-  osc: { type: "sawtooth", freq: 200, detune: 0 },
-  noise: { type: "white", gain: 0.5 },
-  filter: { type: "bandpass", freq: 1000, Q: 2.0 },
-  envelope: { attack: 0.002, decay: 0.12, sustain: 0.0, release: 0.0 },
-  gain: 0.4,
-  bus: "sfx"
-}
-```
-
-**Block**  
-```javascript
-{
-  osc: { type: "square", freq: 300, detune: 0 },
-  filter: { type: "highpass", freq: 500, Q: 2.0 },
-  envelope: { attack: 0.002, decay: 0.06, sustain: 0.0, release: 0.0 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Miss**  
-```javascript
-{
-  noise: { type: "white", gain: 0.2 },
-  filter: { type: "bandpass", freq: 1500, Q: 2.5 },
-  envelope: { attack: 0.005, decay: 0.08, sustain: 0.0, release: 0.0 },
-  gain: 0.15,
-  bus: "sfx"
-}
-```
-
-**Chest open**  
-```javascript
-{
-  osc: { type: "triangle", freq: 600, detune: 0 },
-  filter: { type: "bandpass", freq: 1200, Q: 2.0 },
-  envelope: { attack: 0.01, decay: 0.1, sustain: 0.0, release: 0.0 },
-  gain: 0.25,
-  bus: "sfx"
-}
-```
-
-**Coin**  
-```javascript
-{
-  osc: { type: "sine", freq: 2000, detune: 0 },
-  filter: { type: "bandpass", freq: 2500, Q: 5.0 },
-  envelope: { attack: 0.001, decay: 0.08, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "sfx"
-}
-```
-
-**Recruit joins**  
-```javascript
-{
-  osc: [
-    { type: "sine", freq: 500, detune: 0, startTime: 0, duration: 0.15 },
-    { type: "sine", freq: 700, detune: 0, startTime: 0.15, duration: 0.15 },
-    { type: "sine", freq: 900, detune: 0, startTime: 0.3, duration: 0.2 }
-  ],
-  filter: { type: "lowpass", freq: 3000, Q: 0.8 },
-  envelope: { attack: 0.01, decay: 0.08, sustain: 0.7, release: 0.2 },
-  gain: 0.3,
-  bus: "sfx",
-  reverbSend: 0.4
-}
-```
-
-**Spell charge loop**  
-```javascript
-{
-  osc: { type: "sawtooth", freq: 300, detune: 0 },
-  filter: { type: "lowpass", freq: 800, Q: 2.0 },
-  envelope: { attack: 0.3, decay: 0.1, sustain: 0.8, release: 0.2 },
-  gain: 0.2,
-  bus: "sfx",
-  loop: true,
-  reverbSend: 0.5
-}
-```
-
-**Turn start chime**  
-```javascript
-{
-  osc: { type: "sine", freq: 1200, detune: 0 },
-  filter: { type: "bandpass", freq: 1500, Q: 3.0 },
-  envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.0 },
-  gain: 0.2,
-  bus: "ui"
-}
-```
+| Name | Layers | Pitch/Filter Motion | Length | Bus |
+|------|--------|---------------------|--------|-----|
+| **Cursor move** | (1) sine 800Hz; lowpass 2000Hz | freq stable | 30ms | ui |
+| **Confirm** | (1) sine 1200Hz; lowpass 3000Hz | freq stable | 80ms | ui |
+| **Cancel** | (1) sine 600Hz; lowpass 1500Hz | freq stable | 100ms | ui |
+| **Error** | (1) square 300Hz; lowpass 800Hz Q2 | freq stable | 150ms | ui |
+| **Menu open** | (1) sine sweep 400→600Hz over 50ms; lowpass 2000Hz | freq [400, 600, 0.05] | 100ms | ui |
+| **Grass** | (1) white noise; bandpass 2000Hz Q2 | freq stable | 20ms | sfx |
+| **Stone** | (1) white noise; highpass 1000Hz Q1.5 | freq stable | 15ms | sfx |
+| **Wood** | (1) triangle 400Hz; bandpass 800Hz Q3 | freq stable | 40ms | sfx |
+| **Sword swing** | (1) white noise; bandpass sweep 800→4000Hz Q1.5 | filter freq [800, 4000, 0.12] | 120ms | sfx |
+| **Sword hit** | (1) FM ring: carrier 200Hz, mod 282Hz, ratio 1.41, index 6, 300ms; (2) low noise thump: brown noise, lowpass 200Hz Q2 | FM mod index envelope [6, 0, 0.3]; noise freq stable | 300ms | sfx |
+| **Arrow loose** | (1) white noise; bandpass 2500Hz Q2 | freq stable | 50ms | sfx |
+| **Arrow hit** | (1) sine 1200Hz; bandpass 1500Hz Q3; (2) white noise burst, 60ms | freq [1200, 800, 0.06]; noise envelope [0.3, 0, 0.06] | 60ms | sfx |
+| **Staff hit** | (1) triangle 200Hz; bandpass 600Hz Q2.5; (2) sine 400Hz, 40ms | freq [200, 300, 0.08] | 80ms | sfx |
+| **Fire** | (1) brown noise body, lowpass 500Hz Q1.5; (2) random crackle pops: 2ms bursts, every 20-80ms, highpass 2000Hz | noise freq stable; crackle interval random [20, 80]ms | 300ms+ | sfx |
+| **Ice** | (1) sine 2000Hz; highpass 1000Hz; (2) white noise, bandpass 3000Hz Q3, 100ms | freq [2000, 3000, 0.15]; noise filter stable | 150ms | sfx |
+| **Bolt** | (1) sawtooth 800Hz; bandpass 1200Hz Q2; (2) noise burst, highpass 2000Hz, 50ms | freq [800, 1200, 0.05]; noise envelope [0.4, 0, 0.05] | 50ms | sfx |
+| **Heal** | (1) rising bell arpeggio: sine C5→E5→G5, 100ms each, reverb 0.6; (2) shimmer: white noise, bandpass 4000Hz Q4, 300ms sustain | freq [523, 659, 100ms], [659, 784, 100ms], [784, 1047, 100ms]; noise stable | 400ms | sfx |
+| **Holy** | (1) sine 1400Hz; bandpass 2000Hz Q4, sustain 200ms; (2) choir "ah" pad: sawtooth chord C4+E4+G4, lowpass 2000Hz, 400ms, reverb 0.8 | freq stable; choir attack 0.05s, decay 0.2s, sustain 0.8 | 500ms | sfx |
+| **Dark** | (1) brown noise; lowpass 300Hz Q3, sustain 300ms; (2) sub sine 60Hz, lowpass 100Hz, 400ms | noise freq stable; sub freq stable | 400ms | sfx |
+| **Poison tick** | (1) sine 400Hz; bandpass 600Hz Q3; (2) bubble pop: sine 800Hz, 20ms, lowpass 1000Hz | freq [400, 500, 0.04]; pop freq [800, 400, 0.02] | 60ms | sfx |
+| **Status cure** | (1) sine 1000Hz; lowpass 2500Hz; (2) chime: sine 1200Hz, 100ms, bandpass 1500Hz Q3 | freq [1000, 1200, 0.1]; chime stable | 100ms | sfx |
+| **Level up** | (1) rising arpeggio: sine C5→E5→G5→C6, 150ms each; (2) shimmer: noise bandpass 5000Hz Q5, 300ms sustain; (3) bass thump: sine 80Hz, 200ms | freq [523, 1047, 600ms] step; noise stable; thump stable | 700ms | sfx |
+| **KO** | (1) sawtooth 100Hz, lowpass 400Hz Q2.5, 250ms; (2) noise crash: white noise, lowpass 300Hz Q2, 200ms | freq [100, 50, 0.25]; noise freq stable | 250ms | sfx |
+| **Revive** | (1) rising arpeggio: sine A4→C5→E5, 100ms each, reverb 0.5; (2) choir pad: sawtooth chord, lowpass 2000Hz, 400ms | freq [440, 659, 300ms] step; choir stable | 500ms | sfx |
+| **Critical hit** | (1) sawtooth 200Hz; bandpass 1000Hz Q2, 120ms; (2) FM ring: carrier 400Hz, mod 600Hz, ratio 1.5, index 8, 150ms; (3) noise burst, highpass 1500Hz, 100ms | freq [200, 400, 0.12]; FM index envelope [8, 0, 0.15]; noise stable | 150ms | sfx |
+| **Block** | (1) square 300Hz; highpass 500Hz Q2, 60ms; (2) metal ring: sine 800Hz, bandpass 1000Hz Q5, 80ms | freq stable; ring stable | 80ms | sfx |
+| **Miss** | (1) white noise; bandpass 1500Hz Q2.5, 80ms; (2) air whoosh: pink noise, bandpass 2000Hz Q1.5, sweep 1000→3000Hz, 100ms | noise stable; whoosh filter [1000, 3000, 0.1] | 100ms | sfx |
+| **Chest open** | (1) triangle 600Hz; bandpass 1200Hz Q2, 100ms; (2) creak: sawtooth 200Hz, lowpass 300Hz Q3, sweep 200→150Hz over 200ms | freq stable; creak freq [200, 150, 0.2] | 200ms | sfx |
+| **Coin** | (1) sine 2000Hz; bandpass 2500Hz Q5, 80ms; (2) shimmer: white noise, highpass 4000Hz, 50ms | freq stable; noise stable | 80ms | sfx |
+| **Recruit joins** | (1) rising arpeggio: sine C5→E5→G5, 150ms each, reverb 0.4; (2) choir chord: sawtooth C4+E4+G4, lowpass 3000Hz, 300ms; (3) bell: sine 1200Hz, 200ms | freq [523, 784, 300ms] step; choir stable; bell stable | 500ms | sfx |
+| **Spell charge loop** | (1) sawtooth 300Hz; lowpass 800Hz Q2, sustain 800ms; (2) LFO modulate: lfoRate 0.5Hz, lfoDepth 100Hz on filter freq; (3) noise shimmer: white noise, bandpass 2000Hz Q3, sustain 400ms | sawtooth stable; LFO modulates filter [300, 400, loop]; noise stable | 800ms | sfx |
+| **Turn start chime** | (1) sine 1200Hz; bandpass 1500Hz Q3, 100ms; (2) bell: sine 1600Hz, 80ms, reverb 0.3 | freq stable; bell stable | 100ms | ui |
 
 ### Ambience Beds
 
-**Wind**  
-```javascript
-{
-  noise: { type: "pink", gain: 0.3 },
-  filter: { type: "lowpass", freq: 600, Q: 1.5 },
-  envelope: { attack: 2.0, decay: 0.0, sustain: 0.8, release: 2.0 },
-  gain: 0.2,
-  bus: "ambience",
-  loop: true,
-  reverbSend: 0.3,
-  modulate: { lfoRate: 0.1, lfoDepth: 200 }
-}
-```
-
-**River**  
-```javascript
-{
-  noise: { type: "white", gain: 0.25 },
-  filter: { type: "bandpass", freq: 1200, Q: 1.0 },
-  envelope: { attack: 1.0, decay: 0.0, sustain: 0.9, release: 1.0 },
-  gain: 0.15,
-  bus: "ambience",
-  loop: true,
-  reverbSend: 0.4
-}
-```
-
-**Crackling fire**  
-```javascript
-{
-  noise: { type: "brown", gain: 0.3 },
-  filter: { type: "bandpass", freq: 800, Q: 2.0 },
-  envelope: { attack: 0.5, decay: 0.0, sustain: 0.8, release: 0.5 },
-  gain: 0.2,
-  bus: "ambience",
-  loop: true,
-  reverbSend: 0.3,
-  randomSpikes: { rate: 20, depth: 0.5 }
-}
-```
-
-**Night insects**  
-```javascript
-{
-  noise: { type: "pink", gain: 0.2 },
-  filter: { type: "highpass", freq: 3000, Q: 1.5 },
-  envelope: { attack: 1.0, decay: 0.0, sustain: 0.7, release: 1.0 },
-  gain: 0.15,
-  bus: "ambience",
-  loop: true,
-  reverbSend: 0.3,
-  randomSpikes: { rate: 5, depth: 0.3 }
-}
-```
+| Name | Layers | Description | Length | Bus |
+|------|--------|-------------|--------|-----|
+| **Wind** | (1) pink noise; lowpass 600Hz Q1.5; (2) LFO: lfoRate 0.1Hz, lfoDepth 200Hz on filter freq | Continuous, 2s fade in/out, random gusts every 3-10s | Loop | ambience |
+| **River** | (1) white noise; bandpass 1200Hz Q1.0; (2) random bubbles: sine 600-1000Hz, 50ms bursts every 0.5-2s | Continuous, 1s fade in/out | Loop | ambience |
+| **Crackling fire** | (1) brown noise; bandpass 800Hz Q2.0; (2) random crackle pops: 2ms bursts every 20-80ms, highpass 2000Hz | Continuous, 0.5s fade in/out, random crackle rate 20Hz, depth 0.5 | Loop | ambience |
+| **Night insects** | (1) pink noise; highpass 3000Hz Q1.5; (2) random chirps: sine 4000-6000Hz, 100ms bursts every 1-5s | Continuous, 1s fade in/out, random chirp rate 5Hz, depth 0.3 | Loop | ambience |
