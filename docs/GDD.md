@@ -347,3 +347,230 @@ weapons which use MA). All units may equip any weapon whose job row allows it (�
 
 Items are used as the unit's action for the turn: the unit's CT pays −40 and the item resolves instantly
 at range 1–6, vertical tolerance 4, ignoring height and cover.
+
+## 8. Enemies
+
+Enemy stats are absolute at the listed level (no growth curve — they are placed, not levelled). `AI` is
+one behaviour line the AI module reads. All enemies drop gil on death (see §10).
+
+| Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | AI behaviour |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cinder Bandit | Human | 1–4 | 48 | 0 | 46 | 0 | 26 | 14 | 13 | 5/3 | 1 | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
+| Bandit Archer | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
+| Ravine Stalker | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
+| Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
+| Ember Acolyte | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
+| Cinder Knight | Human | 6–9 | 108 | 0 | 74 | 0 | 62 | 30 | 12 | 5/3 | 1 | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
+| Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
+| Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
+| Ember Sentinel | Creature | 8–10 | 120 | 40 | 70 | 66 | 60 | 56 | 11 | 4/2 | 1–4 | **Aggressive**: `Emberflare` on clusters of 2+ allies-enemies, melee otherwise. |
+
+**Enemy abilities** (name · MP · power · element · status · AI use):
+
+| Enemy | Ability | MP | Charge | Rng | Rad | Power | El | St | When used |
+|---|---|---|---|---|---|---|---|---|---|
+| Moss Toad | Tongue Lash | — | 0 | 1–2 | 0 | 90 | Neutral | — | Adjacent target available |
+| Ember Acolyte | Mend | 6 | 0 | 1–5 | 0 | 100 | Holy | — | Any ally below 70% HP within 5 |
+| Ember Acolyte | Ember Bolt | 5 | 0 | 1–5 | 0 | 90 | Fire | — | No ally needs healing |
+| Cinder Knight | Shield Bash | — | 0 | 1 | 0 | 110 | Neutral | Slow 2 | Adjacent target |
+| Ash Wraith | Chill Touch | — | 0 | 1 | 0 | 100 | Ice | Slow 2 | First action of battle, then melee |
+| Bridge Troll | Ground Slam | — | 0 | 1 | 1 | 120 | Neutral | — | 2+ units in radius 1 |
+| Ember Sentinel | Emberflare | 11 | 0 | 1–5 | 1 | 130 | Fire | Burn 2 | 2+ enemies clustered in radius 1 |
+| Ember Sentinel | Emberfall | 26 | 60 | 0–7 | 3 | 180 | Fire | Burn 4 | Player group within 5 and HP < 60% |
+
+### B5 Boss — the Ember Warden (3 phases)
+
+| Phase | Trigger | Change | New ability |
+|---|---|---|---|
+| 1 | Start | Stats below. Uses `Emberflare` and `Cinder Wall`. | — |
+| 2 | HP ≤ 60% | Speed +6, gains `Protect` on itself, summon 2 Cinder Bandits at fixed tiles. | `Cinder Wall` every 3rd turn. |
+| 3 | HP ≤ 25% | Speed +6, immune to Burn, `Emberfall` every 2nd turn, aura: all units within 3 take 6 Fire damage per turn. | `Emberfall`, `Warden's Wrath`. |
+
+| Stat | Value |
+|---|---|
+| HP 260 · MP 120 · PA 88 · MA 92 · PAD 70 · MAD 62 · Spd 17 | Move 5 · Jump 3 · Rng 1–6 |
+| AI | **Boss script**: phase 1 rotates `Emberflare` (target the healer if visible) → melee → `Ember Bolt`. Phase 2 and 3 follow the table above; it never moves more than 2 tiles from its gate. |
+
+`Warden's Wrath` · MP 30 · Charge 80 · Rng 0–8 · Rad 3 · Power 220 · Fire · Burn 5 · Boss-only delayed
+nuke that also destroys terrain objects in radius 3.
+
+## 9. Progression
+
+**EXP per action** (awarded to the acting unit immediately):
+
+| Action | EXP |
+|---|---|
+| Damage a unit | `damage dealt / 10`, rounded |
+| KO a unit | +25 (flat, on top of the damage EXP) |
+| Heal or buff an ally | `amount healed / 8`, rounded, cap 15 per action |
+| Take damage | `damage taken / 20`, rounded |
+| Battle victory | the battle's EXP reward, split equally among living party members |
+
+**Level curve (levels 1–10).** Total EXP needed to REACH level N:
+
+| Lv | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| EXP to reach | 40 | 100 | 190 | 320 | 500 | 740 | 1,050 | 1,450 | 2,000 |
+| Cumulative from Lv1 | 40 | 140 | 330 | 650 | 1,150 | 1,890 | 2,940 | 4,390 | 6,390 |
+
+Level 1 starts at 0 EXP. A unit that gains EXP past level 10's threshold keeps the EXP but gains no more
+levels. Stats are recomputed from `base + (level − 1) × growth` (§4) whenever a level is gained; HP and MP
+increase by the delta and the current HP/MP rise by the same amount.
+
+**JP per action** (job points, spent to learn abilities):
+
+| Action | JP |
+|---|---|
+| Damage a unit | `damage dealt / 20`, rounded |
+| KO a unit | +10 |
+| Heal/buff an ally | `amount / 12`, rounded, cap 12 |
+| Take damage | `damage taken / 30`, rounded |
+| Battle victory | battle's JP reward, split equally |
+
+**How abilities are learned.** An ability becomes learnable when the unit's **current job** matches the
+ability's job tag AND the unit has enough JP to pay the listed cost. Learning is manual in the party menu,
+costs the JP, and is permanent. A unit may learn abilities of jobs it has switched into, so cross-job
+learning is the intended route (e.g. Ashblade → learn `Back Cut`, switch to Silkcut, use it).
+
+**Job change.** Any unit may switch between the 5 jobs at any time in the town party menu, for free,
+outside battle. Switching: resets CT to 0, keeps level and EXP, keeps learned abilities, recalculates
+stats from the new job's base + growth at the unit's current level, and clears job-scoped statuses.
+A unit's level is job-independent. Enemies do not change jobs.
+
+## 10. Economy
+
+**Starting money: 500 gil.** Money is shared across the party (one wallet).
+
+**Battle rewards** (paid on victory, before any EXP split):
+
+| Battle | Gil | EXP | JP |
+|---|---|---|---|
+| B1 Tutorial skirmish | 300 | 120 | 60 |
+| B2 Forest ravine | 700 | 300 | 150 |
+| B3 River crossing | 1,100 | 520 | 260 |
+| B4 Ruined chapel | 1,800 | 900 | 450 |
+| B5 Ember gate | 3,000 | 1,600 | 800 |
+
+**Enemy drops** (gil on death, independent of the battle reward): Bandit 25 · Bandit Archer 30 ·
+Ravine Stalker 45 · Moss Toad 20 · Ember Acolyte 55 · Cinder Knight 80 · Ash Wraith 70 · Bridge Troll 110 ·
+Ember Sentinel 130 · Boss 600. `Pickpocket` (§5) adds 1 extra gil per hit from its holder, once per battle.
+
+**Shop stock per stage** (town shop, priced per §7; only these items are purchasable at that stage):
+
+| Stage (after battle) | Weapons | Armor / Helmets | Accessories | Items |
+|---|---|---|---|---|
+| After B1 | Iron Sword, Ash Bow, Knife, Warden Staff | Leather Jerkin, Cloth Robe, Leather Cap | Haste Band | Salve, Mana Dew, Cleanse Balm, Cool Balm |
+| After B2 | Ember Sword, Longstrike Bow, Steel Axe, Ember Rod | Ember Mail, Iron Helm | Ember Charm, Life Charm | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
+| After B3 | Frost Rod, Warden Staff | Warden Plate, Cowl of Cinders | Haste Band, Ember Charm | Greater Salve, Mana Dew, Cleanse Balm, Haste Root, Phoenix Feather, Poison Ward |
+| After B4 | Ember Sword, Longstrike Bow, Ember Rod, Frost Rod | Ember Mail, Warden Plate, Iron Helm, Cowl of Cinders | Ember Charm, Life Charm, Haste Band | Salve, Greater Salve, Mana Dew, Cleanse Balm, Phoenix Feather |
+
+Shop stock is cumulative and never removes an item once unlocked. Selling: any owned item sells for 50% of
+its price, rounded down.
+
+**Tavern recruits.** The tavern offers **3 generic recruits**, refreshed after every battle for a fee.
+Price: `120 + (recruit level × 60)` gil. Recruit levels: B1→2, B2→3, B3→4, B4→5, B5→6. Buying replaces one
+of the 3 offers; the other two persist until the next refresh.
+
+Generic recruit generation (deterministic from a seed, so tests can reproduce it):
+
+```
+seed   = battleNumber * 1000 + recruitIndex
+job    = JOBS[(seed >> 3) % 5]
+level  = tavernLevelTable[battleNumber]
+stats  = jobBase + (level - 1) * jobGrowth        // same formula as party units
+name   = generated from seed, from STORY.md's name pools
+gear   = job's cheapest weapon + cheapest allowed armor, already equipped
+status = fresh: 0 EXP, 0 JP, level = tavernLevelTable value, full HP/MP
+```
+
+Buying a recruit adds them to the party roster (max 6 in a battle, unlimited in the roster). Story recruits
+(Recruit 1/2/3) are NOT bought — they join by script after B1, B3 and B5 and cost no gil.
+
+## 11. Tutorial (battle B1, guided)
+
+B1 is a scripted tutorial. Each step has a **trigger** (what the player must do) and a **complete
+condition** (the check that advances the tutorial). Steps run in order; a step cannot be skipped.
+
+| # | Step | Player instruction | Trigger | Complete condition |
+|---|---|---|---|---|
+| T1 | Select a unit | "Select the Hero." | Any click/tap on a friendly unit | That unit is selected (its move range is drawn) |
+| T2 | Move | "Move onto the highlighted tile." | Unit selected | Unit's position equals the highlighted tile, OR the unit has used its move |
+| T3 | Height and jump | "Climb the ledge to reach higher ground." | Unit is adjacent to a tile with `H` higher than its own | Unit's `H` is ≥ the ledge tile's `H`, and it is standing on it |
+| T4 | Attack | "Attack the bandit." | Enemy within the unit's weapon range and line of sight | An attack was declared on any enemy (resolution is automatic) |
+| T5 | Facing and back attack | "Circle behind the bandit and strike its back." | Unit is in a tile orthogonally opposite the enemy's facing | A hit landed while the defender's facing gave +20 (back) |
+| T6 | Turn order | "Watch the turn-order strip." | T5 completed | The strip has been visible for 3 seconds, OR the player has advanced the turn once |
+| T7 | Ability with charge time | "Cast Ember Bolt on the bandit." | Emberwright is in the party and within range | The spell has resolved (delayed or instant) |
+| T8 | Wait and set facing | "End your turn with Wait and choose a facing." | Any unit's turn | A Wait was chosen AND a facing was picked; the unit's facing changed |
+| T9 | Finish | "Defeat the remaining bandits." | T1–T8 complete | All enemies in B1 are KO'd or Down |
+
+Tutorial rules: the UI dims everything outside the highlighted tile(s); the instruction box is not
+dismissable; the player cannot lose B1 during T1–T8 (any KO'd tutorial unit is auto-revived at 30% HP at
+the start of the next party turn, once). After T9 the tutorial flag is set and never shown again.
+
+## 12. Battles
+
+All maps are square, `x,y` from 0. Heights are in half-block units. "Party" = up to 6 units. Enemy
+spawns are fixed tiles (scripted), so autoplay is reproducible.
+
+### B1 — Tutorial skirmish (village outskirts, dawn)
+
+| | |
+|---|---|
+| Map | **12×12** |
+| Terrain | Flat village road (H 0) with one 2-half-block stone ledge at `4,5`–`6,5`; 3 haystacks as obstacles at `2,8`, `8,3`, `9,9`; shallow water 1 tile at `10,6`. |
+| Party start | Hero at `1,6`. Emberwright at `1,7` (joins for T7 only, scripted). |
+| Enemies | 3× Cinder Bandit Lv1 at `8,4`, `9,6`, `7,9`. |
+| Objective | Defeat all (guided, §11). |
+| Reward | 300 gil, 120 EXP, 60 JP. |
+| After | **Recruit 1 joins** (scripted, Warden). Town hub unlocks. |
+
+### B2 — Forest ravine (mossy ravine, noon, god-rays)
+
+| | |
+|---|---|
+| Map | **13×13** |
+| Terrain | A ravine trench of depth 3 half-blocks running `y = 6` across `x = 2..10` (walls on both sides, crossable only at `x = 2` and `x = 10` where the slope is 1). Mossy ground H 0–2 elsewhere. 6 tree obstacles. |
+| Party start | Hero `1,2`; Recruit 1 `0,3`; all remaining party at `0,1`–`1,4`. |
+| Enemies | 2× Cinder Bandit Lv3 (`4,8`, `8,8`), 2× Bandit Archer Lv3 (`3,10`, `9,10`), 1× Ravine Stalker Lv4 (`6,11`), 1× Moss Toad Lv3 (`6,3`). |
+| Objective | Defeat all enemies. |
+| Reward | 700 gil, 300 EXP, 150 JP. |
+| After | Shop stock stage 2. No recruit. |
+
+### B3 — River crossing (river ford + bridge, dusk)
+
+| | |
+|---|---|
+| Map | **14×14** |
+| Terrain | River runs `x = 6..7` top to bottom: deep water (blocked) except a **bridge** at `y = 4..5` and a **ford** at `y = 10..11` (shallow water, cost 3). West bank H 1, east bank H 2. 4 rock obstacles. |
+| Party start | Hero `1,7`; Recruit 1 `0,8`; party spread `0,6`–`1,9`. **Guest** (non-combatant, Move 5, Jump 2, HP 60, no attacks) at `2,7`. |
+| Enemies | 3× Cinder Bandit Lv4 (`10,3`, `11,7`, `10,11`), 2× Bandit Archer Lv4 (`12,4`, `12,10`), 1× Cinder Knight Lv5 (`11,7`), 1× Ember Acolyte Lv4 (`12,8`). |
+| Objective | **Protect the Guest** — lose if the Guest is KO'd. Defeat all enemies to win. The Guest may move 3 tiles per turn toward the east bank exit at `13,7`; reaching it wins immediately if all enemies are also defeated. |
+| Reward | 1,100 gil, 520 EXP, 260 JP. |
+| After | **Recruit 2 joins** (scripted, Emberwright). Shop stock stage 3. |
+
+### B4 — Ruined chapel (ruins at night, torches, fireflies)
+
+| | |
+|---|---|
+| Map | **15×15** |
+| Terrain | Chapel floor H 0 inside walls `x = 3..11`, `y = 2..12` with 3 broken-wall gaps. Rubble (cost 2) at 8 scattered tiles. 4 torch tiles that emit light and take out 1 obstacle each if attacked (HP 20). 2 shallow puddles. Leader's dais at `7,3`–`8,3`, H 2. |
+| Party start | Hero `7,13`; Recruit 1 `6,14`; Recruit 2 `8,14`; party spread `5,13`–`9,14`. |
+| Enemies | **Leader: Ember Acolyte Lv7** at `7,3` (HP 90, MP 70, PA 44, MA 74, PAD 38, MAD 62, Spd 15) with `Mend`, `Ember Bolt`, `Ward`. Escort: 2× Cinder Knight Lv6 (`6,4`, `8,4`), 2× Bandit Archer Lv5 (`4,6`, `10,6`), 2× Moss Toad Lv5 (`5,9`, `9,9`), 1× Ash Wraith Lv6 (`7,10`). |
+| Objective | **Defeat the leader** — the battle ends the moment the Ember Acolyte is KO'd, regardless of escorts. |
+| Reward | 1,800 gil, 900 EXP, 450 JP. |
+| After | Shop stock stage 4. No recruit. |
+
+### B5 — Ember gate (burning fortress gate, firelight)
+
+| | |
+|---|---|
+| Map | **16×16** |
+| Terrain | Gate plaza H 0. Lava tiles (enter = Burn) in a band `y = 12..13` at `x = 3..5` and `x = 10..12`. Two raised flanks H 3 at `x = 0..2` and `x = 13..15`, `y = 4..11`, reachable only by 2-step ramps at `0,8` and `15,8`. The gate itself `7,0`–`8,0` is an obstacle wall; the boss stands at `7,2`–`8,2` on an H 2 dais. 6 pillar obstacles. |
+| Party start | Hero `7,15`; Recruit 1 `6,15`; Recruit 2 `8,15`; Recruit 3 `9,15`; party spread `5,14`–`10,15`. |
+| Enemies | Boss **Ember Warden** (§8) at `7,2`. 2× Cinder Knight Lv8 (`6,4`, `8,4`), 2× Ember Sentinel Lv8 (`5,9`, `9,9`), 2× Ash Wraith Lv8 (`3,11`, `11,11`), 2× Cinder Bandit Lv7 (`7,10`, `7,11`). |
+| Objective | Defeat the boss. Escorts may live or die. Losing all party members loses the battle. |
+| Reward | 3,000 gil, 1,600 EXP, 800 JP, boss drop 600 gil. |
+| After | **Recruit 3 joins** (scripted, Silkcut). Chapter 1 ends. |
+
+**Party cap.** 6 units may be deployed per battle. Roster is unlimited. If the roster exceeds 6, the
+player chooses the deployment set in the pre-battle screen.
