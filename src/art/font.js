@@ -79,7 +79,7 @@ const UPPER = {
 // 5x7 lowercase: real 5x7 set, x-height 4 px (rows 1..4), baseline at row 5.
 // Rounded bowls and stems, no full-height squash.
 const LOWER = {
-  a: [0, 0b01110, 0b10001, 0b10001, 0b01111, 0b10001, 0b01110],
+  a: [0, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111, 0],
   b: [0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b10001, 0b11110],
   c: [0, 0b01110, 0b10001, 0b10000, 0b10000, 0b10001, 0b01110],
   d: [0b00001, 0b00001, 0b01111, 0b10001, 0b10001, 0b10001, 0b01111],
