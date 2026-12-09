@@ -22,6 +22,21 @@ test('GDD §1: after turn, plain Wait keeps 40', () => {
   assert.equal(u.ct, 40); // 100 - 100 + 20 (no move) + 20 (no act)
 });
 
+// GDD §1: turn-cost bonuses — moved-and-acted keeps 0, moved only 20, acted only 20
+test('GDD §1: turn cost — moved-and-acted 0, moved-only 20, acted-only 20', () => {
+  const movedActed = U({ speed: 100, ct: 100 });
+  tick([movedActed], { moved: true }); // acted, moved: no bonuses
+  assert.equal(movedActed.ct, 0);
+
+  const movedOnly = U({ speed: 100, ct: 100 });
+  tick([movedOnly], { moved: true, acted: false }); // moved, did not act: +20
+  assert.equal(movedOnly.ct, 20);
+
+  const actedOnly = U({ speed: 100, ct: 100 });
+  tick([actedOnly], { moved: false, acted: true }); // acted, did not move: +20
+  assert.equal(actedOnly.ct, 20);
+});
+
 // GDD §1: KO'd units gain no CT
 test('GDD §1: dead units gain no CT per tick', () => {
   const u = U({ speed: 10, ct: 50, hp: 0 });
@@ -92,6 +107,42 @@ test('GDD §1: advance grows CT by speed per tick', () => {
   assert.equal(u.ct, 50);
   advance(u, 5);
   assert.equal(u.ct, 100); // reaches 100 -> would act; spec does not say advance acts
+});
+
+// GDD §1: delayed spells — a Cast gains 10 CT per tick, resolves when CT reaches Charge
+test('GDD §1: delayed spell — Cast gains 10 CT/tick, resolves at Charge; Charge 0 instant', () => {
+  const caster = U({ speed: 14 });
+  const cast = { ct: 0, charge: 30, caster, resolved: false };
+  tick([caster, cast]); // cast gains 10 -> ct 10
+  assert.equal(cast.ct, 10);
+  assert.equal(cast.resolved, false); // 10 < 30
+  tick([caster, cast]); // ct 20
+  tick([caster, cast]); // ct 30 -> resolves on 3rd tick
+  assert.equal(cast.ct, 30);
+  assert.equal(cast.resolved, true);
+
+  // Charge 80 -> 8 ticks
+  const cast80 = { ct: 0, charge: 80, caster, resolved: false };
+  for (let i = 0; i < 8; i++) tick([caster, cast80]);
+  assert.equal(cast80.resolved, true);
+  assert.equal(cast80.ct, 80);
+
+  // Charge 0 -> instant: resolves immediately, never appears as pending
+  const instant = { ct: 0, charge: 0, caster, resolved: false };
+  tick([caster, instant]);
+  assert.equal(instant.resolved, true);
+  assert.equal(instant.ct, 0);
+});
+
+// GDD §1: delayed spell cancelled if caster KO'd before resolution; MP not refunded
+test('GDD §1: delayed spell cancelled when caster KO\'d; MP not refunded', () => {
+  const caster = U({ speed: 14, mp: 5 });
+  const cast = { ct: 0, charge: 30, caster, resolved: false };
+  tick([caster, cast]); // ct 10
+  caster.hp = 0; // KO'd before resolution
+  tick([caster, cast]);
+  assert.equal(cast.resolved, false);
+  assert.equal(caster.mp, 5); // not refunded
 });
 
 // GDD §1: Sleep freezes CT growth
