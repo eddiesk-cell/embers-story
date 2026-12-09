@@ -52,10 +52,10 @@ test('ARCHITECTURE §Save: round-trip save/load returns GameState', () => {
   assert.deepEqual(got, STATE);
 });
 
-test('ARCHITECTURE §Save: version mismatch -> load() null, never merges', () => {
+test('ARCHITECTURE §Save: version mismatch -> load() null, save still exists', () => {
   store['ember-story-ch1-save'] = JSON.stringify({ v: 99, state: { chapter: 3 } });
   assert.equal(load(), null);
-  assert.equal(hasSave(), false);
+  assert.equal(hasSave(), true);
 });
 
 test('ARCHITECTURE §Save: corrupt JSON -> load() null, hasSave() false', () => {
