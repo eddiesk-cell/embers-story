@@ -108,7 +108,7 @@ export async function create(ctx) {
   });
   const charGeo = new THREE.PlaneGeometry(1, 1.5);
   const char = new THREE.Mesh(charGeo, charMat);
-  char.position.set(0, grid[3][3] + 0.75, 0);
+  char.position.set(-0.5, grid[3][3] + 0.75, -0.5);
   char.castShadow = true;
   char.receiveShadow = true;
   scene.add(char);
@@ -126,13 +126,24 @@ export async function create(ctx) {
     cam.position.z = Math.sin(camAngle) * camDist;
     cam.position.y = camHeight;
     cam.lookAt(0, 0, 0);
-    char.rotation.y = -camAngle;
+    char.rotation.y = Math.atan2(cam.position.x - char.position.x, cam.position.z - char.position.z);
   }
 
   function onKeyDown(e) { window.__keys = window.__keys || {}; window.__keys[e.key.toLowerCase()] = true; }
   function onKeyUp(e) { if (window.__keys) window.__keys[e.key.toLowerCase()] = false; }
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+
+  window.__ember.sandbox = {
+    get facingDot() {
+      const nx = Math.sin(char.rotation.y);
+      const nz = Math.cos(char.rotation.y);
+      const dx = cam.position.x - char.position.x;
+      const dz = cam.position.z - char.position.z;
+      const len = Math.sqrt(dx * dx + dz * dz);
+      return (nx * dx + nz * dz) / len;
+    }
+  };
 
   return {
     scene,
