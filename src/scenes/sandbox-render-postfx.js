@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { createPostfx } from '../render/postfx.js';
 
 export async function create(ctx) {
@@ -48,14 +49,43 @@ export async function create(ctx) {
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const postfx = createPostfx(renderer, scene, cam);
-  postfx.setMap('b4');
+  const map = ctx.params.get('map') || 'b1';
+  postfx.setMap(map === 'split' ? 'b1' : map);
+  postfx.setFocus(new THREE.Vector3(0, 1.5, 0));
   postfx.setSize(window.innerWidth, window.innerHeight);
+
+  // ART §7 split: B1 left, B5 right, same frame.
+  const pair = map === 'split';
+  const half = window.innerWidth / 2;
+  let fx2 = null;
+  if (pair) {
+    fx2 = createPostfx(renderer, scene, cam);
+    fx2.setMap('b5');
+    fx2.setFocus(new THREE.Vector3(0, 1.5, 0));
+    fx2.setSize(half, window.innerHeight);
+    renderer.setScissorTest(false);
+  }
 
   return {
     scene,
     camera: cam,
     postfx,
-    update(dt) { glow.position.y = 1.5 + Math.sin(dt * 2) * 0.3; postfx.render(dt); },
+    update(dt) {
+      glow.position.y = 1.5 + Math.sin(dt * 2) * 0.3;
+      if (pair) {
+        renderer.setViewport(0, 0, half, window.innerHeight);
+        renderer.setScissor(0, 0, half, window.innerHeight);
+        renderer.setScissorTest(true);
+        postfx.render(dt);
+        renderer.setViewport(half, 0, half, window.innerHeight);
+        renderer.setScissor(half, 0, half, window.innerHeight);
+        fx2.render(dt);
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      } else {
+        postfx.render(dt);
+      }
+    },
     dispose() {
       floor.geometry.dispose(); floor.material.dispose();
       glow.geometry.dispose(); glow.material.dispose();
