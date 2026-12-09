@@ -1,0 +1,21 @@
+// m-data-story-s1 — S1 "The Ember Taken" (STORY.md §S1, verbatim)
+export const S1 = [
+  { speaker: 'Narrator', expression: 'neutral', text: 'Ashvale. The last village on the river road. Its ember has burned for nine generations.' },
+  { speaker: 'Narrator', expression: 'neutral', text: 'This morning the Cindren Compact came to collect it.' },
+  { speaker: 'Mother Heslop', expression: 'sad', text: "The decree says every hearth gives up one ember. Ours is all that's left." },
+  { speaker: 'Tomas', expression: 'angry', text: "All that's left? We'd starve in a week with that fire gone." },
+  { speaker: 'Compact soldier', expression: 'neutral', text: 'By order of Commander Draven. The ember is claimed for the war.' },
+  { speaker: 'Mother Heslop', expression: 'sad', text: "It's not fuel. It's the reason we're here." },
+  { speaker: 'Seryn', expression: 'neutral', text: "Step aside. We'll carry it to Redwells ourselves." },
+  { speaker: 'Compact soldier', expression: 'angry', text: 'Carry it? The Compact marches with it.' },
+  { speaker: 'Tomas', expression: 'angry', text: "Then we'll take it back with our hands." },
+  { speaker: 'Seryn', expression: 'neutral', text: 'Tomas. Not yet.' },
+  { speaker: 'Tomas', expression: 'angry', text: "Not yet? They'll empty the shrine by noon." },
+  { speaker: 'Narrator', expression: 'neutral', text: 'Tomas runs for the shrine. Seryn follows. Kestrel lowers her bow — she cannot help from up there. Not yet.' },
+  { speaker: 'Mother Heslop', expression: 'sad', text: 'The fire answers no one who comes empty-handed.' },
+  { speaker: 'Seryn', expression: 'neutral', text: 'Then I come empty-handed.' },
+  { speaker: 'Narrator', expression: 'neutral', text: 'The soldiers form up around the shrine. Seryn draws Kindness.' },
+  { speaker: 'Mother Heslop', expression: 'sad', text: 'Go on, girl. Hold the line.' },
+  { speaker: 'Seryn', expression: 'neutral', text: 'I always do.' },
+  { speaker: 'Narrator', expression: 'neutral', text: 'Battle B1 begins. The tutorial skirmish.' },
+];
