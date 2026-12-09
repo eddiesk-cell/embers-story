@@ -101,16 +101,16 @@ hit  = clamp(hit, 20, 97)                  %
 | Attacker `H` lower than target | −5 per half-block, max −15 |
 | Critical hit | +0 (crits use their own roll, see below) |
 
-**Worked example 1 — Seryn (sword) attacks a Compact Soldier from the side, level parity:**
-Seryn `PA 62`, `weaponPower 100`. Compact Soldier `PA Def 24`, `Speed 13` → evasion `floor(13/2) = 6`.
-`dmg = round(62 * 100 / 100 * 100 / (24 + 100)) = 50`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
+**Worked example 1 — Seryn (Ashblade, sword) attacks a Compact Soldier from the side, level parity:**
+Seryn `PA 60`, `weaponPower 100`. Compact Soldier `PA Def 42`, `Speed 13` → evasion `floor(13/2) = 6`.
+`dmg = round(60 * 100 / 100 * 100 / (42 + 100)) = 42`. Hit: `90 − 6 (evasion) + 0 (side) + 0 (same H) = 84%`.
 
 **Worked example 2 — Seryn attacks a Compact Soldier's back from 1 half-block higher:**
-Same damage 50. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
+Same damage 42. Hit: `90 − 6 + 20 (back) + 5 (height) = 109` → clamped to **97%**.
 
-**Worked example 3 — Caster's Fire ability (power 120) into a Compact Soldier with MA Def 10, Speed 13:**
-`MA 44`, `power 120`, `mdef 10` → `dmg = round(44 * 120 / 100 * 100 / (10 + 100)) = 48`. Fire is
-strong vs the Compact Soldier (see chart) → `48 * 1.5 = 72`. Hit `85 − 6 + 0 = 79%`.
+**Worked example 3 — Emberwright's Fire ability (power 120) into a Compact Soldier with MA Def 24, Speed 13:**
+`MA 62`, `power 120`, `mdef 24` → `dmg = round(62 * 120 / 100 * 100 / (24 + 100)) = 60`. Fire is resisted
+by the Compact Soldier (see chart) → `60 * 0.5 = 30`. Hit `85 − 6 + 0 = 79%`.
 
 **Critical hits.** `crit% = 5 + (Speed of attacker − Speed of target) / 2`, clamped 5–40. A crit multiplies
 final damage by **1.5** (rounded). Abilities with `Crit` marked in §5 use their own listed multiplier instead.
