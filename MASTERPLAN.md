@@ -25,12 +25,32 @@ finish in a desktop browser, about one hour long:
   sun and point lights with shadows; bloom, tilt-shift depth of field, fog, ambient particles; smooth camera
   rotation and zoom.
 - **Chapter size**: tutorial battle + 4 story battles, a town (shop, tavern recruiting, party/jobs), a world
-  map, 5 starting jobs, 3 story recruits.
+  map, 5 jobs, 4 story recruits (one per job) plus tavern recruits.
 - **The 5 jobs, by role**: sword fighter, archer, healer (white/holy magic), ember caster (fire and element
   magic), rogue. Their names and numbers come from `docs/GDD.md`; every other doc uses these roles.
 - **Original**: no names, characters, places, story, music or art from Final Fantasy Tactics or any other
   game. The genre's mechanics are fair game: height grid, speed-based turn order, jobs and abilities,
   charge-time spells, facing, recruits.
+
+## Story canon (set 2026-12-09 from the first GDD and STORY drafts; both docs follow this)
+
+| Who | Job (role) | In the party |
+|---|---|---|
+| **Seryn** (hero) | sword fighter | from the start |
+| **Tomas** (her brother) and **Mother Heslop** | Tomas: sword fighter; Heslop: ember caster with one charged spell | **B1 only**, player-controlled. Heslop casts the tutorial's charged spell (step T7). Tomas is wounded in B1 and stays in Redwells, **alive** (he greets them in the ending) |
+| **Kestrel** | archer | joins after B1, fights B2 onward |
+| **Marrow** | healer | joins after B2, fights B3 onward |
+| **Ash** | ember caster | joins after B3, fights B4 onward |
+| **Vess** | rogue | joins in the scene between B3 and B4, fights B4 onward |
+| **Wren** | guest, cannot fight | B3 only (protect her) |
+| **Sister Ilyra** | B4 leader (war-priest: heals, fire) | captured when defeated |
+| **The Hollow Warden** | B5 boss, 3 phases | Commander Draven appears before B5, wakes it, and retreats (the hook for chapter 2) |
+
+- **Healer job name is not "Warden"** — the order, the boss and the job would all share it. GDD picks
+  another name.
+- **Money is "marks"**, never "gil". No item named after another game's item ("Phoenix ..." included).
+- **Scenes**: S1 opening (before B1) · S2 Redwells (after B1) · S3 river road (after B2) · S4 the deserter,
+  Vess joins (after B3) · S5 the chapel (after B4) · S6 the gate (after B5) · S7 ending.
 
 ## Chapter skeleton (every doc and file follows this)
 
