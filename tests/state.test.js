@@ -65,7 +65,7 @@ test('ARCHITECTURE §Game state / GDD §10: marks is one shared purse at 500', (
 test('ARCHITECTURE §Game state: getState() returns the held state, resetState() restores fresh', () => {
   resetState();
   const held = getState();
-  assert.equal(held, newState()); // fresh, not null, matches a fresh shape
+  assert.deepEqual(held, newState()); // fresh, not null, matches a fresh shape
   held.marks = 500 - 60; // spend 60 on a Salve (GDD §7)
   assert.equal(getState().marks, 440); // getState returns the SAME held object
   resetState();
