@@ -828,7 +828,7 @@ Table mapping every scene to its audio: music track, ambience bed, and stingers 
 | **B4** — Ruined chapel | Ruins at night, torches | T5 — Battle | Crackling fire (torches), night insects | Victory: T7; Defeat: T8 |
 | **S6** — The gate | Burning fortress gate | T2 — Story (Sorrow) | Crackling fire (intense) | None |
 | **B5** — Ember gate (boss) | Burning fortress gate, firelight | T6 — Boss Battle | Crackling fire (continuous) | Victory: T7; Defeat: T8 |
-| **S7** — Ending | Redwells, dawn | T8 — Defeat (soft, fading to T1 reprise) | Night insects (fade out at dawn) | T1 Title Theme reprise (2 bars, fade out) |
+| **S7** — Ending | Redwells, dawn | T1 — Title Theme (soft reprise, 4 bars, fade out) | Night insects (fade out at dawn) | T1 Title Theme reprise (2 bars, fade out) |
 
 ### Scene audio triggers
 
