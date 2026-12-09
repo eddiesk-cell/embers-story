@@ -200,15 +200,13 @@ function drawBolt(g, w, h) {
   }
 }
 
-// --- recipe: shard (ART §8 Ice — 2x3 diamond water-foam + water-light pixel) ----
+// --- recipe: shard (ART §8 Ice — diamond water-foam + water-light glint) --------
 function drawShard(g, w, h) {
-  const cx = w / 2, cy = h / 2;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 0; dx++) {
-      px(g, PALETTE['water-foam'], Math.round(cx + dx), Math.round(cy + dy), 1);
-    }
+  const diamond = [[1,0], [0,1], [1,1], [2,1], [1,2], [1,3]];
+  for (const [x, y] of diamond) {
+    px(g, PALETTE['water-foam'], x, y, 1);
   }
-  px(g, PALETTE['water-light'], Math.round(cx), Math.round(cy - 1), 1);
+  px(g, PALETTE['water-light'], 2, 0, 1);
 }
 
 // --- public API ----------------------------------------------------------------
