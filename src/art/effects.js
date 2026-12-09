@@ -150,12 +150,84 @@ function drawEmbers(g, w, h) {
   }
 }
 
+// --- recipe: ring (ART §8 Holy — 2 px ring outline, white) ---------------------
+function drawRing(g, w, h) {
+  const cx = w / 2, cy = h / 2;
+  const radius = 14;
+  for (let angle = 0; angle < Math.PI * 2; angle += 0.01) {
+    const x = Math.round(cx + Math.cos(angle) * radius);
+    const y = Math.round(cy + Math.sin(angle) * radius);
+    px(g, PALETTE.white, x, y, 1);
+    px(g, PALETTE.white, x + 1, y, 1);
+    px(g, PALETTE.white, x, y + 1, 1);
+    px(g, PALETTE.white, x + 1, y + 1, 1);
+  }
+}
+
+// --- recipe: flash (ART §8 — white disc, soft edge, 3 alpha steps) -------------
+function drawFlash(g, w, h) {
+  const cx = w / 2, cy = h / 2;
+  const radius = 7;
+  for (let y = -radius; y <= radius; y++) {
+    for (let x = -radius; x <= radius; x++) {
+      const d2 = x * x + y * y;
+      if (d2 > radius * radius) continue;
+      const d = Math.sqrt(d2) / radius;
+      let alpha = d < 0.33 ? 1.0 : d < 0.66 ? 0.6 : 0.25;
+      px(g, PALETTE.white, Math.round(cx + x), Math.round(cy + y), alpha);
+    }
+  }
+}
+
+// --- recipe: bolt (ART §8 Lightning — jagged polyline, white core + blue-light) --
+function drawBolt(g, w, h) {
+  const r = rng(505);
+  const segments = 8;
+  const stepX = w / segments;
+  let y = h / 2;
+  for (let i = 0; i < segments; i++) {
+    const x1 = Math.round(i * stepX);
+    const x2 = Math.round((i + 1) * stepX);
+    const y2 = y + (r() - 0.5) * 8;
+    for (let x = x1; x <= x2; x++) {
+      const t = (x - x1) / (x2 - x1 || 1);
+      const py = Math.round(y + (y2 - y) * t);
+      px(g, PALETTE.white, x, py, 1);
+      px(g, PALETTE['blue-light'], x, py - 1, 0.8);
+      px(g, PALETTE['blue-light'], x, py + 1, 0.8);
+    }
+    y = y2;
+  }
+}
+
+// --- recipe: shard (ART §8 Ice — 2x3 diamond water-foam + water-light pixel) ----
+function drawShard(g, w, h) {
+  const cx = w / 2, cy = h / 2;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 0; dx++) {
+      px(g, PALETTE['water-foam'], Math.round(cx + dx), Math.round(cy + dy), 1);
+    }
+  }
+  px(g, PALETTE['water-light'], Math.round(cx), Math.round(cy - 1), 1);
+}
+
 // --- public API ----------------------------------------------------------------
 const RECIPES = {
   sparks: drawSparks,
   fire: drawFire,
   smoke: drawSmoke,
   embers: drawEmbers,
+  ring: drawRing,
+  flash: drawFlash,
+  bolt: drawBolt,
+  shard: drawShard,
+};
+
+const SIZES = {
+  ring: [32, 32],
+  flash: [16, 16],
+  bolt: [64, 16],
+  shard: [4, 4],
 };
 
 const cache = new Map();
@@ -166,8 +238,9 @@ export function effectTexture(kind) {
   if (!recipe) return effectTexture('sparks');
   if (cache.has(k)) return cache.get(k);
 
-  const { c, g } = makeCanvas(16, 16);
-  recipe(g, 16, 16);
+  const [w, h] = SIZES[k] || [16, 16];
+  const { c, g } = makeCanvas(w, h);
+  recipe(g, w, h);
   const tex = toTexture(c);
   cache.set(k, tex);
   return tex;
