@@ -242,7 +242,7 @@ Each unit (`party[i]`):
 ```
 
 Notes:
-- `marks` is the shared party wallet, starting at 500 (GDD §10). `flags` are story flags keyed by scene id
+- `marks` is the shared party purse, starting at 500 (GDD §10). `flags` are story flags keyed by scene id
   (`s1`…`s7`, `b1`…`b5`, `tut`, `tutorialDone`, etc.); `progress.battle` = last battle completed
   (0 before B1); `progress.stage` = shop stage unlocked (GDD §10 table); `chapter` stays 1.
 - `recruit: true` marks tavern-bought units — only they can be lost for good (GDD §10: removed from the
