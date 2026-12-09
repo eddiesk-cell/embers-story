@@ -226,7 +226,6 @@ const RECIPES = {
 // aliases
 RECIPES.spark = RECIPES.sparks;
 RECIPES.ember = RECIPES.embers;
-RECIPES.bolt = RECIPES.bolt;
 
 const SIZES = {
   ring: [32, 32],
