@@ -373,26 +373,26 @@ Eight tracks, each original. All melodies written in note names with durations. 
 
 **Main melody** (A section, bells — Ember Theme):
 ```
-D4 q, F4 q, A4 q, G4 q, F4 q, E4 q, D4 q, A3 q|
-A4 h, G4 q, F4 q, E4 q, D4 q, C4 q, D4 q, E4 q|
-F4 h, E4 q, D4 q, C4 q, B3 q, A3 q, G3 q, A3 q|
-D4 w, D4 h, A3 q, A3 q|
-D4 q, F4 q, A4 q, G4 q, F4 q, E4 q, D4 q, A3 q|
-A4 h, G4 e, F4 e, E4 q, D4 q, C4 q, B3 q, A3 q|
-Bb4 h, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q|
-A4 h, G4 q, F4 q, E4 q, D4 w|
+D4 q, F4 e, A4 e, G4 q, F4 q|
+A4 h, G4 e, F4 e, E4 q|
+F4 h, E4 q, D4 q|
+D4 w|
+D4 q, F4 e, A4 e, G4 q, F4 q|
+A4 h, G4 e, F4 e, E4 q|
+Bb4 h, A4 q, G4 q|
+A4 h, G4 q, F4 q|
 ```
 
 **Main melody** (B section, flute lead):
 ```
-D5 h, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q|
-E4 h, F4 q, G4 q, A4 q, B4 q, C5 q, B4 q, A4 q|
-B4 h, A4 q, G4 q, F4 q, E4 q, D4 q, C4 q, B3 q|
-A4 w, A4 h, D4 q, E4 q|
-D5 h, C5 q, B4 q, A4 q, G4 q, F4 q, E4 q, D4 q|
-E4 h, F4 q, G4 q, A4 q, B4 q, C5 q, D5 q, E5 q|
-F5 h, E5 q, D5 q, C5 q, B4 q, A4 q, G4 q, F4 q|
-E5 h, D5 q, C5 q, B4 q, A4 w|
+D5 h, C5 q, B4 q|
+E4 h, F4 q, G4 q|
+B4 h, A4 q, G4 q|
+A4 w|
+D5 h, C5 q, B4 q|
+E4 h, F4 q, G4 q|
+F5 h, E5 q, D5 q|
+E5 h, D5 q, C5 q|
 ```
 
 **Bass line** (low drone):
