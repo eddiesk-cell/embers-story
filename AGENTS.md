@@ -7,7 +7,8 @@ You are one of six builders. Your brief (the message you were given) is your onl
 - Touch ONLY the files your brief names. Other agents are editing other files in this same folder at the
   same time. Never delete, rename or reformat a file you were not given.
 - Never `git add -A` or `git add .`. Stage your own files by name: `git add <file> <file>`.
-- **Commit after every working step**, not at the end: `git commit -m "<row-id>: <what>"`. If git says
+- **Commit after every working step**, not at the end, naming your files: `git commit -m "<row-id>: <what>" -- <file> <file>`.
+  Without the file list, `git commit` also commits files another agent has staged. If git says
   `index.lock` exists, wait 5 seconds and try again. A piece on disk and committed survives a timeout; a piece
   only in your head does not.
 - If a file you need is owned by someone else, do not edit it. End your reply with one line
