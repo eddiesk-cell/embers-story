@@ -341,17 +341,17 @@ at range 1–6, vertical tolerance 4, ignoring height and cover.
 Enemy stats are absolute at the listed level (no growth curve — they are placed, not levelled). `AI` is
 one behaviour line the AI module reads. All enemies drop marks on death (see §10).
 
-| Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | AI behaviour |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Compact Soldier | Human | 1–4 | 48 | 0 | 46 | 0 | 26 | 14 | 13 | 5/3 | 1 | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
-| Compact Crossbow | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
-| Emberwolf | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
-| Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
-| Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
-| Cinder Knight | Human | 6–9 | 108 | 0 | 74 | 0 | 62 | 30 | 12 | 5/3 | 1 | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
-| Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
-| Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
-| Ember Sentinel | Creature | 8–10 | 120 | 40 | 70 | 66 | 60 | 56 | 11 | 4/2 | 1–4 | **Aggressive**: `Emberflare` on clusters of 2+ allies-enemies, melee otherwise. |
+| Enemy | Type | Lv | HP | MP | PA | MA | PAD | MAD | Spd | Move/Jump | Rng | El | AI behaviour |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Compact Soldier | Human | 1–4 | 140 | 0 | 46 | 0 | 42 | 24 | 13 | 5/3 | 1 | Resist Fire | **Aggressive**: closes to the nearest unit and attacks; never retreats. |
+| Compact Crossbow | Human | 2–5 | 40 | 0 | 42 | 0 | 18 | 12 | 15 | 5/3 | 2–5 | Resist Fire | **Ranged kiter**: stays 3+ tiles from the nearest unit; steps back if adjacent. |
+| Emberwolf | Creature | 3–6 | 62 | 0 | 58 | 0 | 34 | 20 | 18 | 6/4 | 1 | Weak Ice | **Flanker**: pathfinds to the tile behind its target and attacks the back. |
+| Moss Toad | Creature | 2–4 | 44 | 12 | 34 | 40 | 22 | 30 | 10 | 3/2 | 1–3 | Weak Fire | **Aggressive**: hops to melee range, uses `Tongue Lash` (knock 1) when it can. |
+| Compact War-priest | Human | 4–7 | 46 | 34 | 30 | 56 | 24 | 44 | 14 | 4/2 | 1–5 | Resist Fire | **Cautious healer**: heals the lowest-HP ally within 5 with `Mend` before attacking; flees to 2 tiles if hurt below 40%. |
+| Cinder Knight | Human | 6–9 | 160 | 0 | 74 | 0 | 18 | 13 | 12 | 5/3 | 1 | Resist Fire | **Guards the leader**: never leaves its boss within 3 tiles; intercepts any unit that comes within 2. |
+| Ash Wraith | Creature | 5–8 | 58 | 26 | 40 | 62 | 26 | 50 | 16 | 5/4 | 1–4 | Weak Holy | **Aggressive**: flies over rough rock and water; `Chill Touch` (Ice) first, melee if adjacent. |
+| Bridge Troll | Creature | 7–10 | 140 | 0 | 82 | 0 | 58 | 26 | 8 | 4/2 | 1 | Resist Fire | **Area blocker**: holds a chokepoint; `Ground Slam` (radius 1, knock 1) every turn. |
+| Ember Sentinel | Creature | 8–10 | 120 | 40 | 70 | 66 | 60 | 56 | 11 | 4/2 | 1–4 | Resist Fire | **Aggressive**: `Emberflare` on clusters of 2+ allies-enemies, melee otherwise. |
 
 **Enemy abilities** (name · MP · power · element · status · AI use):
 
@@ -381,6 +381,41 @@ one behaviour line the AI module reads. All enemies drop marks on death (see §1
 
 `Hearthkeeper's Wrath` · MP 30 · Charge 80 · Rng 0–8 · Rad 3 · Power 220 · Fire · Burn 5 · Boss-only delayed
 nuke that also destroys terrain objects in radius 3.
+
+## Balance check
+
+Formula (§3) applied against the two reference enemies — B1 **Compact Soldier** (HP 140, PAD 42, MAD 24)
+and B3 **Cinder Knight** (HP 160, PAD 18, MAD 13). "Basic" = weapon attack with the job's starting
+weapon power (Ashblade/Longshot/Silkcut 100, Hearthkeeper 150, Emberwright 140). "Best ability" = the
+job's highest attack power (Ashblade/Longshot/Silkcut 150 phys, Hearthkeeper 110 magic, Emberwright 105
+magic), which lands on the enemy's PA Def (phys) or MA Def (magic). Target band: basic = 25–40% of
+enemy max HP; best ability = 1.3–1.7× basic.
+
+| Job | Lv | Enemy | Basic dmg | % HP | Best ability dmg | % HP | Ratio |
+|---|---|---|---|---|---|---|---|
+| Ashblade | Lv1 | Soldier | 42 | 30.0% | 63 | 45.0% | 1.50 |
+| Ashblade | Lv5 | Soldier | 54 | 38.6% | 80 | 57.1% | 1.48 |
+| Longshot | Lv1 | Soldier | 37 | 26.4% | 55 | 39.3% | 1.49 |
+| Longshot | Lv5 | Soldier | 45 | 32.1% | 68 | 48.6% | 1.51 |
+| Hearthkeeper | Lv1 | Soldier | 36 | 25.7% | 52 | 37.1% | 1.44 |
+| Hearthkeeper | Lv5 | Soldier | 40 | 28.6% | 65 | 46.4% | 1.62 |
+| Emberwright | Lv1 | Soldier | 35 | 25.0% | 52 | 37.1% | 1.49 |
+| Emberwright | Lv5 | Soldier | 39 | 27.9% | 66 | 47.1% | 1.69 |
+| Silkcut | Lv1 | Soldier | 39 | 27.9% | 58 | 41.4% | 1.49 |
+| Silkcut | Lv5 | Soldier | 50 | 35.7% | 75 | 53.6% | 1.50 |
+| Ashblade | Lv1 | Cinder | 51 | 31.9% | 76 | 47.5% | 1.49 |
+| Ashblade | Lv5 | Cinder | 64 | 40.0% | 97 | 60.6% | 1.52 |
+| Longshot | Lv1 | Cinder | 44 | 27.5% | 66 | 41.2% | 1.50 |
+| Longshot | Lv5 | Cinder | 54 | 33.8% | 81 | 50.6% | 1.50 |
+| Hearthkeeper | Lv1 | Cinder | 43 | 26.9% | 57 | 35.6% | 1.33 |
+| Hearthkeeper | Lv5 | Cinder | 48 | 30.0% | 72 | 45.0% | 1.50 |
+| Emberwright | Lv1 | Cinder | 42 | 26.2% | 58 | 36.2% | 1.38 |
+| Emberwright | Lv5 | Cinder | 47 | 29.4% | 73 | 45.6% | 1.55 |
+| Silkcut | Lv1 | Cinder | 47 | 29.4% | 69 | 43.1% | 1.47 |
+| Silkcut | Lv5 | Cinder | 60 | 37.5% | 90 | 56.2% | 1.50 |
+
+All 20 rows within band. Magic jobs (Hearthkeeper, Emberwright) use MA against enemy MA Def; physical
+jobs use PA against enemy PA Def. Weapon powers were tuned to place basics at 25–40% of equal-level HP.
 
 ## 9. Progression
 
