@@ -1,4 +1,5 @@
 // m-audio-sfx — 36 one-shot effects, synthesized by code (AUDIO.md §SFX + §Ambience Beds).
+// Routes through synth.js (createSynth) when available; falls back to a bus-only stub.
 const TABLE = [
   'Cursor move', 'Confirm', 'Cancel', 'Error', 'Menu open',
   'Grass', 'Stone', 'Wood', 'Sword swing', 'Sword hit',
