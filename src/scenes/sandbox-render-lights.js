@@ -1,48 +1,72 @@
 import * as THREE from 'three';
 import { lightRig } from '../render/lights.js';
-import { PALETTE } from '../art/palette.js';
+import { get } from '../data/maps/index.js';
 
-export async function create(ctx) {
-  const { THREE, renderer } = ctx;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#1a1a2a');
+const tileCentre = (heights, x, y) => new THREE.Vector3(x + 0.5, heights[y][x], y + 0.5);
 
-  const groundGeo = new THREE.PlaneGeometry(20, 20);
-  const groundMat = new THREE.MeshStandardMaterial({ color: PALETTE['ground-noon'] });
+function addMap(scene, mapId) {
+  const map = get(mapId);
+  if (!map) return;
+  const { heights, w, h } = map;
+
+  const groundGeo = new THREE.PlaneGeometry(w, h);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x6a7a4a });
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.rotation.x = -Math.PI / 2;
+  ground.position.set((w - 1) / 2, 0, (h - 1) / 2);
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const objects = [];
-  for (let i = 0; i < 5; i++) {
-    const geo = new THREE.BoxGeometry(1, 2, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: ['#4a7a3a', '#6e4a2f', '#5c5670', '#b8985c', '#2e7a6a'][i] });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set((i - 2) * 2.5, 1, 0);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-    objects.push(mesh);
+  const obstacles = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const t = map.tiles[y][x];
+      if (t.blocked || t.h >= 2) {
+        const geo = new THREE.BoxGeometry(0.8, t.h * 0.5, 0.8);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a });
+        const mesh = new THREE.Mesh(geo, mat);
+        const c = tileCentre(heights, x, y);
+        mesh.position.set(c.x, c.y + t.h * 0.25, c.z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        obstacles.push(mesh);
+      }
+    }
   }
 
-  const rig = lightRig(scene, 'b4');
+  const rig = lightRig(scene, mapId);
+  return { rig, groundGeo, groundMat, obstacles };
+}
 
-  const cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  cam.position.set(0, 8, 14);
-  cam.lookAt(0, 0, 0);
+export async function create(ctx) {
+  const { renderer } = ctx;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#0a0a14');
+
+  const b1 = addMap(scene, 'b1');
+  const b4 = addMap(scene, 'b4');
+
+  const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  cam.position.set(6, 14, 20);
+  cam.lookAt(6, 0, 10);
 
   return {
     scene,
     camera: cam,
     update(dt) {
-      rig.update(dt);
+      b1?.rig.update(dt);
+      b4?.rig.update(dt);
     },
     dispose() {
-      rig.dispose();
-      groundGeo.dispose();
-      groundMat.dispose();
-      objects.forEach((o) => { o.geometry.dispose(); o.material.dispose(); });
+      b1?.rig.dispose();
+      b4?.rig.dispose();
+      for (const s of [b1, b4]) {
+        if (!s) continue;
+        s.groundGeo.dispose();
+        s.groundMat.dispose();
+        s.obstacles.forEach((o) => { o.geometry.dispose(); o.material.dispose(); });
+      }
     },
   };
 }

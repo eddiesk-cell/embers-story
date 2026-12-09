@@ -1,20 +1,74 @@
 import * as THREE from 'three';
 import { PALETTE } from '../art/palette.js';
+import { get } from '../data/maps/index.js';
 
 const RIGS = {
   b1: { sun: [-0.5, 0.6, 0.4], color: '#ffb46e', intensity: 1.6, hemi: ['#8aa8d8', '#4a3a2e', 0.55], points: [] },
   b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 2.2, hemi: ['#cfe0e8', '#3a4a34', 0.6], points: [] },
-  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.3, hemi: [PALETTE['sky-dusk'], PALETTE['ground-dusk'], 0.5], points: [{ color: '#ffd766', range: 6, intensity: 25, pos: [0, 2, 0] }] },
-  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.5, hemi: ['#2e3a5c', '#16101c', 0.35], points: Array.from({ length: 4 }, (_, i) => ({ color: '#ffa02e', range: 5, intensity: 30, pos: [i - 1.5, 1.5, 0], flicker: 0.15 })) },
-  b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 1.0, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 0.45], points: [
-    ...Array.from({ length: 3 }, (_, i) => ({ color: '#ffa02e', range: 7, intensity: 50, pos: [i * 3 - 3, 0.5, 0] })),
-    { color: '#c23c14', range: 4, intensity: 30, pos: [0, 1, 0] },
-  ] },
+  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.3, hemi: [PALETTE['sky-dusk'], PALETTE['ground-dusk'], 0.5], points: [] },
+  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.5, hemi: ['#2e3a5c', '#16101c', 0.35], points: [] },
+  b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 1.0, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 0.45], points: [] },
   town: { sun: [-0.4, 0.7, 0.5], color: '#ffd8a0', intensity: 1.7, hemi: [PALETTE['hemi-town-sky'], PALETTE['ground-town'], 0.55], points: [
     { color: '#ffd766', range: 5, intensity: 25, pos: [-2, 2, 0] },
     { color: '#ffd766', range: 5, intensity: 25, pos: [2, 2, 0] },
   ] },
 };
+
+const tileCentre = (heights, x, y) => {
+  const h = heights[y][x];
+  return new THREE.Vector3(x + 0.5, h, y + 0.5);
+};
+
+function mapPoints(mapId) {
+  const map = get(mapId);
+  if (!map) return [];
+
+  const key = String(mapId).toLowerCase();
+  const heights = map.heights;
+  const w = map.w, h = map.h;
+  const cx = (w - 1) / 2, cy = (h - 1) / 2;
+
+  if (key === 'b4') {
+    return [
+      tileCentre(heights, 3, 2).setY(heights[2][3] + 1.2),
+      tileCentre(heights, 11, 2).setY(heights[2][11] + 1.2),
+      tileCentre(heights, 3, 12).setY(heights[12][3] + 1.2),
+      tileCentre(heights, 11, 12).setY(heights[12][11] + 1.2),
+    ];
+  }
+
+  if (key === 'b5') {
+    const lavaTiles = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (map.tiles[y][x].terrain === 'lava') lavaTiles.push({ x, y });
+      }
+    }
+    if (lavaTiles.length === 0) return [];
+    const first = lavaTiles[0];
+    const last = lavaTiles[lavaTiles.length - 1];
+    const mid = lavaTiles[Math.floor(lavaTiles.length / 2)];
+    return [
+      tileCentre(heights, first.x, first.y).setY(heights[first.y][first.x] + 0.5),
+      tileCentre(heights, mid.x, mid.y).setY(heights[mid.y][mid.x] + 0.5),
+      tileCentre(heights, last.x, last.y).setY(heights[last.y][last.x] + 0.5),
+    ];
+  }
+
+  if (key === 'b3') {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (map.tiles[y][x].terrain === 'wood') {
+          const pos = tileCentre(heights, x, y);
+          if (y === 4 && x === 7) pos.setY(heights[4][7] + 1.5);
+          return [pos];
+        }
+      }
+    }
+  }
+
+  return [];
+}
 
 export function lightRig(scene, mapId) {
   const key = String(mapId || '').toLowerCase();
@@ -23,8 +77,15 @@ export function lightRig(scene, mapId) {
     return { update() {}, dispose() {} };
   }
 
+  const map = get(mapId);
+  const w = map ? map.w : 15, h = map ? map.h : 15;
+  const cx = (w - 1) / 2, cy = (h - 1) / 2;
+  const centre = new THREE.Vector3(cx, 0, cy);
+
   const sun = new THREE.DirectionalLight(rig.color, rig.intensity);
-  sun.position.set(...rig.sun);
+  const dir = new THREE.Vector3(...rig.sun).normalize();
+  sun.position.set(centre.x + dir.x * 30, centre.y + dir.y * 30, centre.z + dir.z * 30);
+  sun.target.position.set(centre.x, 0, centre.z);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 2048;
   sun.shadow.mapSize.height = 2048;
@@ -32,24 +93,37 @@ export function lightRig(scene, mapId) {
   sun.shadow.camera.right = 18;
   sun.shadow.camera.top = 18;
   sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 80;
   sun.shadow.radius = 3;
   sun.shadow.bias = -0.0005;
   scene.add(sun);
+  scene.add(sun.target);
 
   const hemi = new THREE.HemisphereLight(rig.hemi[0], rig.hemi[1], rig.hemi[2]);
   scene.add(hemi);
 
+  const points = mapPoints(mapId);
   const pts = [];
   const baseIntensities = [];
-  for (const p of rig.points) {
-    const light = new THREE.PointLight(p.color, p.intensity, p.range, 2);
-    light.position.set(...p.pos);
-    if (p.flicker) {
+
+  const isB4 = key === 'b4';
+  const isB5 = key === 'b5';
+
+  for (let i = 0; i < points.length; i++) {
+    const color = isB4 ? '#ffa02e' : isB5 ? '#ffa02e' : '#ffd766';
+    const range = isB4 ? 5 : isB5 ? 7 : 6;
+    const intensity = isB4 ? 30 : isB5 ? 50 : 25;
+    const flicker = isB4 ? 0.15 : 0;
+
+    const light = new THREE.PointLight(color, intensity, range, 2);
+    light.position.copy(points[i]);
+    if (flicker) {
       light.castShadow = pts.filter((l) => l.castShadow).length < 2;
     }
     scene.add(light);
     pts.push(light);
-    baseIntensities.push(p.intensity);
+    baseIntensities.push(intensity);
   }
 
   let time = 0;
@@ -57,15 +131,21 @@ export function lightRig(scene, mapId) {
   function update(dt) {
     time += dt;
     for (let i = 0; i < pts.length; i++) {
-      const p = rig.points[i];
-      if (p.flicker) {
-        pts[i].intensity = baseIntensities[i] * (1 + p.flicker * Math.sin(time * 8 + i * 2.3));
+      if (isB4) {
+        pts[i].intensity = baseIntensities[i] * (1 + 0.15 * Math.sin(time * 8 + i * 2.3));
       }
+    }
+  }
+
+  function setAura(worldPos) {
+    if (isB5 && pts.length > 0) {
+      pts[pts.length - 1].position.copy(worldPos);
     }
   }
 
   function dispose() {
     scene.remove(sun);
+    scene.remove(sun.target);
     scene.remove(hemi);
     pts.forEach((l) => scene.remove(l));
     sun.dispose();
@@ -73,5 +153,5 @@ export function lightRig(scene, mapId) {
     pts.forEach((l) => l.dispose());
   }
 
-  return { update, dispose };
+  return { update, dispose, setAura };
 }
