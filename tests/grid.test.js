@@ -41,6 +41,19 @@ test('moveRange: deep water and obstacles block (GDD §2)', () => {
   assert.ok(!xs.includes(1), 'deep water impassable');
 });
 
+test('moveRange: units block — cannot end on or pass through hostiles, may pass friendlies (GDD §2 Blocking)', () => {
+  const m = map(5, 1);
+  const g = makeGrid(m);
+  const self = unit({ move: 5, pos: { x: 0, y: 0 } });
+  const hostile = unit({ team: 'enemy', pos: { x: 2, y: 0 } });
+  const friendly = unit({ team: 'ally', pos: { x: 2, y: 0 } });
+  const enemyRange = moveRange(g, self, { units: [hostile] });
+  assert.ok(!enemyRange.some(p => p.x >= 2), 'cannot pass through or end on a hostile');
+  const friendlyRange = moveRange(g, self, { units: [friendly] });
+  assert.ok(friendlyRange.some(p => p.x === 3), 'may pass through a friendly');
+  assert.ok(!friendlyRange.some(p => p.x === 2), 'but cannot end the move on the friendly');
+});
+
 test('moveRange: no corner cutting diagonally (GDD §2)', () => {
   const m = map(3, 3);
   m.tiles[0][1] = t('wall', 0, true); // (1,0) blocked
