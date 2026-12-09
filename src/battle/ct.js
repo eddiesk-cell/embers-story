@@ -17,14 +17,14 @@ function growUnits(units) {
   for (const u of units) {
     if (u.charge !== undefined || u.hp <= 0) continue;
     if (u.status === 'sleep') continue;
-    if (u.status === 'regress') { u.ct = Math.floor((u.ct ?? 0) * 0.5); continue; }
-    if (u.status === 'stop') { u.ct = 0; continue; }
+    if (u.status === 'regress') { u.ct = Math.floor((u.ct ?? 0) * 0.5); u.status = null; continue; }
+    if (u.status === 'stop') { u.ct = 0; u.status = null; continue; }
     u.ct = (u.ct ?? 0) + (u.speed ?? 0);
   }
   for (const c of units) {
-    if (c.charge === undefined || c.resolved || c.ct === undefined) continue;
+    if (c.charge === undefined || c.cancelled || c.resolved || c.ct === undefined) continue;
     if (c.charge === 0) { c.resolved = true; continue; }
-    if (c.caster && (c.caster.hp <= 0 || c.caster.moved)) continue;
+    if (c.caster && (c.caster.hp <= 0 || c.caster.moved)) { c.cancelled = true; continue; }
     c.ct += 10;
     if (c.ct >= c.charge) c.resolved = true;
   }
