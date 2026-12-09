@@ -85,16 +85,21 @@ function doAbility(b, unit, action) {
 
   unit.mp = (unit.mp ?? 0) - mpCost;
   if ((ability.charge ?? 0) > 0) {
-    return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability }, target: t };
+    return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability, at: action.at }, target: t };
   }
 
-  // GDD §5 area: rad > 0 and action.at -> hit every enemy within Manhattan rad of at
+  // GDD §5 area: rad > 0 and action.at -> hit every living unit within Manhattan rad of at (all teams unless target:'ally'/'enemy')
   const rad = ability.rad ?? 0;
   if (rad > 0 && action.at) {
     const ax = action.at.x, ay = action.at.y;
-    const hits = b.units.filter(u => u !== unit && u.team !== unit.team &&
+    const targetFilter = ability.target === 'ally' ? u => u.team === unit.team :
+                         ability.target === 'enemy' ? u => u.team !== unit.team :
+                         () => true;
+    const hits = b.units.filter(u => u !== unit && u.hp > 0 && targetFilter(u) &&
       Math.abs(u.x - ax) + Math.abs(u.y - ay) <= rad);
     for (const target of hits) {
+      const hit = rollHit(b, unit, target, 85);
+      if (!hit) continue;
       const dmg = magicalDamage(
         { MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
         { mdef: target.maDef ?? 0, element: target.element, absorb: target.absorb, null: target.null, immune: target.immune, resists: target.resists, weak: target.weak });
