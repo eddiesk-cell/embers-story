@@ -163,7 +163,7 @@ function drawBackHair(g, spec) {
 }
 
 function drawHair(g, spec) {
-  // Hair: mass over rows 0-7 of the head mask, 1 px wider than it each side;
+  // Reviewer spec: mass over rows 0-7 of the head mask, 1 px wider each side;
   // temples: outer 3 px each side down to row 14; fringe: three 2 px strands
   // from row 7 to row 10 at head x +5, +11, +16; 3 darker 2 px diagonal strokes
   // inside the mass; one 2 px highlight strand (hair 70% + white 30%) along row 2
@@ -173,22 +173,27 @@ function drawHair(g, spec) {
   const rows = headRows();
   const hy = HEAD_Y;
 
-  // Base mass over rows 0-7, 1 px wider than the head each side.
+  // Mass over rows 0-7, 1 px wider than the head each side (drawn as ink first
+  // so the 1 px outline falls outside it).
+  for (let r = 0; r <= 7; r++) {
+    const [x, w] = rows[r];
+    rect(g, PALETTE.ink, x - 2, hy + r - 1, w + 4, 3);
+  }
   for (let r = 0; r <= 7; r++) {
     const [x, w] = rows[r];
     rect(g, hair, x - 1, hy + r, w + 2, 1);
   }
-  // Temples: outer 3 px each side down to row 14.
-  rect(g, hair, HEAD_X - 1, hy, 3, 15);
-  rect(g, hair, HEAD_X + HEAD_W - 2, hy, 3, 15);
-
-  // 1 px ink outline round the hair mass (top and sides).
-  rect(g, PALETTE.ink, HEAD_X - 2, hy - 1, HEAD_W + 4, 1);
-  rect(g, PALETTE.ink, HEAD_X - 2, hy - 1, 1, 16);
-  rect(g, PALETTE.ink, HEAD_X + HEAD_W + 1, hy - 1, 1, 16);
+  // Temples: outer 3 px each side down to row 14, ink-outlined.
+  rect(g, PALETTE.ink, HEAD_X - 2, hy, 4, 15);
+  rect(g, PALETTE.ink, HEAD_X + HEAD_W - 1, hy, 4, 15);
+  rect(g, hair, HEAD_X - 1, hy, 3, 14);
+  rect(g, hair, HEAD_X + HEAD_W - 2, hy, 3, 14);
 
   // Fringe: three 2 px strands from row 7 to row 10 at head x +5, +11, +16.
-  [5, 11, 16].forEach((dx) => rect(g, hair, HEAD_X + dx, hy + 7, 2, 4));
+  [5, 11, 16].forEach((dx) => {
+    rect(g, PALETTE.ink, HEAD_X + dx - 1, hy + 6, 4, 5);
+    rect(g, hair, HEAD_X + dx, hy + 7, 2, 3);
+  });
 
   // 3 darker 2 px diagonal strokes inside the mass.
   const darker = shade(hair, 'ink');
@@ -196,7 +201,7 @@ function drawHair(g, spec) {
   rect(g, darker, HEAD_X + 9, hy + 3, 2, 2);
   rect(g, darker, HEAD_X + 14, hy + 2, 2, 2);
 
-  // One 2 px highlight strand along row 2 from x +6 to +14.
+  // One 2 px highlight strand along row 2 from x +6 to +14 (hair 70% + white 30%).
   rect(g, hi, HEAD_X + 6, hy + 2, 9, 2);
 
   // Character extras.
