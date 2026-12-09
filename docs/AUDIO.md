@@ -809,3 +809,40 @@ All sound effects synthesized by code. Each SFX has 2-3 layers with pitch envelo
 | **River** | (1) white noise; bandpass 1200Hz Q1.0; (2) random bubbles: sine 600-1000Hz, 50ms bursts every 0.5-2s | Continuous, 1s fade in/out | Loop | ambience |
 | **Crackling fire** | (1) brown noise; bandpass 800Hz Q2.0; (2) random crackle pops: 2ms bursts every 20-80ms, highpass 2000Hz | Continuous, 0.5s fade in/out, random crackle rate 20Hz, depth 0.5 | Loop | ambience |
 | **Night insects** | (1) pink noise; highpass 3000Hz Q1.5; (2) random chirps: sine 4000-6000Hz, 100ms bursts every 1-5s | Continuous, 1s fade in/out, random chirp rate 5Hz, depth 0.3 | Loop | ambience |
+## Cue Sheet
+
+Table mapping every scene to its audio: music track, ambience bed, and stingers (one-shot transitions).
+
+| Scene | Biome / light | Music track | Ambience bed | Stingers |
+|-------|---------------|-------------|--------------|----------|
+| **Title** | — | T1 — Title Theme (one-shot) | None | None |
+| **S1** — Opening | Village outskirts, dawn | T2 — Story (Sorrow) | Night insects (fade out at dawn) | None |
+| **B1** — Tutorial | Village outskirts, dawn | T5 — Battle | Wind (low) | Victory: T7; Defeat: T8 |
+| **S2** — Redwells | Town, daytime | T3 — Town | Crackling fire (tavern), night insects (evening) | None |
+| **World Map** | — | T4 — World Map | Wind | None |
+| **S3** — River road | Forest, daytime | T2 — Story (Sorrow) | River | None |
+| **B2** — Forest ravine | Mossy ravine, noon | T5 — Battle | River (distant) | Victory: T7; Defeat: T8 |
+| **S4** — The deserter | River crossing, dusk | T2 — Story (Sorrow) | River | None |
+| **B3** — River crossing | River ford + bridge, dusk | T5 — Battle | River | Victory: T7; Defeat: T8 |
+| **S5** — The chapel | Ruins, night | T2 — Story (Sorrow) | Night insects, crackling fire (torches) | None |
+| **B4** — Ruined chapel | Ruins at night, torches | T5 — Battle | Crackling fire (torches), night insects | Victory: T7; Defeat: T8 |
+| **S6** — The gate | Burning fortress gate | T2 — Story (Sorrow) | Crackling fire (intense) | None |
+| **B5** — Ember gate (boss) | Burning fortress gate, firelight | T6 — Boss Battle | Crackling fire (continuous) | Victory: T7; Defeat: T8 |
+| **S7** — Ending | Redwells, dawn | T8 — Defeat (soft, fading to T1 reprise) | Night insects (fade out at dawn) | T1 Title Theme reprise (2 bars, fade out) |
+
+### Scene audio triggers
+
+**Battle entry**: Crossfade from story/town music to T5 (Battle) or T6 (Boss) over 1.5 seconds. Ambience bed crossfades simultaneously.
+
+**Victory**: T7 (Victory Fanfare) plays once after the last enemy falls, overlapping the last 2 seconds of battle music. T7 ends, then silence for 3 seconds, then story music or town music resumes.
+
+**Defeat**: T8 (Defeat) plays once, 2-second fade out, then silence. The game over screen displays during T8.
+
+**Story scenes**: T2 (Story — Sorrow) loops seamlessly. Ambience beds loop with 2-second fade in/out at scene transitions.
+
+**Town**: T3 (Town) loops seamlessly. Ambience bed depends on time of day (daytime: none; evening: night insects; night: night insects + crackling fire from tavern).
+
+**World map**: T4 (World Map) loops seamlessly. Wind ambience bed plays continuously at low gain.
+
+**Ending sequence**: T8 (Defeat) plays for 10 seconds, then crossfades to T1 Title Theme (reprise, 2 bars) over 3 seconds. T1 fades out over 4 seconds. Scene ends in silence.
+
