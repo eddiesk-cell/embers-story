@@ -1,49 +1,55 @@
 // t-ct-test — tests are the spec for src/battle/ct.js (GDD §1 Turn order)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tick, nextTurns, advance } from '../src/battle/ct.js';
+import { tick, nextTurns, advance, endTurn } from '../src/battle/ct.js';
 
 // helpers: units carry ct, speed, side, y, x; KO via hp
 const U = (o = {}) => ({ hp: 10, speed: 5, ct: 0, side: 'player', y: 0, x: 0, ...o });
 
-// GDD §1: every tick each living unit gains Speed CT; acts when CT >= 100
-test('GDD §1: tick gives Speed CT per tick; unit acts at CT >= 100', () => {
+// GDD §1: tick = exactly one tick — every living unit gains Speed once, ready units keep their CT
+test('GDD §1: tick grows Speed once and does not consume ready CT', () => {
+  const u = U({ speed: 20 });
+  const turns = tick([u]);
+  assert.equal(turns.length, 0); // 20 < 100
+  assert.equal(u.ct, 20); // gained Speed once; tick must NOT change CT of ready units
+});
+
+// GDD §1: units act when CT >= 100 after growth
+test('GDD §1: unit acts at CT >= 100, tick does not change its CT', () => {
   const u = U({ speed: 20, ct: 80 });
   const turns = tick([u]);
   assert.equal(turns.length, 1);
   assert.equal(turns[0].unit, u);
-  assert.equal(u.ct, 100); // one tick adds Speed once: 80 + 20 = 100 -> acts
+  assert.equal(u.ct, 100); // one tick adds Speed once: 80 + 20 = 100; CT stays 100
 });
 
-// GDD §1: after acting CT = CT - 100, +20 if did not move, +20 if did not act
-test('GDD §1: after turn, plain Wait keeps 40', () => {
+// GDD §1: endTurn(unit, {moved, acted}) — CT = CT - 100 + (moved?0:20) + (acted?0:20)
+test('GDD §1: endTurn — plain Wait keeps 40', () => {
   const u = U({ speed: 100, ct: 100 });
-  tick([u]); // acts
+  endTurn(u, { moved: false, acted: false });
   assert.equal(u.ct, 40); // 100 - 100 + 20 (no move) + 20 (no act)
 });
 
-// GDD §1: turn-cost bonuses — moved-and-acted keeps 0, moved only 20, acted only 20
-test('GDD §1: turn cost — moved-and-acted 0, moved-only 20, acted-only 20', () => {
+test('GDD §1: endTurn — moved-and-acted 0, moved-only 20, acted-only 20', () => {
   const movedActed = U({ speed: 100, ct: 100 });
-  tick([movedActed], { moved: true }); // acted, moved: no bonuses
+  endTurn(movedActed, { moved: true, acted: true }); // no bonuses
   assert.equal(movedActed.ct, 0);
 
   const movedOnly = U({ speed: 100, ct: 100 });
-  tick([movedOnly], { moved: true, acted: false }); // moved, did not act: +20
+  endTurn(movedOnly, { moved: true, acted: false }); // did not act: +20
   assert.equal(movedOnly.ct, 20);
 
   const actedOnly = U({ speed: 100, ct: 100 });
-  tick([actedOnly], { moved: false, acted: true }); // acted, did not move: +20
+  endTurn(actedOnly, { moved: false, acted: true }); // did not move: +20
   assert.equal(actedOnly.ct, 20);
 });
 
-// GDD §1: KO'd units gain no CT
+// GDD §1: KO'd units gain no CT and never act
 test('GDD §1: dead units gain no CT per tick', () => {
   const u = U({ speed: 10, ct: 50, hp: 0 });
   tick([u]);
   assert.equal(u.ct, 50);
-  const turns = tick([u]);
-  assert.equal(turns.length, 0);
+  assert.equal(tick([u]).length, 0);
 });
 
 // GDD §1: ties break by higher Speed, then lower y, then lower x, then player before enemy
@@ -80,22 +86,44 @@ test('GDD §1 edge: zero speed and zero ticks', () => {
   assert.equal(u.ct, 0);
 });
 
-// GDD §1: a Speed-14 unit acts about every 7 ticks (100/14 = 7.14)
-test('GDD §1: Speed-14 acts about every 7 ticks', () => {
+// GDD §1: a Speed-14 unit acts about every 7 ticks (100/14 = 7.14); endTurn cost 0 loop
+test('GDD §1: Speed-14 acts about every 7 ticks (cost 0 after turn)', () => {
   const u = U({ speed: 14 });
-  const acts = [];
-  for (let i = 0; i < 14; i++) if (tick([u]).length) acts.push(i);
-  // acts at tick 7 (ct 98 -> tick 8: 112) and again ~every 9 ticks after bonus
-  assert.ok(acts.length >= 1);
-  assert.equal(u.ct % 100, u.ct); // sanity
+  let ready = 0;
+  let ticks = 0;
+  while (ticks < 20) {
+    const turns = tick([u]);
+    ticks++;
+    if (turns.length) { ready++; endTurn(u, { moved: true, acted: true }); }
+  }
+  assert.ok(ready >= 2); // 100/14 = 7.14 ticks to first act, then ~every 8
+  assert.equal(ticks, 20);
 });
 
-// GDD §1: nextTurns simulates 12 turns assuming every unit moves and acts
+// GDD §1: nextTurns assumes every unit moves and acts — cost 0 after each turn (no bonuses)
+test('GDD §1: nextTurns order matches CT maths with cost 0 after each turn', () => {
+  const slow = U({ speed: 10 });
+  const fast = U({ speed: 20 });
+  const turns = nextTurns([slow, fast], 4);
+  // both start at 0; fast (speed 20) acts at tick 5, slow (speed 10) at tick 10,
+  // then fast again at 10 (ct 0 + 2*20 = 40? no: fast acts at 5 -> ct 0, +50 at t10;
+  // slow acts at 10 -> ct 0. At t10 fast has 100 (5*20=100), slow has 100 (10*10).
+  // tie at t10: fast has higher speed -> fast first, then slow.
+  const order = turns.map(t => t.unit);
+  assert.equal(order[0], fast); // fast acts first (5 ticks vs 10)
+  assert.equal(order[1], slow);
+  assert.equal(order[2], fast); // t10 tie -> higher speed first
+  assert.equal(order[3], slow);
+  // original CT values unchanged by the simulation
+  assert.equal(slow.ct, 0);
+  assert.equal(fast.ct, 0);
+});
+
+// GDD §1: nextTurns returns n turns
 test('GDD §1: nextTurns(units, n) returns n turns', () => {
   const units = [U({ speed: 30 }), U({ speed: 25 }), U({ speed: 20, side: 'enemy' })];
   const turns = nextTurns(units, 12);
   assert.equal(turns.length, 12);
-  // original CT values unchanged by the simulation
   assert.equal(units[0].ct, 0);
   assert.equal(units[1].ct, 0);
 });
@@ -106,30 +134,33 @@ test('GDD §1: advance grows CT by speed per tick', () => {
   advance(u, 5);
   assert.equal(u.ct, 50);
   advance(u, 5);
-  assert.equal(u.ct, 100); // reaches 100 -> would act; spec does not say advance acts
+  assert.equal(u.ct, 100);
 });
 
 // GDD §1: delayed spells — a Cast gains 10 CT per tick, resolves when CT reaches Charge
 test('GDD §1: delayed spell — Cast gains 10 CT/tick, resolves at Charge; Charge 0 instant', () => {
   const caster = U({ speed: 14 });
   const cast = { ct: 0, charge: 30, caster, resolved: false };
-  tick([caster, cast]); // cast gains 10 -> ct 10
+  tick([caster, cast]); // cast ct 10; caster ct 14
   assert.equal(cast.ct, 10);
   assert.equal(cast.resolved, false); // 10 < 30
   tick([caster, cast]); // ct 20
-  tick([caster, cast]); // ct 30 -> resolves on 3rd tick
+  assert.equal(caster.ct, 28); // caster had 2 growth steps
+  tick([caster, cast]); // ct 30 -> resolves on the 3rd tick
   assert.equal(cast.ct, 30);
   assert.equal(cast.resolved, true);
+  assert.equal(caster.ct, 42); // 3 growth steps at Speed 14
 
   // Charge 80 -> 8 ticks
-  const cast80 = { ct: 0, charge: 80, caster, resolved: false };
-  for (let i = 0; i < 8; i++) tick([caster, cast80]);
+  const caster2 = U({ speed: 14 });
+  const cast80 = { ct: 0, charge: 80, caster: caster2, resolved: false };
+  for (let i = 0; i < 8; i++) tick([caster2, cast80]);
   assert.equal(cast80.resolved, true);
   assert.equal(cast80.ct, 80);
 
-  // Charge 0 -> instant: resolves immediately, never appears as pending
-  const instant = { ct: 0, charge: 0, caster, resolved: false };
-  tick([caster, instant]);
+  // Charge 0 -> instant
+  const instant = { ct: 0, charge: 0, caster: caster2, resolved: false };
+  tick([caster2, instant]);
   assert.equal(instant.resolved, true);
   assert.equal(instant.ct, 0);
 });
