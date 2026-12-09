@@ -20,8 +20,7 @@ const isNode = (n) => typeof n === 'object' && n !== null
 
 // S1 "Narrator (neutral): Ashvale. The last village on the river road."
 const NARRATOR_EXPR = 'neutral';
-// STORY §Ending: final narrator line
-const ENDING_LINE = 'The fire is loose in the world. Now it must be kept.';
+
 
 test('STORY Scenes: registry holds exactly 7 scenes S1..S7 in chapter order', () => {
   const ids = STORY.map((s) => s.id);
@@ -42,11 +41,11 @@ test('STORY Scenes: scene(id) returns a non-empty Node[] and unknown ids return 
   assert.deepEqual(scene(undefined), []);
 });
 
-test('STORY §Ending: S7 is the ending scene and ends with the chapter-one narrator line', () => {
+test('STORY Scenes S7: the ending scene ends with the Narrator line "END OF CHAPTER ONE."', () => {
   const last = scene('S7').at(-1);
   assert.equal(last.speaker, 'Narrator');
   assert.equal(last.expression, NARRATOR_EXPR);
-  assert.equal(last.text, ENDING_LINE);
+  assert.equal(last.text, 'END OF CHAPTER ONE.'); // STORY S7, final line
   // STORY Scenes: the opening beat precedes B1; the ending is the last id.
   assert.equal(scene('S1').at(0).text.includes('Ashvale'), true);
 });
@@ -105,12 +104,13 @@ test('GDD §11 Tutorial: T7 Hearth Flare numbers and T9 finish condition', () =>
   assert.equal(t8.complete.facingChanged, true);
 });
 
-test('GDD §11 Tutorial rules: auto-revive is 30% HP once, T6 strip 3 seconds', () => {
+test('GDD §11 Tutorial rules: no loss during T1-T8, auto-revive 30% HP once, T6 strip 3 seconds', () => {
   const t6 = TUTORIAL.find((s) => s.id === 'T6');
   assert.equal(t6.complete.secondsVisible, 3);
   assert.equal(TUTORIAL.autoreviveHpPercent, 30);
   assert.equal(TUTORIAL.autoreviveUses, 1);
-  assert.equal(TUTORIAL.canLoseDuring, 'T1-T8');
+  assert.equal(TUTORIAL.cannotLoseDuring, 'T1-T8'); // GDD: the player CANNOT lose B1 during T1-T8
+  assert.equal(TUTORIAL.canLoseDuring, undefined); // the inverted name must not exist
   // EDGE: after the last step the flag is set and never shown again.
   assert.equal(TUTORIAL.doneFlagAfter, 'T9');
   assert.equal(TUTORIAL[TUTORIAL.length - 1].id, 'T9');
