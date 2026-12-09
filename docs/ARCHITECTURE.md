@@ -217,3 +217,4 @@ One object, created by `src/core/state.js#newState()`, held by `getState()`. Exa
 
   progress: { battle: 0, stage: 0 },
   settings: { volume: 0.8, sfxVolume: 0.8, speed: 1 }
+}
