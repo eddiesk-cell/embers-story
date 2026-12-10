@@ -384,9 +384,8 @@ export function create(ctx) {
       g.fill();
     }
     
-    // Bottom panel (fixed dimensions: w and h divided by 2)
-    const panelH = 60;
-    frame(g, 20, h - 80, (w - 40) / 2, panelH / 2, '', 'panel');
+    // Bottom panel
+    frame(g, 20, h - 100, w - 40, 100, '', 'panel');
     
     const textY = h - 80 + 20;
     drawText(g, selNode.label, 40, textY, {
