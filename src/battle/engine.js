@@ -1,86 +1,359 @@
-// m-battle-engine — battle state machine: setup, playing, victory, defeat (GDD §1, §6, §10, §11, §12)
+import { get } from '../data/maps/index.js';
+import { makeRng } from '../core/rng.js';
+import { emit } from '../core/events.js';
+import { fromMember, fromEnemy } from './units.js';
+import { makeGrid } from './grid.js';
+import { tick, endTurn } from './ct.js';
+import { canMove, resolve } from './actions.js';
+import { chooseAction } from './ai.js';
 
-const REWARDS = { B1: { marks: 300, exp: 120, jp: 60 } };
+export function startBattle(mapId, party, opts = {}) {
+  const map = get(mapId);
+  const grid = makeGrid(map);
+  const seed = opts.seed ?? 1;
 
-export function startBattle(mapId, party, enemies, opts = {}) {
-  const units = [
-    ...party.map((u) => ({ ...u, team: 'player', ct: 0, mp: u.mp ?? 0 })),
-    ...enemies.map((u) => ({ ...u, team: 'enemy', ct: 0, mp: u.mp ?? 0 })),
-  ];
-  if (opts.guest) units.push({ ...opts.guest, team: 'guest', ct: 0, mp: opts.guest.mp ?? 0 });
+  const byId = new Map(party.map((m) => [m.id, m]));
+  const used = new Set();
+  const players = map.partyStart.map((ps) => {
+    const m = byId.get(ps.id);
+    if (!m) return null;
+    used.add(ps.id);
+    return fromMember(m, ps.start.x, ps.start.y);
+  }).filter(Boolean);
+  let spare = 0;
+  for (const m of party) {
+    if (used.has(m.id) || !map.spareStarts || spare >= map.spareStarts.length) continue;
+    players.push(fromMember(m, map.spareStarts[spare].x, map.spareStarts[spare].y));
+    spare++;
+  }
 
-  const b = {
+  const enemies = map.enemies.map((e, i) => {
+    const u = fromEnemy(e.id, e.lv, e.start.x, e.start.y);
+    return u ? { ...u, id: `${e.id}-${i}` } : null;
+  }).filter(Boolean);
+
+  return {
     mapId,
-    mapSize: mapId === 'B1' ? 12 : 12,
-    phase: 'setup',
-    units,
-    tutorial: {
-      active: mapId === 'B1',
-      step: 1,
-      completed: [],
-      reviveUsed: false,
-      completeStep() {
-        this.completed.push(this.step);
-        this.step++;
-      },
-    },
-    reward: REWARDS[mapId] || { marks: 0, exp: 0, jp: 0 },
-    seed: Date.now(),
+    map,
+    grid,
+    units: [...players, ...enemies],
+    seed,
+    rng: makeRng(seed),
+    phase: 'playing',
+    active: null,
+    waiting: false,
+    casts: [],
+    turnCount: 0,
   };
-  return b;
 }
 
 export function battleUpdate(b, dt) {
-  if (dt === 0) return;
   if (b.phase !== 'playing') return;
 
-  // Seryn KO countdown reaching 0 -> defeat (GDD §6)
-  const seryn = b.units.find((u) => u.id === 'seryn');
-  if (seryn && seryn.hp <= 0 && (seryn.koCountdown ?? 3) <= 0 && b.tutorial.active === false) {
-    b.phase = 'defeat';
-    return;
-  }
+  resolveCasts(b);
 
-  // Guest KO -> defeat (GDD §12 B3)
-  const guest = b.units.find((u) => u.side === 'guest');
-  if (guest && guest.hp <= 0) {
-    b.phase = 'defeat';
-    return;
-  }
+  for (let guard = 0; guard < 2000; guard++) {
+    if (b.waiting) return;
 
-  // Leader KO -> victory (GDD §12 B4)
-  const leader = b.units.find((u) => u.side === 'enemy' && u.id === 'e1');
-  if (leader && leader.hp <= 0) {
-    b.phase = 'victory';
-    return;
-  }
+    const ready = tick(b.units);
+    if (!ready.length) continue;
 
-  // Non-Seryn story KO countdown -> remove from battle (GDD §6)
-  for (const u of b.units) {
-    if (u.id === 'seryn') continue;
-    if (u.story && u.hp <= 0 && u.koCountdown === 0) {
-      b.units = b.units.filter((x) => x !== u);
+    const u = ready[0].unit;
+    b.active = u;
+    b.turnCount++;
+    emit('turn:unit', { unitId: u.id });
+
+    if (u.team === 'player') {
+      u.turn = u.turn || { moved: false, acted: false };
+      b.waiting = true;
+      return;
     }
-  }
 
-  // Tutorial auto-revive at 30% HP (GDD §11)
-  if (b.tutorial.active && b.tutorial.step <= 8 && !b.tutorial.reviveUsed) {
-    for (const u of b.units) {
-      if (u.side === 'player' && u.hp <= 0 && !u.koCountdown) {
-        u.hp = Math.floor((u.maxHp ?? 0) * 0.3);
-        b.tutorial.reviveUsed = true;
+    runEnemyTurn(b, u);
+  }
+}
+
+function runEnemyTurn(b, enemy) {
+  enemy.turn = { moved: false, acted: false };
+  for (let i = 0; i < 2; i++) {
+    const action = chooseAction(b, enemy);
+    if (!action) break;
+
+    if (action.kind === 'move' && !enemy.turn.moved && canMove(b, enemy, action.to)) {
+      const from = { x: enemy.x, y: enemy.y };
+      enemy.x = action.to.x;
+      enemy.y = action.to.y;
+      enemy.turn.moved = true;
+      enemy.facing = faceToward(enemy, action.to);
+      emit('unit:moved', { unitId: enemy.id, from, to: { x: enemy.x, y: enemy.y } });
+      continue;
+    }
+
+    if (action.kind === 'attack' || action.kind === 'ability') {
+      if (enemy.turn.acted) break;
+      const ab = action.kind === 'ability' ? findAbility(enemy, action.ability) : null;
+      const results = resolve(b, enemy, {
+        kind: action.kind,
+        target: action.target,
+        ability: ab,
+        at: action.at,
+      });
+      enemy.turn.acted = true;
+      processResults(b, enemy, results);
+      continue;
+    }
+
+    if (action.kind === 'wait') {
+      if (!enemy.turn.acted) {
+        enemy.turn.acted = true;
+        resolve(b, enemy, { kind: 'wait' });
       }
+      break;
     }
   }
+
+  if (!enemy.turn.acted) {
+    enemy.turn.acted = true;
+    resolve(b, enemy, { kind: 'wait' });
+  }
+  endTurn(enemy, { moved: enemy.turn.moved, acted: enemy.turn.acted });
+  checkVictory(b);
+}
+
+function findAbility(unit, ref) {
+  if (typeof ref === 'string') {
+    return (unit.abilities || []).find((a) => a.name === ref) || null;
+  }
+  return ref;
+}
+
+function faceToward(u, to) {
+  const dx = to.x - u.x, dy = to.y - u.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'E' : 'W';
+  return dy > 0 ? 'S' : 'N';
+}
+
+function processResults(b, unit, results) {
+  for (const r of results) {
+    if (r.kind === 'attack' || r.kind === 'ability') {
+      if (r.miss) {
+        emit('ability:miss', { unitId: unit.id, targetId: r.target?.id });
+      } else if (r.target && r.damage != null) {
+        const dmg = r.damage;
+        const killed = r.target.hp <= 0;
+        emit('unit:damaged', { unitId: r.target.id, amount: Math.abs(dmg), source: unit.id, killed });
+        if (killed) emit('unit:ko', { unitId: r.target.id });
+        if (r.kind === 'ability') emit('ability:cast', { unitId: unit.id, abilityId: unit.id });
+      }
+    } else if (r.kind === 'heal' && r.target) {
+      const amount = r.heal ?? 0;
+      if (amount > 0) emit('unit:healed', { unitId: r.target.id, amount, source: unit.id });
+    } else if (r.kind === 'cast' && r.pending) {
+      b.casts.push(r.cast);
+    }
+  }
+}
+
+function resolveCasts(b) {
+  for (const c of b.casts) {
+    if (c.resolved || c.cancelled || c.done) continue;
+    if (c.charge === 0) { c.resolved = true; continue; }
+    if (!c.caster || c.caster.hp <= 0) { c.cancelled = true; continue; }
+    if (c.caster.turn?.moved) { c.cancelled = true; continue; }
+    c.ct += 10;
+    if (c.ct >= c.charge) c.resolved = true;
+  }
+
+  for (const c of b.casts) {
+    if (!c.resolved || c.done) continue;
+    c.done = true;
+
+    const ab = c.ability || {};
+    const t = c.target || c.caster;
+    const rad = ab.rad ?? 0;
+    const origCharge = ab.charge;
+    ab.charge = 0;
+
+    if (ab.heal != null) {
+      if (t && t.hp > 0) {
+        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t });
+        processResults(b, c.caster, results);
+      }
+    } else if (rad > 0 && c.at) {
+      const hits = b.units.filter((u) =>
+        u !== c.caster && u.hp > 0 &&
+        Math.abs(u.x - c.at.x) + Math.abs(u.y - c.at.y) <= rad
+      );
+      for (const target of hits) {
+        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target, at: c.at });
+        processResults(b, c.caster, results);
+      }
+    } else if (t && t.hp > 0) {
+      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t });
+      processResults(b, c.caster, results);
+    }
+
+    ab.charge = origCharge;
+    emit('ability:cast', { unitId: c.caster.id, abilityId: ab.id });
+  }
+
+  b.casts = b.casts.filter((c) => !c.done && !c.cancelled);
+  checkVictory(b);
+}
+
+export function command(b, action) {
+  if (b.phase !== 'playing') return { ok: false, reason: 'not playing' };
+  if (!b.waiting || !b.active) return { ok: false, reason: 'not waiting for command' };
+
+  const unit = b.active;
+  if (!unit.turn) unit.turn = { moved: false, acted: false };
+
+  const kind = action.kind;
+
+  if (kind === 'move') {
+    if (!canMove(b, unit, action.to)) return { ok: false, reason: 'out of range' };
+    const from = { x: unit.x, y: unit.y };
+    unit.x = action.to.x;
+    unit.y = action.to.y;
+    unit.turn.moved = true;
+    unit.facing = faceToward(from, action.to);
+    emit('unit:moved', { unitId: unit.id, from, to: { x: unit.x, y: unit.y } });
+    return { ok: true };
+  }
+
+  if (kind === 'wait') {
+    if (action.facing) unit.facing = action.facing;
+    unit.turn.acted = true;
+    const results = resolve(b, unit, { kind: 'wait' });
+    processResults(b, unit, results);
+    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
+    b.active = null;
+    b.waiting = false;
+    checkVictory(b);
+    return { ok: true };
+  }
+
+  if (kind === 'attack') {
+    if (unit.turn.acted) return { ok: false, reason: 'already acted' };
+    const target = action.target;
+    if (!target || target.hp <= 0 || target.team === unit.team) return { ok: false, reason: 'invalid target' };
+    const dist = Math.abs(unit.x - target.x) + Math.abs(unit.y - target.y);
+    if (dist < 1 || dist > (unit.rngMax ?? 1)) return { ok: false, reason: 'out of range' };
+    const results = resolve(b, unit, { kind: 'attack', target });
+    processResults(b, unit, results);
+    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
+    b.active = null;
+    b.waiting = false;
+    checkVictory(b);
+    return { ok: true };
+  }
+
+  if (kind === 'ability') {
+    if (unit.turn.acted) return { ok: false, reason: 'already acted' };
+    const ab = findAbility(unit, action.ability);
+    if (!ab) return { ok: false, reason: 'unknown ability' };
+    if ((unit.mp ?? 0) < (ab.mp ?? 0)) return { ok: false, reason: 'not enough MP' };
+
+    const target = action.target;
+    if (ab.target === 'ally') {
+      if (!target || target.team !== unit.team) return { ok: false, reason: 'invalid target' };
+      const dist = Math.abs(unit.x - target.x) + Math.abs(unit.y - target.y);
+      if (dist < (ab.rngMin ?? 0) || dist > (ab.rngMax ?? 99)) return { ok: false, reason: 'out of range' };
+    } else {
+      if (!target || target.team === unit.team) return { ok: false, reason: 'invalid target' };
+      const dist = Math.abs(unit.x - target.x) + Math.abs(unit.y - target.y);
+      if (dist < (ab.rngMin ?? 0) || dist > (ab.rngMax ?? 99)) return { ok: false, reason: 'out of range' };
+    }
+
+    unit.mp = (unit.mp ?? 0) - (ab.mp ?? 0);
+    unit.turn.acted = true;
+
+    if ((ab.charge ?? 0) > 0) {
+      b.casts.push({
+        ct: 0,
+        charge: ab.charge,
+        caster: unit,
+        ability: ab,
+        target,
+        at: action.at || { x: target.x, y: target.y },
+        resolved: false,
+        cancelled: false,
+        done: false,
+      });
+    } else {
+      const results = resolve(b, unit, { kind: 'ability', ability: ab, target, at: action.at });
+      processResults(b, unit, results);
+    }
+
+    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
+    b.active = null;
+    b.waiting = false;
+    checkVictory(b);
+    return { ok: true };
+  }
+
+  if (kind === 'item') {
+    if (unit.turn.acted) return { ok: false, reason: 'already acted' };
+    const item = action.item;
+    if (!item) return { ok: false, reason: 'unknown item' };
+    if (!action.target) return { ok: false, reason: 'no target' };
+    const results = resolve(b, unit, { kind: 'item', item, target: action.target });
+    processResults(b, unit, results);
+    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
+    b.active = null;
+    b.waiting = false;
+    checkVictory(b);
+    return { ok: true };
+  }
+
+  return { ok: false, reason: 'unknown action' };
+}
+
+function checkVictory(b) {
+  if (b.phase !== 'playing') return;
+  const enemiesAlive = b.units.some((u) => u.team === 'enemy' && u.hp > 0);
+  const playersAlive = b.units.some((u) => u.team === 'player' && u.hp > 0);
+  if (!enemiesAlive) { b.phase = 'victory'; return; }
+  if (!playersAlive) { b.phase = 'defeat'; return; }
 }
 
 export function serialize(b) {
   return {
     mapId: b.mapId,
-    mapSize: b.mapSize,
     phase: b.phase,
-    units: b.units.map((u) => ({ ...u })),
-    tutorial: { ...b.tutorial },
-    reward: { ...b.reward },
+    seed: b.seed,
+    turnCount: b.turnCount,
+    waiting: b.waiting,
+    active: b.active ? b.active.id : null,
+    units: b.units.map((u) => ({
+      id: u.id,
+      name: u.name,
+      team: u.team,
+      x: u.x,
+      y: u.y,
+      facing: u.facing,
+      hp: u.hp,
+      maxHp: u.maxHp,
+      mp: u.mp,
+      maxMp: u.maxMp,
+      pa: u.pa,
+      ma: u.ma,
+      paDef: u.paDef,
+      maDef: u.maDef,
+      speed: u.speed,
+      ct: u.ct ?? 0,
+      statuses: (u.statuses || []).map((s) => ({ id: s.id, turns: s.turns })),
+      ko: u.ko || false,
+      koCountdown: u.koCountdown ?? 0,
+    })),
+    casts: b.casts.map((c) => ({
+      ct: c.ct,
+      charge: c.charge,
+      casterId: c.caster.id,
+      abilityId: c.ability?.id,
+      targetId: c.target?.id,
+      resolved: c.resolved,
+      cancelled: c.cancelled,
+    })),
   };
 }
