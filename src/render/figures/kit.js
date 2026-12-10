@@ -76,6 +76,10 @@ export function buildArm(side, clothHex, handHex) {
   return { group: g, hand };
 }
 
+export function buildHand(side, handHex) {
+  return part(cap(0.06, 0.02), handHex || P.skin);
+}
+
 export function buildTorso(clothHex, beltHex, tabardHex, capeHex) {
   const g = new THREE.Group();
   g.name = 'torso';
@@ -133,13 +137,12 @@ export function buildSword(gripHex, guardHex, bladeHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
   const grip = part(cap(0.02, 0.04), gripHex || P.ink, 0);
-  grip.rotation.x = Math.PI / 2;
   const guard = part(cap(0.06, 0.015), guardHex || P.gold, 0);
   guard.rotation.x = Math.PI / 2;
-  const blade = part(box(0.06, 0.32, 0.014), bladeHex || P.steel);
-  blade.position.set(0, 0.18, 0);
+  const blade = part(box(0.06, 0.28, 0.014), bladeHex || P.steel);
+  blade.position.set(0, 0.16, 0);
   const point = part(cone(0.03, 0.08), bladeHex || P.steel, 0);
-  point.position.set(0, 0.34, 0);
+  point.position.set(0, 0.32, 0);
   g.add(grip, guard, blade, point);
   return g;
 }
@@ -246,4 +249,4 @@ export function makeFigure(root, animator) {
   };
 }
 
-export { P, mat, part, box, cap, cyl };
+export { P, mat, part, box, cap, cyl, cone };
