@@ -211,6 +211,8 @@ export function command(b, action) {
   const kind = action.kind;
 
   if (kind === 'move') {
+    if (unit.turn.moved) return { ok: false, reason: 'already moved' };
+    if (action.to.x === unit.x && action.to.y === unit.y) return { ok: false, reason: 'already there' };
     if (!canMove(b, unit, action.to)) return { ok: false, reason: 'out of range' };
     const from = { x: unit.x, y: unit.y };
     unit.x = action.to.x;
