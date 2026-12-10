@@ -125,16 +125,20 @@ export function create(ctx) {
       mg.bezierCurveTo(w * 0.48 + 1, h * 0.3, w * 0.52 + 1, h * 0.6, w * 0.5 + 1, h * 0.8);
       mg.stroke();
       
-      // Plank bridge at River Crossing node (0.6, 0.4)
-      const bridgeX = w * 0.6;
-      const bridgeY = h * 0.4;
+      // Plank bridge where road crosses river (between Forest Ravine and River Crossing)
+      const bridgeX = w * 0.525;
+      const bridgeY = h * 0.45;
+      mg.save();
+      mg.translate(bridgeX, bridgeY);
+      mg.rotate(-0.15);
       mg.fillStyle = PALETTE['sand-dark'];
       for (let i = -2; i <= 2; i++) {
-        mg.fillRect(bridgeX + i * 8 - 3, bridgeY - 8, 6, 16);
+        mg.fillRect(i * 8 - 3, -8, 6, 16);
       }
       mg.strokeStyle = PALETTE.ink;
       mg.lineWidth = 1;
-      mg.strokeRect(bridgeX - 14, bridgeY - 10, 28, 20);
+      mg.strokeRect(-14, -10, 28, 20);
+      mg.restore();
       
       // Forest clumps with pixel pines (triangles in two greens)
       const forestPositions = [
