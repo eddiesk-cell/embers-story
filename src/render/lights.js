@@ -8,8 +8,8 @@ import { get } from '../data/maps/index.js';
 const RIGS = {
   b1: { sun: [-0.5, 0.6, 0.4], color: '#ffd0a0', intensity: 2.6, hemi: ['#9ab8e8', '#6a5038', 0.9], points: [] },
   b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 2.2, hemi: ['#cfe0e8', '#3a4a34', 0.6], points: [] },
-  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.3, hemi: [PALETTE['sky-dusk'], PALETTE['ground-dusk'], 0.5], points: [] },
-  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.5, hemi: ['#2e3a5c', '#16101c', 0.35], points: [] },
+  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.6, hemi: ['#8a7aa0', '#4a3a3a', 0.75], points: [] },
+  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.7, hemi: ['#3a4a6c', '#1a1424', 0.5], points: [] },
   b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 1.0, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 0.45], points: [] },
   town: { sun: [-0.4, 0.7, 0.5], color: '#ffd8a0', intensity: 1.7, hemi: [PALETTE['hemi-town-sky'], PALETTE['ground-town'], 0.55], points: [
     { color: '#ffd766', range: 5, intensity: 25, pos: [-2, 2, 0] },
