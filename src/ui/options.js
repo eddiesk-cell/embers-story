@@ -41,8 +41,8 @@ export async function openOptions(layer) {
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    g.scale(S, S);
     frame(g, 2 * S, 2 * S, W, H, 'OPTIONS', 'panel');
+    g.scale(S, S);
     VOLUME_SLIDERS.forEach((s, i) => {
       const y = 28 + i * 16;
       drawText(g, s.label, 10, y, { colour: i === sel ? PALETTE['gold-light'] : PALETTE.paper, scale: 1, shadow: true });
