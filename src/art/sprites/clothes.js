@@ -127,11 +127,11 @@ function drawEmberwrightOutfit(g, j, view, back) {
 
 function drawEmberwrightHelm(g, j, view) {
   const half = 4;
-  const brimY = 14;
-  for (let r = 0; r < 10; r++) {
+  const brimY = 7;
+  for (let r = 0; r < 8; r++) {
     const y = brimY - r - 1;
     if (y < 0) continue;
-    const h = Math.max(1, Math.round(((9 - r) / 9) * half));
+    const h = Math.max(1, Math.round(((7 - r) / 7) * half));
     px(g, 16 - h, y, h * 2, 1, r % 3 === 0 ? lighten(j.cloth[1]) : j.cloth[1]);
   }
   box(g, 10, brimY, 12, 2, darken(j.cloth[1]));
