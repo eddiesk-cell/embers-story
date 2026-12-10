@@ -125,8 +125,8 @@ export function create(ctx) {
       mg.bezierCurveTo(w * 0.48 + 1, h * 0.3, w * 0.52 + 1, h * 0.6, w * 0.5 + 1, h * 0.8);
       mg.stroke();
       
-      // Plank bridge near River Crossing
-      const bridgeX = w * 0.5;
+      // Plank bridge at River Crossing node (0.6, 0.4)
+      const bridgeX = w * 0.6;
       const bridgeY = h * 0.4;
       mg.fillStyle = PALETTE['sand-dark'];
       for (let i = -2; i <= 2; i++) {
