@@ -81,16 +81,10 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 200, 200, 160, 'REDWELLS', 'panel');
-
-    drawText(g, 'REDWELLS', 60, height - 180, {
-      colour: PALETTE['gold-light'],
-      scale: 3,
-      shadow: true,
-    });
+    frame(g, 40, height - 240, 220, 200, 'REDWELLS', 'panel');
 
     for (let i = 0; i < ITEMS.length; i++) {
-      const y = height - 140 + i * 36;
+      const y = height - 180 + i * 36;
       const isSel = i === selected;
       const colour = isSel ? PALETTE['gold-light'] : PALETTE.paper;
 
