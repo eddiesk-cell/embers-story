@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   buildLeg, buildArm, buildTorso, buildHead, buildSword, buildBow, buildStaff, buildGnarledStaff, buildDagger,
-  makeRig, makeAnimator, makeFigure,
+  makeRig, makeAnimator, makeFigure, gripWeapon,
   tint, P, box, part, cap, cyl, cone,
 } from './kit.js';
 
@@ -63,14 +63,8 @@ export function buildAshblade({ team } = {}) {
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
 
-  const weapon = buildSword(P.ink, P.gold, P.steel);
-  weapon.name = 'weapon';
-  weapon.position.set(0.22, 0.5, 0.15);
-  weapon.rotation.z = -0.4;
-  weapon.rotation.x = 0.3;
-  root.add(weapon);
-
   Object.values(rig).forEach((r) => root.add(r));
+  gripWeapon(armR.hand, buildSword(P.ink, P.gold, P.steel), 'up');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -123,13 +117,6 @@ export function buildLongshot({ team } = {}) {
   rig.legR.add(legR.group);
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
-
-  const weapon = buildBow('#5a3a2a', P.goldL);
-  weapon.name = 'weapon';
-  weapon.position.set(-0.24, 0.44, 0.12);
-  weapon.rotation.z = 0.15;
-  root.add(weapon);
-
   const quiver = part(cyl(0.04, 0.04, 0.18), '#4a2a1a', 0);
   quiver.position.set(0.08, 0.3, -0.1);
   rig.torso.add(quiver);
@@ -137,6 +124,7 @@ export function buildLongshot({ team } = {}) {
   const arrow1 = part(cap(0.015, 0.12), '#3a2a1a', 0);
   arrow1.position.set(0.08, 0.42, -0.1);
   rig.torso.add(arrow1);
+
   const feather1 = part(box(0.06, 0.06, 0.01), '#d0c090', 0);
   feather1.position.set(0.08, 0.5, -0.1);
   rig.torso.add(feather1);
@@ -149,6 +137,7 @@ export function buildLongshot({ team } = {}) {
   rig.torso.add(feather2);
 
   Object.values(rig).forEach((r) => root.add(r));
+  gripWeapon(armL.hand, buildBow('#5a3a2a', P.goldL), 'up');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -200,14 +189,8 @@ export function buildHearthkeeper({ team } = {}) {
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
 
-  const weapon = buildStaff('#6a5a4a', '#f0d070');
-  weapon.name = 'weapon';
-  weapon.position.set(0.24, 0.55, 0.1);
-  weapon.rotation.z = -0.5;
-  weapon.rotation.x = 0.2;
-  root.add(weapon);
-
   Object.values(rig).forEach((r) => root.add(r));
+  gripWeapon(armR.hand, buildStaff('#6a5a4a', '#f0d070'), 'up');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -261,14 +244,8 @@ export function buildEmberwright({ team } = {}) {
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
 
-  const weapon = buildGnarledStaff('#4a3a4a', '#f09030');
-  weapon.name = 'weapon';
-  weapon.position.set(0.2, 0.5, 0.14);
-  weapon.rotation.z = -0.35;
-  weapon.rotation.x = 0.35;
-  root.add(weapon);
-
   Object.values(rig).forEach((r) => root.add(r));
+  gripWeapon(armR.hand, buildGnarledStaff('#4a3a4a', '#f09030'), 'up');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -328,21 +305,9 @@ export function buildSilkcut({ team } = {}) {
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
 
-  const weaponL = buildDagger(P.steel, P.ink);
-  weaponL.name = 'weaponL';
-  weaponL.position.set(-0.23, 0.48, 0.05);
-  weaponL.rotation.z = 0.5;
-  weaponL.rotation.x = 0.25;
-  root.add(weaponL);
-
-  const weaponR = buildDagger(P.steel, P.ink);
-  weaponR.name = 'weaponR';
-  weaponR.position.set(0.23, 0.48, 0.05);
-  weaponR.rotation.z = -0.5;
-  weaponR.rotation.x = 0.25;
-  root.add(weaponR);
-
   Object.values(rig).forEach((r) => root.add(r));
+  gripWeapon(armL.hand, buildDagger(P.steel, P.ink), 'forward');
+  gripWeapon(armR.hand, buildDagger(P.steel, P.ink), 'forward');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);

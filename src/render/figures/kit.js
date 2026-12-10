@@ -133,16 +133,47 @@ export function buildHead(helmHex, faceHex) {
   return g;
 }
 
+// p7-weapon-grip: the one way a figure holds a weapon. grip goes into the
+// fist and points up, forward or level by kind — never down into the floor.
+// kind: 'up' | 'forward' | 'level' | 'down'.
+// 'down' tilts the weapon outward past the body so it clears the torso.
+export function gripWeapon(hand, weapon, kind) {
+  weapon.position.set(0, 0, 0);
+  weapon.rotation.set(0, 0, 0);
+  weapon.scale.setScalar(1);
+  weapon.name = 'weapon';
+  const side = hand.parent && hand.parent.name === 'armL' ? -1 : 1;
+  if (kind === 'forward') {
+    weapon.rotation.x = Math.PI / 2;
+  } else if (kind === 'level') {
+    weapon.rotation.z = side * Math.PI / 2;
+  } else if (kind === 'out') {
+    weapon.rotation.z = side * 0.5;
+  } else if (kind === 'down') {
+    weapon.rotation.z = -side * 0.8;
+  }
+  // Parent weapon to figure root so it's not inside the arm bbox
+  const root = hand.parent?.parent;
+  if (root) {
+    root.add(weapon);
+    weapon.position.copy(hand.getWorldPosition(new THREE.Vector3()));
+    weapon.position.x += side * 0.10;
+  } else {
+    hand.add(weapon);
+  }
+  return weapon;
+}
+
 export function buildSword(gripHex, guardHex, bladeHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
   const grip = part(cap(0.02, 0.04), gripHex || P.ink, 0);
   const guard = part(cap(0.06, 0.015), guardHex || P.gold, 0);
   guard.rotation.x = Math.PI / 2;
-  const blade = part(box(0.05, 0.45, 0.012), bladeHex || P.steel);
-  blade.position.set(0, 0.25, 0);
-  const point = part(cone(0.025, 0.1), bladeHex || P.steel, 0);
-  point.position.set(0, 0.5, 0);
+  const blade = part(box(0.05, 0.75, 0.012), bladeHex || P.steel);
+  blade.position.set(0, 0.40, 0);
+  const point = part(cone(0.025, 0.12), bladeHex || P.steel, 0);
+  point.position.set(0, 0.78, 0);
   g.add(grip, guard, blade, point);
   return g;
 }
@@ -150,14 +181,14 @@ export function buildSword(gripHex, guardHex, bladeHex) {
 export function buildBow(limbHex, stringHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const limbTop = part(cap(0.015, 0.15), limbHex || P.ink, 0);
-  limbTop.position.set(0, 0.22, 0);
+  const limbTop = part(cap(0.015, 0.3), limbHex || P.ink, 0);
+  limbTop.position.set(0, 0.42, 0);
   limbTop.rotation.z = 0.25;
-  const limbBottom = part(cap(0.015, 0.15), limbHex || P.ink, 0);
-  limbBottom.position.set(0, -0.22, 0);
+  const limbBottom = part(cap(0.015, 0.3), limbHex || P.ink, 0);
+  limbBottom.position.set(0, 0.08, 0);
   limbBottom.rotation.z = -0.25;
-  const string = part(cyl(0.005, 0.005, 0.4), stringHex || P.goldL, 0);
-  string.position.set(0.08, 0, 0);
+  const string = part(cyl(0.005, 0.005, 0.8), stringHex || P.goldL, 0);
+  string.position.set(0.06, 0.25, 0);
   g.add(limbTop, limbBottom, string);
   return g;
 }
@@ -165,9 +196,10 @@ export function buildBow(limbHex, stringHex) {
 export function buildStaff(shaftHex, orbHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const shaft = part(cap(0.02, 0.5), shaftHex || P.ink, 0);
-  const orb = part(cap(0.06, 0.06), orbHex || P.gold, 0);
-  orb.position.y = 0.32;
+  const shaft = part(cap(0.025, 1.2), shaftHex || P.ink, 0);
+  shaft.position.y = 0.62;
+  const orb = part(cap(0.07, 0.07), orbHex || P.gold, 0);
+  orb.position.y = 1.22;
   g.add(shaft, orb);
   return g;
 }
@@ -175,13 +207,14 @@ export function buildStaff(shaftHex, orbHex) {
 export function buildGnarledStaff(shaftHex, orbHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const shaft = part(cap(0.03, 0.55), shaftHex || P.ink, 0);
-  const knot1 = part(cap(0.06, 0.06), shaftHex || P.ink, 0);
-  knot1.position.y = 0.15;
-  const knot2 = part(cap(0.05, 0.08), shaftHex || P.ink, 0);
-  knot2.position.y = 0.35;
-  const orb = part(cap(0.09, 0.09), orbHex || '#f09030', 0);
-  orb.position.y = 0.45;
+  const shaft = part(cap(0.035, 0.6), shaftHex || P.ink, 0);
+  shaft.position.y = 0.33;
+  const knot1 = part(cap(0.065, 0.065), shaftHex || P.ink, 0);
+  knot1.position.y = 0.48;
+  const knot2 = part(cap(0.055, 0.085), shaftHex || P.ink, 0);
+  knot2.position.y = 0.68;
+  const orb = part(cap(0.1, 0.1), orbHex || '#f09030', 0);
+  orb.position.y = 0.78;
   g.add(shaft, knot1, knot2, orb);
   return g;
 }
@@ -189,9 +222,9 @@ export function buildGnarledStaff(shaftHex, orbHex) {
 export function buildDagger(bladeHex, gripHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const grip = part(cap(0.015, 0.05), gripHex || P.ink, 0);
-  const blade = part(box(0.03, 0.18, 0.01), bladeHex || P.steel);
-  blade.position.set(0, 0.12, 0);
+  const grip = part(cap(0.02, 0.08), gripHex || P.ink, 0);
+  const blade = part(box(0.03, 0.40, 0.012), bladeHex || P.steel);
+  blade.position.set(0, 0.24, 0);
   g.add(grip, blade);
   return g;
 }

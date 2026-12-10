@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {
   buildLeg, buildArm, buildTorso, buildHead, buildSword,
-  makeRig, assembleFigure, makeAnimator, makeFigure,
+  makeRig, assembleFigure, makeAnimator, makeFigure, gripWeapon,
   tint, P, box, part, cyl, cap, cone,
 } from './kit.js';
 
-function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon, shield, visorHex }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs, veiled, kettle } = {}) {
+function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon, shield, visorHex }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs, veiled, kettle, twoHanded } = {}) {
   const root = new THREE.Group();
   const rig = makeRig();
 
@@ -93,13 +93,6 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
     rig.head.add(visor);
   }
 
-  weapon.name = 'weapon';
-  weapon.position.set(0.22, 0.62, 0);
-  weapon.rotation.z = -2.2;
-  weapon.rotation.x = 0.7;
-  weapon.scale.setScalar(1.3);
-  root.add(weapon);
-
   if (shield) {
     shield.name = 'shield';
     shield.position.set(-0.22, 0.62, 0);
@@ -111,6 +104,8 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
 
   assembleFigure(rig, {}, root);
   Object.values(rig).forEach((r) => root.add(r));
+  if (twoHanded) gripWeapon(armL.hand, weapon, 'up');
+  else gripWeapon(armR.hand, weapon, 'up');
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -124,7 +119,7 @@ export function buildCompactSoldier({ team } = {}) {
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: 0x5a5a5a,
     helmHex: 0x7a7a7a, weapon, shield,
-  }, { kettle: true });
+  }, { kettle: true, twoHanded: true });
 }
 
 export function buildCompactCrossbow({ team } = {}) {
@@ -134,7 +129,7 @@ export function buildCompactCrossbow({ team } = {}) {
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.steelD,
     helmHex: 0x5a4a3a, weapon,
-  }, { shorter: true, hooded: true, thinLimbs: true });
+  }, { shorter: true, hooded: true, thinLimbs: true, twoHanded: true });
 }
 
 export function buildCompactWarPriest({ team } = {}) {
@@ -170,12 +165,12 @@ export function buildSisterIlyra({ team } = {}) {
 function buildCrossbow() {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const stock = part(box(0.07, 0.32, 0.04), 0x4a3a2a);
-  stock.position.set(0, 0.1, 0);
-  const bow = part(box(0.38, 0.04, 0.04), P.steelD);
-  bow.position.set(0, 0.2, 0.03);
-  const string = part(box(0.015, 0.015, 0.34), P.ink, 0);
-  string.position.set(0, 0.2, -0.15);
+  const stock = part(box(0.07, 0.38, 0.05), 0x4a3a2a);
+  stock.position.set(0, 0.19, 0);
+  const bow = part(box(0.38, 0.05, 0.05), P.steelD);
+  bow.position.set(0, 0.30, 0.03);
+  const string = part(box(0.02, 0.02, 0.36), P.ink, 0);
+  string.position.set(0, 0.30, -0.15);
   g.add(stock, bow, string);
   return g;
 }
