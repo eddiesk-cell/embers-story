@@ -29,10 +29,11 @@ export async function openOptions(layer) {
   let sel = 0, resolve = null;
 
   const canvas = document.createElement('canvas');
-  canvas.width = W * S; canvas.height = H * S;
+  canvas.width = (W + 6) * S; canvas.height = (H + 6) * S;
   Object.assign(canvas.style, {
     position: 'absolute', left: '50%', top: '50%',
     transform: 'translate(-50%, -50%)', imageRendering: 'pixelated',
+    width: `${(W + 6) * S}px`, height: `${(H + 6) * S}px`,
   });
   layer.appendChild(canvas);
   const g = canvas.getContext('2d');
@@ -41,23 +42,23 @@ export async function openOptions(layer) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
     g.scale(S, S);
-    frame(g, 0, 0, W, H, 'OPTIONS', 'panel');
+    frame(g, 2 * S, 2 * S, W, H, 'OPTIONS', 'panel');
     VOLUME_SLIDERS.forEach((s, i) => {
-      const y = 26 + i * 16;
-      drawText(g, s.label, 8, y, { colour: i === sel ? PALETTE['gold-light'] : PALETTE.paper, scale: 1, shadow: true });
+      const y = 28 + i * 16;
+      drawText(g, s.label, 10, y, { colour: i === sel ? PALETTE['gold-light'] : PALETTE.paper, scale: 1, shadow: true });
       g.fillStyle = PALETTE.ink;
-      g.fillRect(96, y, TRACK_W, TRACK_H);
+      g.fillRect(98, y, TRACK_W, TRACK_H);
       const v = values[i];
       g.fillStyle = PALETTE.gold;
-      g.fillRect(96, y, Math.round(TRACK_W * v), TRACK_H);
+      g.fillRect(98, y, Math.round(TRACK_W * v), TRACK_H);
       g.fillStyle = PALETTE.paper;
-      g.fillRect(96 + Math.round(TRACK_W * v) - 2, y - 2, 4, TRACK_H + 4);
-      drawText(g, `${Math.round(v * 100)}%`, 224, y, { colour: PALETTE.paper, scale: 1, shadow: true });
+      g.fillRect(98 + Math.round(TRACK_W * v) - 2, y - 2, 4, TRACK_H + 4);
+      drawText(g, `${Math.round(v * 100)}%`, 226, y, { colour: PALETTE.paper, scale: 1, shadow: true });
     });
-    const sy = 26 + VOLUME_SLIDERS.length * 16;
-    drawText(g, 'TEXT SPEED', 8, sy, { colour: sel === VOLUME_SLIDERS.length ? PALETTE['gold-light'] : PALETTE.paper, scale: 1, shadow: true });
+    const sy = 28 + VOLUME_SLIDERS.length * 16;
+    drawText(g, 'TEXT SPEED', 10, sy, { colour: sel === VOLUME_SLIDERS.length ? PALETTE['gold-light'] : PALETTE.paper, scale: 1, shadow: true });
     SPEEDS.forEach((word, i) => {
-      const x = 96 + i * 56;
+      const x = 98 + i * 56;
       const chosen = sel === VOLUME_SLIDERS.length && i === settings.speed - 1;
       drawText(g, word, x, sy, { colour: chosen ? PALETTE.gold : PALETTE['stone-light'], scale: 1, shadow: true });
     });
