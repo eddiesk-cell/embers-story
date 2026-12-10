@@ -221,12 +221,13 @@ export function drawText(g, str, x, y, opts) {
   let entry = cache.get(key);
   if (!entry) {
     entry = render(s, colour, shadow, scale);
-    // shortcut: render() reuses one scratch canvas, so cached entries alias it. Freeze a
-    // copy per key and bound the cache; dialogue text is drawn once, so this never bites.
+    // shortcut: render() reuses one scratch canvas that only grows. Copy exactly
+    // the content region so a short string drawn after a longer one doesn't carry
+    // the longer one's trailing glyphs.
     const copy = document.createElement('canvas');
-    copy.width = entry.canvas.width;
-    copy.height = entry.canvas.height;
-    copy.getContext('2d').drawImage(entry.canvas, 0, 0);
+    copy.width = entry.w;
+    copy.height = entry.h;
+    copy.getContext('2d').drawImage(entry.canvas, 0, 0, entry.w, entry.h, 0, 0, entry.w, entry.h);
     entry = { canvas: copy, w: entry.w, h: entry.h };
     if (cache.size >= 64) cache.delete(cache.keys().next().value);
     cache.set(key, entry);
