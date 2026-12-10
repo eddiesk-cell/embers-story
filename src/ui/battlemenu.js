@@ -9,8 +9,9 @@ import { moveRange } from '../battle/grid.js';
 import { PALETTE } from '../art/palette.js';
 
 const S = 2;
-const ROW_H = 16;
-const ROW_Y0 = 32;
+const ROW_H = 12;
+const ROW_Y0 = 24;
+const PAD = 8;
 const MAX_ROWS = 8;
 const MAIN = ['Move', 'Act', 'Wait', 'Status'];
 const DIRS = ['N', 'E', 'S', 'W'];
@@ -74,7 +75,8 @@ export function createBattleMenu(layer) {
 
   function redraw() {
     const rows = list.length;
-    const h = ROW_Y0 + Math.min(rows, MAX_ROWS) * ROW_H;
+    const shown = Math.min(rows, MAX_ROWS);
+    const h = ROW_Y0 + shown * ROW_H + PAD;
     canvas.width = 160 * S; canvas.height = h * S;
     canvas.style.width = `${160 * S}px`;
     canvas.style.height = `${h * S}px`;
@@ -82,12 +84,11 @@ export function createBattleMenu(layer) {
     g.imageSmoothingEnabled = false;
     frame(g, 0, 0, 160, h, mode === 'main' ? unit.name || 'Unit' : modeLabel(), 'panel');
     scroll = Math.max(0, Math.min(scroll, Math.max(0, rows - MAX_ROWS)));
-    const shown = rows - scroll <= MAX_ROWS ? Math.min(rows, MAX_ROWS) : MAX_ROWS;
     for (let i = scroll; i < scroll + shown; i++) {
       const e = list[i];
       const y = (ROW_Y0 + (i - scroll) * ROW_H) * S;
-      drawText(g, e.text, 20 * S, y + 5 * S, { colour: e.dim ? PALETTE['stone-mid'] : PALETTE.paper, scale: 2 });
-      if (cursor === i) drawCursor(g, 6 * S, y + 1 * S);
+      drawText(g, e.text, 20 * S, y, { colour: e.dim ? PALETTE['stone-mid'] : PALETTE.paper, scale: 1 });
+      if (cursor === i) drawCursor(g, 4 * S, y);
     }
   }
 
@@ -179,9 +180,9 @@ export function createBattleMenu(layer) {
   function drawFacing() {
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
-    frame(g, 0, 0, 160, 24 + ROW_H, 'Wait — face', 'panel');
-    drawText(g, DIRS[facingIdx], 20 * S, (24 + 6) * S, { colour: PALETTE.paper, scale: 2 });
-    drawCursor(g, 6 * S, 27 * S);
+    frame(g, 0, 0, 160, ROW_Y0 + ROW_H + PAD, 'Wait — face', 'panel');
+    drawText(g, DIRS[facingIdx], 20 * S, ROW_Y0 * S, { colour: PALETTE.paper, scale: 1 });
+    drawCursor(g, 4 * S, ROW_Y0 * S);
   }
 
   return {
