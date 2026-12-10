@@ -98,6 +98,8 @@ function drawOutfit(g, spec) {
     rect(g, dark, x0 + w - 3, y, 3, 1); // right 3 px shaded
   }
   rect(g, dark, 14, COLLAR_TOP + 1, 36, 1); // collar seam
+  rect(g, dark, 26, COLLAR_TOP + 2, 12, 1); // collar line
+  rect(g, dark, 30, COLLAR_TOP + 3, 1, COLLAR_BOTTOM - COLLAR_TOP - 2); // fold
 }
 
 function drawEyes(g, spec, expr) {
@@ -169,7 +171,7 @@ function drawHair(g, spec) {
   // inside the mass; one 2 px highlight strand (hair 70% + white 30%) along row 2
   // from x +6 to +14; 1 px ink outline.
   const hair = spec.hair;
-  const hi = hex(mixRGB(rgb(hair), rgb(PALETTE.white), 0.3));
+  const hi = hex(mixRGB(rgb(hair), rgb(PALETTE.white), 0.3)); // 70% hair, 30% white
   const rows = headRows();
   const hy = HEAD_Y;
 
@@ -189,10 +191,11 @@ function drawHair(g, spec) {
   rect(g, hair, HEAD_X - 1, hy, 3, 14);
   rect(g, hair, HEAD_X + HEAD_W - 2, hy, 3, 14);
 
-  // Fringe: three 2 px strands from row 7 to row 10 at head x +5, +11, +16.
+  // Fringe: three strands at head x +5, +11, +16, 2 px wide from row 7 tapering
+  // to 1 px at row 10. No ink outline inside the face (mass ink above only).
   [5, 11, 16].forEach((dx) => {
-    rect(g, PALETTE.ink, HEAD_X + dx - 1, hy + 6, 4, 5);
-    rect(g, hair, HEAD_X + dx, hy + 7, 2, 3);
+    rect(g, hair, HEAD_X + dx, hy + 7, 2, 2);
+    rect(g, hair, HEAD_X + dx, hy + 9, 1, 2);
   });
 
   // 3 darker 2 px diagonal strokes inside the mass.
@@ -201,7 +204,8 @@ function drawHair(g, spec) {
   rect(g, darker, HEAD_X + 9, hy + 3, 2, 2);
   rect(g, darker, HEAD_X + 14, hy + 2, 2, 2);
 
-  // One 2 px highlight strand along row 2 from x +6 to +14 (hair 70% + white 30%).
+  // One 2 px highlight strand along row 2 from x +6 to +14 (70% hair + 30% white),
+  // so it never reads as a grey band on dark hair.
   rect(g, hi, HEAD_X + 6, hy + 2, 9, 2);
 
   // Character extras.
