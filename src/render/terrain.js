@@ -126,17 +126,12 @@ export function buildTerrain(map, scene) {
         const diff = top - nh;
         if (diff <= 0.001) continue;
 
-        const x0 = cx - 0.5 + nb[d].dx * 0.5;
-        const z0 = cz - 0.5 + nb[d].dz * 0.5;
-        const x1 = cx + 0.5 + nb[d].dx * 0.5;
-        const z1 = cz + 0.5 + nb[d].dz * 0.5;
-
+        const ex = cx + nb[d].dx * 0.5, ez = cz + nb[d].dz * 0.5; // the shared edge, not the tile centre
         const bottomY = top - diff;
-
         if (nb[d].dx !== 0) {
-          positions.push(x0, top, z0, x0, top, z1, x0, bottomY, z1, x0, bottomY, z0);
+          positions.push(ex, top, cz - 0.5, ex, top, cz + 0.5, ex, bottomY, cz + 0.5, ex, bottomY, cz - 0.5);
         } else {
-          positions.push(x0, top, z0, x1, top, z0, x1, bottomY, z0, x0, bottomY, z0);
+          positions.push(cx - 0.5, top, ez, cx + 0.5, top, ez, cx + 0.5, bottomY, ez, cx - 0.5, bottomY, ez);
         }
         normals.push(...nb[d].n, ...nb[d].n, ...nb[d].n, ...nb[d].n);
         uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
