@@ -14,7 +14,7 @@ import { on, emit } from '../core/events.js';
 import { createHud } from '../ui/hud.js';
 import { createTurnBar } from '../ui/turnbar.js';
 import { createBattleMenu } from '../ui/battlemenu.js';
-import { bindInput, HIGHLIGHT, DIRS, makeCursor } from '../ui/input.js';
+import { bindInput, HIGHLIGHT, DIRS, makeCursor, tileAt } from '../ui/input.js';
 import { playDialogue } from '../ui/dialogbox.js';
 import { showResults } from '../ui/results.js';
 import { createTutorial } from '../ui/tutorial.js';
@@ -72,7 +72,7 @@ export function create(ctx) {
   const hud = createHud(hudLayer);
   const turnBar = createTurnBar(barLayer);
   const menu = createBattleMenu(menuLayer);
-  const input = bindInput(ctx.canvas);
+  const input = bindInput(ctx.canvas, { tileAt: (x, y) => tileAt(x, y, { getScene: () => scene, getCamera: () => realCam }) });
 
   // player-side cursor + move/attack highlights, rebuilt each command
   const cursorMat = new THREE.SpriteMaterial({ map: makeCursor(), depthTest: false });
@@ -249,6 +249,59 @@ export function create(ctx) {
       } else if (e.key === 'Enter' || e.key === ' ') {
         overlayConfirm();
       } else if (e.key === 'Escape') { menuState.mode = 'main'; clearHighlights(); openMenu(b.active); }
+    }
+  });
+
+  // mouse: move over highlighted tile updates cursor, click confirms, right-click backs
+  input.on('move', (e) => {
+    if (!b.waiting || !menuState || menuState.mode === 'main') return;
+    if (dialogueDispose) return;
+    const t = e.tile;
+    if (!t) return;
+
+    if (menuState.mode === 'move') {
+      if (menuState.cells.some((c) => c.x === t.x && c.y === t.y)) {
+        menuState.cx = t.x;
+        menuState.cy = t.y;
+        showHighlights();
+      }
+    } else if (menuState.mode === 'target') {
+      const targets = menuState.targets || [];
+      const idx = targets.findIndex((u) => u.x === t.x && u.y === t.y);
+      if (idx !== -1) {
+        menuState.cursor = idx;
+        showHighlights();
+      }
+    }
+  });
+
+  input.on('click', (e) => {
+    if (!b.waiting || !menuState || menuState.mode === 'main') return;
+    if (dialogueDispose) return;
+    if (e.button === 2) {
+      if (menuState.mode === 'move' || menuState.mode === 'target') {
+        menuState.mode = 'main';
+        clearHighlights();
+        openMenu(b.active);
+      }
+      return;
+    }
+    if (e.button === 0 && e.tile) {
+      if (menuState.mode === 'move') {
+        if (menuState.cells.some((c) => c.x === e.tile.x && c.y === e.tile.y)) {
+          const r = command(b, { kind: 'move', to: { x: e.tile.x, y: e.tile.y } });
+          if (r.ok) { menuState.mode = 'main'; menuState.cells = []; clearHighlights(); openMenu(b.active); }
+          else { refuseMsg = r.reason; refuseT = 1; }
+        }
+      } else if (menuState.mode === 'target') {
+        const targets = menuState.targets || [];
+        const idx = targets.findIndex((u) => u.x === e.tile.x && u.y === e.tile.y);
+        if (idx !== -1) {
+          menuState.cursor = idx;
+          showHighlights();
+          overlayConfirm();
+        }
+      }
     }
   });
 
