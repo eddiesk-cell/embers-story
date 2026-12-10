@@ -11,7 +11,7 @@ const IDLE = { frames: 4, ms: 160 };
 const WALK = { frames: 6, ms: 110 };
 const FACE = { N: ['back', false], S: ['front', false], E: ['back', true], W: ['front', true] };
 
-export function unitView(unit, scene) {
+export function unitView(unit, scene, heights) {
   const job = String(unit.job ?? 'ashblade').toLowerCase();
   let sheet = unitSprite(job);
   if (unit.team === 'enemy' || unit.side === 'enemy') sheet = swapPalette(sheet, 'enemy');
@@ -42,45 +42,49 @@ export function unitView(unit, scene) {
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
-  mesh.position.set(unit.x + 0.5, H / 2, unit.y + 0.5);
+  const tileTop = (x, y) => (heights && heights[y] && heights[y][x] != null ? heights[y][x] : 0);
+  let tile = { x: unit.x | 0, y: unit.y | 0 };
+  mesh.position.set(tile.x + 0.5, tileTop(tile.x, tile.y) + H / 2, tile.y + 0.5);
   scene.add(mesh);
 
   let facing = unit.facing ?? 'S';
   let animT = 0;
   let moving = false;
-  let from = { x: mesh.position.x, z: mesh.position.z };
-  let to = { x: mesh.position.x, z: mesh.position.z };
+  const from = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
+  let to = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
 
-  function sync(b) {
+  // sync(b, dt): live battle units keep tile in u.x/u.y (battle/units.js); walk tile -> tile.
+  // dt in seconds (default 1/60) so a step lasts WALK.frames * WALK.ms / 1000 s.
+  function sync(b, dt = 1 / 60) {
     const u = unit;
     if (b && b.units) {
       const live = b.units.find((x) => x.id === u.id);
       if (live) Object.assign(u, live);
     }
-    if (u.facing && FACE[u.facing]) facing = u.facing;
-    if (u.pos) {
-      const tx = u.pos.x + 0.5, tz = u.pos.y + 0.5;
-      if (tx !== to.x || tz !== to.z) {
-        const dx = tx - mesh.position.x, dz = tz - mesh.position.z;
-        if (dx || dz) {
-          facing = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 'E' : 'W') : (dz > 0 ? 'S' : 'N');
-        }
-        from = { x: mesh.position.x, z: mesh.position.z };
-        to = { x: tx, z: tz };
-        moving = true;
-        animT = 0;
-      }
+    const nx = u.x | 0, ny = u.y | 0;
+    if (nx !== tile.x || ny !== tile.y) {
+      const dx = nx - tile.x, dy = ny - tile.y;
+      facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+      tile = { x: nx, y: ny };
+      from.x = mesh.position.x; from.y = mesh.position.y; from.z = mesh.position.z;
+      to.x = nx + 0.5; to.y = tileTop(nx, ny) + H / 2; to.z = ny + 0.5;
+      moving = true;
+      animT = 0;
     }
     if (moving) {
-      animT += WALK.ms / 1000;
-      const f = Math.min(animT / WALK.ms, 1);
+      animT += dt;
+      const stepS = (WALK.frames * WALK.ms) / 1000;
+      const f = Math.min(animT / stepS, 1);
       mesh.position.x = from.x + (to.x - from.x) * f;
       mesh.position.z = from.z + (to.z - from.z) * f;
-      mesh.position.y = H / 2 + Math.sin(f * Math.PI) * 0.1; // body bob
+      mesh.position.y = from.y + (to.y - from.y) * f + Math.sin(f * Math.PI) * 0.1;
+      const wf = Math.floor((animT / WALK.ms) * WALK.frames) % WALK.frames;
+      mat.map = texture(FACE[facing][0], wf, FACE[facing][1]);
+      mat.needsUpdate = true;
       if (f >= 1) { moving = false; animT = 0; }
     } else {
-      animT += IDLE.ms / 1000;
-      const f = Math.floor(animT / (IDLE.ms / 1000)) % IDLE.frames;
+      animT += dt;
+      const f = Math.floor((animT / IDLE.ms) * IDLE.frames) % IDLE.frames;
       mat.map = texture(FACE[facing][0], f, FACE[facing][1]);
       mat.needsUpdate = true;
     }
