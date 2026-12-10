@@ -59,6 +59,61 @@ function crateTexture() {
   return t;
 }
 
+function rockTexture(seed) {
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 16;
+  const g = c.getContext('2d');
+  const r = rng(seed);
+  // Irregular outline: wider at bottom, narrower at top with jagged edges
+  const shape = [];
+  for (let x = 4; x <= 19; x++) {
+    const topY = 3 + Math.floor(Math.sin(x * 1.2 + 0.5) * 2);
+    const botY = 14 + Math.floor(Math.cos(x * 0.9) * 1.5);
+    for (let y = topY; y <= botY; y++) shape.push([x, y]);
+  }
+  // Fill body with 3-band shading: stone-light top, stone-mid middle, slate bottom
+  for (const [x, y] of shape) {
+    const band = y <= 6 ? PALETTE['stone-light'] : y <= 10 ? PALETTE['stone-mid'] : PALETTE.slate;
+    g.fillStyle = band;
+    g.fillRect(x, y, 1, 1);
+  }
+  // Add noise speckles for texture
+  for (let i = 0; i < 30; i++) {
+    const sx = 5 + r.int(14), sy = 4 + r.int(10);
+    if (shape.some(([x, y]) => x === sx && y === sy)) {
+      const col = r.next() < 0.5 ? PALETTE['stone-light'] : PALETTE.slate;
+      g.fillStyle = col;
+      g.fillRect(sx, sy, 1, 1);
+    }
+  }
+  // 2 cracks with ink
+  for (let i = 0; i < 2; i++) {
+    let cx = 7 + r.int(10), cy = 5 + r.int(8);
+    g.fillStyle = PALETTE.ink;
+    for (let j = 0; j < 5 + r.int(4); j++) {
+      g.fillRect(cx, cy, 1, 1);
+      cx += r.int(3) - 1;
+      cy += r.int(2);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function rockBlock(seed) {
+  const tex = rockTexture(seed);
+  const mat = new THREE.MeshStandardMaterial({ map: tex });
+  const geo = new THREE.BoxGeometry(0.5, 0.25, 0.5);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.y = 0.125;
+  m.castShadow = true;
+  const group = new THREE.Group();
+  group.add(m);
+  return group;
+}
+
 function pillarTexture(seed) {
   const c = document.createElement('canvas');
   c.width = 16; c.height = 32;
@@ -235,6 +290,7 @@ export function prop(kind, mapId = '', x = 0, z = 0) {
   if (kind === 'crate') return crateBlock();
   if (kind === 'pillar') return pillarBlock(hashStr(`${mapId}:${x}:${z}`));
   if (kind === 'house') return houseBlock(mapId, x, z);
+  if (kind === 'rock') return rockBlock(hashStr(`${mapId}:${x}:${z}`));
   const g = billboard(kind);
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 0.5),
