@@ -126,21 +126,13 @@ function drawEmberwrightOutfit(g, j, view, back) {
 }
 
 function drawEmberwrightHelm(g, j, view) {
-  // Hat: triangle 8 wide x 10 tall, tip clipped at y0, 12 px brim at y4
-  // Triangle from y0 (tip, 8 px wide) to y-5 (above frame, clipped)
-  // But tip above frame is fine if clipped at y0, so draw tip at y0 and triangle below
-  // Actually: triangle 8 wide at top (y0), 10 tall means tip at y-10 clipped to y0
-  // Let's draw: brim at y4 (12 px wide), triangle above from y4 up to y-6 (clipped at y0)
-  // Triangle: 8 wide at brim, narrows to point
   const half = 4;
   for (let r = 0; r < 10; r++) {
-    const y = 4 - r;
-    if (y < 0) continue; // clip at frame top
+    const y = 14 - r;
     const h = Math.max(1, Math.round((r / 9) * half));
     px(g, 16 - h, y, h * 2, 1, r % 3 === 0 ? lighten(j.cloth[1]) : j.cloth[1]);
   }
-  // 12 px brim at y4
-  box(g, 10, 4, 12, 2, darken(j.cloth[1]));
+  box(g, 10, 14, 12, 2, darken(j.cloth[1]));
 }
 
 // Silkcut: low hood y3-11 with 2 px gold-light eye slit at y9, short cape, red scarf
