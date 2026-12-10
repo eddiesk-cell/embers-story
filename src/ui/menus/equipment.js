@@ -11,13 +11,13 @@ import { JOBS } from '../../data/jobs.js';
 const S = 2;
 const DISPLAY = 0.09;
 const ROW_H = 16;
-const NAME_W = 80;
-const STAT_W = 72;
+const NAME_W = 56;
+const STAT_W = 48;
 const PAD = 8;
 const CURSOR_W = 16;
 const TITLE_H = 16;
 const HEADER_H = 12;
-const SLOT_LABEL_W = 64;
+const SLOT_LABEL_W = 56;
 
 function jobName(job) {
   const key = job.charAt(0).toUpperCase() + job.slice(1);

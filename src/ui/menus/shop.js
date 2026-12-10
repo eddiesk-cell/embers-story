@@ -16,7 +16,7 @@ const CURSOR_W = 16;
 const TITLE_H = 16;
 const HEADER_H = 10;
 const FOOT_H = 10;
-const NAME_W = 56;
+const NAME_W = 68;
 const PRICE_W = 34;
 const TABS = ['Buy', 'Sell'];
 

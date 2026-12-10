@@ -84,7 +84,7 @@ export async function create(ctx) {
 
     const chapter = 'Chapter 1';
     const chapterW = measure(chapter).w * 3;
-    drawText(g, chapter, (width - chapterW) / 2, 190, {
+    drawText(g, chapter, (width - chapterW) / 2, 210, {
       colour: PALETTE.paper,
       scale: 3,
       shadow: true,
