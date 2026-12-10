@@ -90,14 +90,17 @@ test('charge ability: target hp unchanged after command, changes after battleUpd
   const b = startBattle('b1', party(), { seed: 5 });
   b.phase = 'playing';
   for (let i = 0; i < 500 && !b.waiting; i++) battleUpdate(b, 0.1);
-  const player = b.units.find(u => u.team === 'player' && u.hp > 0);
+  const me = b.active;
   const enemy = b.units.find(u => u.team === 'enemy' && u.hp > 0);
-  player.abilities = [{ id: 'test-charge', name: 'Test Charge', charge: 50, rngMin: 0, rngMax: 5, rad: 0, power: 100, element: null, status: null, kn: 0 }];
+  enemy.x = me.x + 2; enemy.y = me.y;
+  const flare = { id: 'test-charge', name: 'Test Charge', kind: 'Active', mp: 0, charge: 50, rngMin: 1, rngMax: 5, rad: 0, power: 100, element: 'Fire', status: null, kn: 0 };
+  me.abilities = [flare];
   const before = enemy.hp;
-  command(b, { kind: 'ability', ability: 'Test Charge', target: enemy });
+  assert.equal(command(b, { kind: 'ability', ability: flare, target: enemy }).ok, true, 'in range: accepted');
   assert.equal(enemy.hp, before, 'enemy hp unchanged right after command');
-  for (let i = 0; i < 100; i++) battleUpdate(b, 0.1);
-  assert.notEqual(enemy.hp, before, 'enemy hp changed after ticks');
+  command(b, { kind: 'wait', facing: 'E' });
+  for (let i = 0; i < 100 && enemy.hp === before; i++) battleUpdate(b, 0.1);
+  assert.notEqual(enemy.hp, before, 'enemy hp changed once the charge resolved');
 });
 
 test('unit:damaged event fires with unitId, amount, killed fields', () => {
