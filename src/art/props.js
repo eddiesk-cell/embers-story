@@ -131,6 +131,7 @@ function contactShadow() {
   }
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 

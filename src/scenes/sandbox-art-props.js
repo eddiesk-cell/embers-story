@@ -50,7 +50,7 @@ export async function create(ctx) {
   }
 
   const cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  cam.position.set(0, 3 * Math.sin(Math.PI / 6), 3 * Math.cos(Math.PI / 6));
+  cam.position.set(0, 9, 16);
   cam.lookAt(0, 0.75, 0);
 
   return {
