@@ -23,8 +23,13 @@ export function create(ctx) {
   const scene = new THREE.Scene();
   buildTerrain(b.map, scene);
   const lights = lightRig(scene, mapId);
+
+  // shortcut: battleCamera returns a mock camera for orbit logic; use a real
+  // THREE.PerspectiveCamera for renderer.render / postfx (RenderPass needs isCamera).
   const cam = battleCamera(scene);
-  const postfx = createPostfx(renderer, scene, cam.camera);
+  const realCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+
+  const postfx = createPostfx(renderer, scene, realCam);
   postfx.setMap(mapId);
 
   const views = new Map();
@@ -53,7 +58,7 @@ export function create(ctx) {
 
   return {
     scene,
-    camera: cam.camera,
+    camera: realCam,
     update(dt) {
       if (beats.length) {
         beats[0] -= dt;
@@ -78,6 +83,9 @@ export function create(ctx) {
       vfx.update(dt);
       lights.update(dt);
       cam.update(dt);
+      const p = cam.camera.position;
+      realCam.position.set(p.x, p.y, p.z);
+      realCam.lookAt(mid, 0, mid);
       postfx.render(dt);
       window.__ember.battle = { turn: b.turnCount, result: b.phase, map: mapId };
     },
@@ -86,7 +94,6 @@ export function create(ctx) {
       vfx.dispose();
       lights.dispose();
       cam.dispose();
-      postfx.dispose();
       for (const v of views.values()) v.dispose();
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
