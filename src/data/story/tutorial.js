@@ -1,7 +1,7 @@
 // m-data-story-tutorial — Tutorial steps T1..T9 per GDD §11
 const TUTORIAL = [
   { id: 'T1', instruction: 'Select a unit.', trigger: 'any-click-on-friendly-unit', complete: { selected: true } },
-  { id: 'T2', instruction: 'Move onto the highlighted tile.', trigger: 'unit-selected', complete: { movedToHighlighted: true, orMoveUsed: true } },
+  { id: 'T2', instruction: 'Choose Move and pick a tile.', trigger: 'unit-selected', complete: { movedToHighlighted: true, orMoveUsed: true } },
   { id: 'T3', instruction: 'Climb the ledge to reach higher ground.', trigger: 'adjacent-to-higher-H-tile', complete: { heightGE: 'ledge-H', standingOn: true } },
   { id: 'T4', instruction: 'Attack the Compact Soldier.', trigger: 'enemy-in-weapon-range-and-LOS', complete: { attackDeclared: true } },
   { id: 'T5', instruction: 'Circle behind the Compact Soldier and strike its back.', trigger: 'orthogonally-opposite-enemy-facing', complete: { backHitBonus: 20 } },

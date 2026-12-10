@@ -1,7 +1,8 @@
-// m-ui-tutorial — Tutorial overlay: dim-out, instruction box, step tracking (GDD §11).
-// createTutorial(layer) -> {run(steps), check(stepId)}.
-// GDD §11: the UI dims everything outside the highlighted tile(s); the instruction
-// box is not dismissable; steps run in order, a step cannot be skipped.
+// m-ui-tutorial — Tutorial overlay: instruction box, step tracking (GDD §11).
+// createTutorial(layer) -> {run(steps), check(stepId), highlight(rects), current(), dispose()}.
+// Steps are order-free: any step completes on its own action, on any LATER step's
+// action, or after two hero turns pass. The box sits top-right under the turn
+// strip and H hides/shows it. current() is the shown step id, or null when finished.
 import { frame } from './frames.js';
 import { drawText } from '../art/font.js';
 import { TUTORIAL } from '../data/story/tutorial.js';
@@ -14,6 +15,8 @@ export function createTutorial(layer) {
   let index = -1;
   let dim = null;
   let box = null;
+  let hidden = false;
+  let heroTurns = 0;
 
   function ensure() {
     if (dim) return;
@@ -26,14 +29,11 @@ export function createTutorial(layer) {
     box.style.position = 'absolute';
     box.style.pointerEvents = 'none';
     layer.appendChild(box);
-  }
-
-  function drawDim() {
-    if (!dim) return;
-    dim.width = window.innerWidth;
-    dim.height = window.innerHeight;
-    const g = dim.getContext('2d');
-    g.clearRect(0, 0, dim.width, dim.height);
+    const onKey = (e) => {
+      if (e.key === 'h' || e.key === 'H') { hidden = !hidden; applyVisible(); }
+    };
+    window.addEventListener('keydown', onKey);
+    box._off = () => window.removeEventListener('keydown', onKey);
   }
 
   // GDD §11: dims everything OUTSIDE the highlighted tile(s). rects is a list of
@@ -66,7 +66,6 @@ export function createTutorial(layer) {
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
     frame(g, 0, 0, W, H, `STEP ${step.id}`, 'panel');
-    // Instruction text, wrapped into the box below the title.
     const words = String(step.instruction || '').split(' ');
     const lines = [];
     let cur = '';
@@ -85,43 +84,72 @@ export function createTutorial(layer) {
       g.fillStyle = i <= index ? PALETTE.gold : PALETTE.slate;
       g.fillRect((8 + i * 8) * S, dotsY, 4 * S, 4 * S);
     });
+    drawText(g, 'H: hide/show', 8 * S, (H - 14) * S, { colour: PALETTE.slate, scale: 1 });
     box.appendChild(c);
-    box.style.left = `${Math.round((window.innerWidth - W * S) / 2)}px`;
-    box.style.top = `${Math.round(window.innerHeight * 0.72)}px`;
+    // Top-right corner, under the turn strip.
+    box.style.left = `${window.innerWidth - W * S - 12}px`;
+    box.style.top = `${12 + 40}px`;
+  }
+
+  function applyVisible() {
+    const vis = !hidden && index >= 0 && index < steps.length;
+    if (dim) dim.style.display = vis ? '' : 'none';
+    if (box) box.style.display = vis ? '' : 'none';
   }
 
   function show() {
     ensure();
-    drawDim();
     drawBox(steps[index]);
+    applyVisible();
+  }
+
+  function finish() {
+    index = steps.length;
+    applyVisible();
   }
 
   function run(stepsArg) {
     steps = Array.isArray(stepsArg) ? stepsArg.slice() : TUTORIAL.slice();
     index = 0;
+    heroTurns = 0;
+    hidden = false;
     show();
   }
 
-  // check(stepId): marks the step complete and advances. Returns the next step or
-  // null when all steps are done. GDD §11: a step cannot be skipped.
+  // check(stepId): steps are order-free. Marks this step done; every step at or
+  // before it is also done (a later action satisfies the earlier ones). Returns
+  // the next step or null when all steps are done.
   function check(stepId) {
-    const cur = steps[index];
-    if (!cur || cur.id !== stepId) return null; // wrong id: does not advance
-    index += 1;
-    if (index >= steps.length) {
-      if (dim) dim.style.display = 'none';
-      if (box) box.style.display = 'none';
-      return null;
-    }
+    const i = steps.findIndex((s) => s.id === stepId);
+    if (i < 0) return null;
+    if (i <= index) return index < steps.length ? steps[index] : null; // already done or passed
+    for (let k = index; k < i; k++) steps[k].autoDone = true;
+    index = i;
+    heroTurns = 0;
+    if (index >= steps.length) { finish(); return null; }
     show();
     return steps[index];
   }
 
-  function dispose() {
-    if (dim) dim.remove();
-    if (box) box.remove();
-    dim = null; box = null; steps = []; index = -1;
+  // noteHeroTurn(): counts hero turns; after two turns the current step is done
+  // without its action. The box never blocks the next step.
+  function noteHeroTurn() {
+    if (index < 0 || index >= steps.length) return;
+    heroTurns += 1;
+    if (heroTurns >= 2) check(steps[index].id === 'T9' ? 'T9' : steps[index + 1].id);
   }
 
-  return { run, check, highlight, dispose };
+  // current(): id of the step now shown, or null when finished.
+  function current() {
+    if (index < 0 || index >= steps.length) return null;
+    return steps[index].id;
+  }
+
+  function dispose() {
+    if (dim) dim.remove();
+    if (box) { if (box._off) box._off(); box.remove(); }
+    dim = null; box = null; steps = []; index = -1; heroTurns = 0; hidden = false;
+  }
+
+  return { run, check, highlight, current, noteHeroTurn, dispose };
 }

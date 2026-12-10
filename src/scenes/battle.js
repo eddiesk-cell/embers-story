@@ -67,8 +67,8 @@ export function create(ctx) {
     return d;
   };
   const hudLayer = layer(1), barLayer = layer(2), menuLayer = layer(3);
-  const dialogLayer = layer(4);
-  ctx.ui.append(hudLayer, barLayer, menuLayer, dialogLayer);
+  const dialogLayer = layer(4), tutorialLayer = layer(5);
+  ctx.ui.append(hudLayer, barLayer, menuLayer, dialogLayer, tutorialLayer);
   const hud = createHud(hudLayer);
   const turnBar = createTurnBar(barLayer);
   const menu = createBattleMenu(menuLayer);
@@ -278,7 +278,7 @@ export function create(ctx) {
 
   async function runTutorial() {
     if (autoplay || n !== 1 || getState().flags.tutorialDone) return;
-    const tut = createTutorial(ctx.ui);
+    const tut = createTutorial(tutorialLayer);
     tutorialInstance = tut;
     tut.run();
     if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T1');
@@ -295,7 +295,11 @@ export function create(ctx) {
       const att = b.units.find((x) => x.id === e.source);
       if (att && (att.team || att.side) === 'player' && backHit(att, u)) tut.check('T5');
     });
-    on('turn:unit', () => tut.check('T6'));
+    on('turn:unit', (e) => {
+      const u = b.units.find((x) => x.id === e.unitId);
+      if (u && (u.team || u.side) === 'player') tut.noteHeroTurn();
+      tut.check('T6');
+    });
     on('ability:cast', () => tut.check('T7'));
     on('unit:ko', () => { if (b.phase === 'victory') tut.check('T9'); });
   }
@@ -339,6 +343,7 @@ export function create(ctx) {
     if (battleEnded) return;
     battleEnded = true;
 
+    if (tutorialInstance) { tutorialInstance.dispose(); tutorialInstance = null; }
     playEndMusic();
     if (dialogueDispose) {
       dialogueDispose();
@@ -544,7 +549,7 @@ export function create(ctx) {
       turnBar.dispose();
       if (dialogueDispose) { dialogueDispose(); dialogueDispose = null; }
       if (tutorialInstance) { tutorialInstance.dispose(); tutorialInstance = null; }
-      [hudLayer, barLayer, menuLayer, dialogLayer].forEach((l) => l.remove());
+      [hudLayer, barLayer, menuLayer, dialogLayer, tutorialLayer].forEach((l) => l.remove());
       clearHighlights();
       cursorMat.dispose();
       vfx.dispose();
