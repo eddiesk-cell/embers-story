@@ -16,6 +16,12 @@ const DEFAULT = {
   silkcut: 'dagger',
 };
 
+const ENEMIES = new Set([
+  'compact-soldier', 'compact-crossbow', 'compact-war-priest',
+  'cinder-knight', 'hollow-warden', 'emberwolf', 'moss-toad',
+  'ash-wraith', 'bridge-troll', 'ember-sentinel',
+]);
+
 const BOSS_TRIO = {
   'boss-ember': { '#5c2e6e': '#c23c14', '#8a5aa0': '#ffa02e', '#16101c': '#5a1408' },
   'boss-water': { '#1e2c5a': '#2e6a8a', '#2e4a9a': '#6ab4d0', '#5c82d0': '#1e3a52' },
@@ -31,9 +37,8 @@ export function unitSprite(job, equip = {}) {
   for (const dir of DIRS) {
     frames[dir] = [];
     for (let f = 0; f < FRAMES; f++) {
-      const enemy = enemySprite(job, dir, f);
-      if (enemy && enemy.canvas) {
-        frames[dir].push(enemy.canvas);
+      if (ENEMIES.has(job)) {
+        frames[dir].push(enemySprite(job, dir, f).canvas);
         continue;
       }
       const c = document.createElement('canvas');
