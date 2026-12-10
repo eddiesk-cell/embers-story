@@ -38,14 +38,15 @@ export async function create(ctx) {
   const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
   cam.position.set(0, 0, 3);
 
-  let pressed = false;
+  let pressed = false, elapsed = 0;
 
   window.__ember.ready = true;
 
   return {
     scene, camera: cam,
     update(dt) {
-      if (!pressed && dt >= 3) {
+      elapsed += dt;
+      if (!pressed && elapsed >= 3) {
         pressed = true;
         menu.key('confirm'); // Attack
         menu.key('confirm'); // target
