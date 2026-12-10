@@ -168,52 +168,22 @@ function houseTexture(mapId, x, z) {
   const c = document.createElement('canvas');
   c.width = 32; c.height = 32;
   const g = c.getContext('2d');
-  const r = rng(hashStr(`${mapId}:${x}:${z}`));
-  const useBlue = r.next() < 0.5;
-  const roofCol = useBlue ? PALETTE.blue : PALETTE.red;
-  const roofLite = useBlue ? PALETTE['blue-light'] : PALETTE['red-light'];
+  // Wall front: same base as wallTexture (paper + wood posts)
   g.fillStyle = PALETTE.paper;
-  g.fillRect(0, 16, 32, 16);
+  g.fillRect(0, 0, 32, 32);
   g.fillStyle = PALETTE['wood-dark'];
-  g.fillRect(8, 16, 1, 16); g.fillRect(23, 16, 1, 16);
-  g.fillRect(0, 22, 32, 1);
-  // Sloped roof: triangle from top center down to sides
-  g.fillStyle = roofCol;
-  for (let row = 0; row < 12; row++) {
-    const y = 15 - row;
-    const halfWidth = Math.floor((11 - row) * 32 / 24);
-    g.fillRect(16 - halfWidth, y, halfWidth * 2, 1);
-  }
-  // Roof tile rows: horizontal bands of scallop tiles
-  for (let row = 0; row < 12; row += 3) {
-    const y = 15 - row;
-    const halfWidth = Math.floor((11 - row) * 32 / 24);
-    const left = 16 - halfWidth;
-    for (let sx = left; sx < left + halfWidth * 2; sx += 4) {
-      g.fillStyle = roofCol;
-      g.fillRect(sx, y, 2, 2);
-      g.fillStyle = roofLite;
-      px(g, roofLite, sx + 1, y + 1);
-      g.fillStyle = roofCol;
-    }
-  }
-  // Ridge highlight at top
-  g.fillStyle = roofLite;
-  g.globalAlpha = 0.6;
-  g.fillRect(14, 3, 4, 1);
-  g.globalAlpha = 1;
+  g.fillRect(8, 0, 1, 32); g.fillRect(23, 0, 1, 32);
+  g.fillRect(0, 16, 32, 1);
+  // Door (centered, lower half)
   g.fillStyle = PALETTE['wood-dark'];
-  g.fillRect(13, 24, 6, 8);
-  px(g, PALETTE.gold, 18, 28);
+  g.fillRect(13, 20, 6, 12);
+  px(g, PALETTE.gold, 18, 26);
+  // Window (one, upper area)
   g.fillStyle = '#1e3a52';
-  g.fillRect(5, 24, 6, 6);
+  g.fillRect(5, 4, 6, 6);
   g.fillStyle = PALETTE['gold-light'];
-  g.fillRect(7, 24, 1, 6);
-  g.fillRect(5, 26, 6, 1);
-  g.fillStyle = PALETTE.ink;
-  g.globalAlpha = 0.25;
-  g.fillRect(0, 16, 32, 2);
-  g.globalAlpha = 1;
+  g.fillRect(7, 4, 1, 6);
+  g.fillRect(5, 7, 6, 1);
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;
