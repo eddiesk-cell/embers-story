@@ -1,6 +1,6 @@
 export const POOLS = {
   // STORY.md "Name pools" — 24 given names, verbatim.
-  given: ['Aldric', 'Bran', 'Cael', 'Doria', 'Edda', 'Fjorn', 'Greta', 'Halvar', 'Ingrid',
+  given: ['Aldric', 'Bran', 'Corwin', 'Doria', 'Edda', 'Fjorn', 'Greta', 'Halvar', 'Ingrid',
     'Jory', 'Kira', 'Leofric', 'Maren', 'Niall', 'Orla', 'Petyr', 'Quill', 'Rowan', 'Sigrid',
     'Torval', 'Una', 'Varik', 'Wenda', 'Yorn'],
   // STORY.md — surnames drawn from the town or region ("of Ashvale", "Redwells", "River-town").

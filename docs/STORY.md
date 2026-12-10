@@ -131,7 +131,7 @@ head; only eyes, brows and mouth change. Keep 1-pixel outlines; no anti-aliasing
 For tavern recruits (randomly generated named units). 24 given names, mixed genders, same world
 style. Surnames are drawn from the town or region (e.g. "of Ashvale", "Redwells", "River-town").
 
-- Aldric, Bran, Cael, Doria, Edda, Fjorn, Greta, Halvar, Ingrid, Jory, Kira, Leofric
+- Aldric, Bran, Corwin, Doria, Edda, Fjorn, Greta, Halvar, Ingrid, Jory, Kira, Leofric
 - Maren, Niall, Orla, Petyr, Quill, Rowan, Sigrid, Torval, Una, Varik, Wenda, Yorn
 
 ## Scenes

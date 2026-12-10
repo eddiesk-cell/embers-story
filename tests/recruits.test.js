@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const { POOLS, recruit } = await import('../src/data/recruits.js');
 
 // STORY.md "Name pools" section, verbatim: 24 given names, mixed genders.
-const GIVEN = ['Aldric', 'Bran', 'Cael', 'Doria', 'Edda', 'Fjorn', 'Greta', 'Halvar',
+const GIVEN = ['Aldric', 'Bran', 'Corwin', 'Doria', 'Edda', 'Fjorn', 'Greta', 'Halvar',
   'Ingrid', 'Jory', 'Kira', 'Leofric', 'Maren', 'Niall', 'Orla', 'Petyr', 'Quill',
   'Rowan', 'Sigrid', 'Torval', 'Una', 'Varik', 'Wenda', 'Yorn'];
 
