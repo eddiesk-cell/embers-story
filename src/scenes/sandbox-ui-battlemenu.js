@@ -28,14 +28,19 @@ export async function create(ctx) {
   const seryn = fromMember(state.party[0], 3, 3);
   seryn.mp = 8;
   const enemy = fromEnemy('compact-soldier', 1, 5, 3);
+  enemy.id = 'compact-soldier-0';
   const b = { units: [seryn, enemy] };
 
-  menu.show(b, seryn);
+  const p = menu.show(b, seryn);
   menu.key('down');   // Move -> Act
   menu.key('confirm'); // open Act
 
   const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
   cam.position.set(0, 0, 3);
+
+  menu.key('confirm'); // Attack
+  menu.key('confirm'); // first target
+  p.then((a) => { window.__ember.action = { kind: a.kind, target: a.target && a.target.id }; });
 
   window.__ember.ready = true;
 

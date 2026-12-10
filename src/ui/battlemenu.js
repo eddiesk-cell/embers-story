@@ -145,7 +145,7 @@ export function createBattleMenu(layer) {
     }
     if (mode === 'move' && e.tile) { done({ kind: 'move', to: e.tile }); return; }
     if (mode === 'target') {
-      const action = pending();
+      const action = pending;
       action.target = targets()[cursor];
       done(action);
     }
