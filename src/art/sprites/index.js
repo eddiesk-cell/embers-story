@@ -53,7 +53,7 @@ export function unitSprite(job, equip = {}) {
       const g = c.getContext('2d');
       const layers = [bodyPart(job, dir, f), clothesPart('armor', job, dir, f), clothesPart('helm', job, dir, f), weaponPart(DEFAULT[job] ?? 'sword', dir, f)];
       // Back view: weapon under the body. Front: weapon on top.
-      if (dir === 'back') layers.reverse();
+      if (dir === 'back') layers.unshift(layers.pop());
       for (const layer of layers) {
         const t = document.createElement('canvas');
         t.width = W;
