@@ -28,12 +28,12 @@ const JOB_RAD_VT = {
 // [mp, charge, rngMin, rngMax, rad, power, element, status, statusDur, vt, cr].
 const ENEMY_ABILITIES = {
   'Tongue Lash': [0, 0, 1, 2, 0, 90, 'Neutral', null, null, 0, null],
-  'Mend': [6, 0, 1, 5, 0, 110, 'Holy', null, null, 3, null],
+  'Mend': [6, 0, 1, 5, 0, 100, 'Holy', null, null, 3, null],
   'Ember Bolt': [5, 0, 1, 5, 0, 90, 'Fire', null, null, 2, null],
   'Shield Bash': [0, 0, 1, 1, 0, 110, 'Neutral', 'Slow', 2, 1, null],
   'Chill Touch': [0, 0, 1, 1, 0, 100, 'Ice', 'Slow', 2, 0, null],
   'Ground Slam': [0, 0, 1, 1, 1, 120, 'Neutral', null, null, 0, null],
-  Emberflare: [11, 0, 1, 5, 1, 130, 'Fire', 'Burn', 3, 2, null],
+  Emberflare: [11, 0, 1, 5, 1, 130, 'Fire', 'Burn', 2, 2, null],
   Emberfall: [26, 60, 0, 7, 3, 180, 'Fire', 'Burn', 4, 4, 1.5],
   "Hearthkeeper's Wrath": [30, 80, 0, 8, 3, 220, 'Fire', 'Burn', 5, 0, null],
 };
@@ -73,23 +73,21 @@ export function ability(nameOrId) {
   }
   const [rad, vt, cr] = JOB_RAD_VT[src.name] || [0, 0, null];
   const [status, statusDuration] = statusSplit(src.status);
-  const isEnemy = src.job === 'Enemy';
-  const e = ENEMY_ABILITIES[src.name];
   const a = {
     id: src.id || src.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     name: src.name,
-    mp: e ? e[0] : src.mp || 0,
-    charge: e ? e[1] : src.charge || 0,
-    rngMin: e ? e[2] : src.rng ? src.rng.min : 0,
-    rngMax: e ? e[3] : src.rng ? src.rng.max : 0,
-    rad: e ? e[4] : rad, vt: e ? e[9] : vt, cr: e ? e[10] : cr || undefined,
-    power: e ? e[5] : src.power || 0,
-    element: e ? e[6] : src.element || null,
-    status: e ? e[7] : status, statusDuration: e ? e[8] : statusDuration,
+    mp: src.mp || 0,
+    charge: src.charge || 0,
+    rngMin: src.rng ? src.rng.min : 0,
+    rngMax: src.rng ? src.rng.max : 0,
+    rad, vt, cr: cr || undefined,
+    power: src.power || 0,
+    element: src.element || null,
+    status, statusDuration,
     kn: src.kn || 0,
   };
   if (HEALS.has(src.name)) a.heal = true;
-  a.stat = isEnemy ? ((e ? e[6] : src.element) === 'Neutral' ? 'pa' : 'ma') : PA_JOBS.has(src.job) ? 'pa' : 'ma';
+  a.stat = PA_JOBS.has(src.job) ? 'pa' : 'ma';
   a.target = a.heal || ALLY_BUFFS.has(src.name) ? 'ally' : (a.rad > 0 ? 'any' : 'enemy');
   return a;
 }
@@ -139,6 +137,21 @@ export function fromEnemy(id, level, x, y) {
   const listedLv = src.lv[0];
   const s = (v) => Math.round(v * (1 + 0.08 * (level - listedLv)));
   const ai = src.ai.split(':')[0];
+  const enemyAbility = (name) => {
+    const e = ENEMY_ABILITIES[name];
+    if (e) {
+      const a = {
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name,
+        mp: e[0], charge: e[1], rngMin: e[2], rngMax: e[3], rad: e[4], vt: e[9], cr: e[10],
+        power: e[5], element: e[6], status: e[7], statusDuration: e[8], kn: 0,
+      };
+      if (name === 'Mend') { a.heal = true; a.target = 'ally'; }
+      a.stat = e[6] === 'Neutral' ? 'pa' : 'ma';
+      a.target = a.target ?? (e[4] > 0 ? 'any' : 'enemy');
+      return a;
+    }
+    return ability(name);
+  };
   const el = src.el;
   const u = {
     id: src.id,
@@ -163,7 +176,7 @@ export function fromEnemy(id, level, x, y) {
     rngMax: src.rng.max,
     resists: el.startsWith('Resist') ? [el.split(' ')[1]] : [],
     weak: el.startsWith('Weak') ? [el.split(' ')[1]] : [],
-    abilities: (src.abilities || []).map((n) => ability(n)).filter(Boolean),
+    abilities: (src.abilities || []).map(enemyAbility).filter(Boolean),
     ai,
     ct: 0,
     statuses: [],
