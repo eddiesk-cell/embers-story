@@ -8,7 +8,7 @@ import { drawText, measure } from '../art/font.js';
 import { PALETTE } from '../art/palette.js';
 import { frame } from '../ui/frames.js';
 import { openMenu } from '../ui/menus/index.js';
-import { getState } from '../core/state.js';
+import { getState, starterAbilities } from '../core/state.js';
 import { save } from '../core/save.js';
 import { emit } from '../core/events.js';
 import { playTrack } from '../audio/tracks/index.js';
@@ -262,6 +262,7 @@ export async function create(ctx) {
         state.flags[`tavern${offer.battle}_${offer.index}`] = true;
 
         const proto = state.party[0];
+        const learned = starterAbilities(offer.job);
         state.party.push({
           ...proto,
           id: offer.name.toLowerCase().replace(/\s+/g, '-'),
@@ -271,7 +272,7 @@ export async function create(ctx) {
           hp: proto.hp,
           mp: proto.mp,
           jp: { ashblade: 0, longshot: 0, hearthkeeper: 0, emberwright: 0, silkcut: 0 },
-          abilities: { learned: [], equipped: { actives: [], reaction: null, support: null } },
+          abilities: { learned, equipped: { actives: [], reaction: null, support: null } },
           equipment: { weapon: null, armor: null, helm: null, accessory: null },
           lost: false,
           recruit: true,

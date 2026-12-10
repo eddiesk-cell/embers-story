@@ -38,6 +38,8 @@ const ROWS = [
   ['Hearthkeeper', 'Quiet Hands', 'Support', 200, 0, 0, '0', null, null, null, 0],
 
   ['Emberwright', 'Ember Bolt', 'Active', 80, 5, 0, '1–5', 160, 'Fire', null, 0],
+  // GDD §4 line 176: Mother Heslop's charged spell, for tutorial step T7.
+  ['Emberwright', 'Hearth Flare', 'Active', 0, 4, 30, '1–5', 100, 'Fire', null, 0],
   ['Emberwright', 'Emberflare', 'Active', 200, 11, 0, '1–5', 105, 'Fire', 'Burn 3', 0],
   ['Emberwright', 'Cinder Wall', 'Active', 250, 13, 30, '1–6', 60, 'Fire', null, 0],
   ['Emberwright', 'Frost Lance', 'Active', 250, 12, 0, '1–5', 100, 'Ice', 'Slow 2', 0],

@@ -7,7 +7,7 @@ import { battleCamera } from '../render/camera.js';
 import { createPostfx } from '../render/postfx.js';
 import { playDialogue } from '../ui/dialogbox.js';
 import { playTrack } from '../audio/tracks/index.js';
-import { getState } from '../core/state.js';
+import { getState, starterAbilities } from '../core/state.js';
 import { save } from '../core/save.js';
 import { emit } from '../core/events.js';
 import { nextScene } from '../core/flow.js';
@@ -82,12 +82,13 @@ export async function create(ctx) {
         if (state.party.some((u) => u.id === a.id)) continue;
         const base = JOBS[JOB_BY_ID[a.job] || a.job]?.base || {};
         const proto = state.party[0];
+        const learned = starterAbilities(a.job);
         state.party.push({
           ...proto,
           id: a.id, name: a.name, job: a.job, level: avg,
           hp: base.HP ?? proto.hp, mp: base.MP ?? proto.mp,
           jp: { ashblade: 0, longshot: 0, hearthkeeper: 0, emberwright: 0, silkcut: 0 },
-          abilities: { learned: [], equipped: { actives: [], reaction: null, support: null } },
+          abilities: { learned, equipped: { actives: [], reaction: null, support: null } },
           equipment: { weapon: null, armor: null, helm: null, accessory: null },
           lost: false, recruit: false,
         });
