@@ -17,7 +17,6 @@ export function noteToFreq(name) {
 export function createSequencer(synth) {
   let timer = null;
   let events = [];
-  let trackLen = 0;
 
   function stop() {
     if (timer !== null) { clearInterval(timer); timer = null; }
@@ -48,13 +47,13 @@ export function createSequencer(synth) {
         if (!patch) continue;
 
         if (part.steps) {
-          for (const bar of part.steps) {
+          part.steps.forEach((bar, b) => {
             for (let i = 0; i < bar.length && i < 16; i++) {
               if (bar[i] === 'x') {
-                events.push({ patch, freq: noteToFreq('C4'), offset: i * beatSec / 4, dur: beatSec / 4 });
+                events.push({ patch, freq: noteToFreq('C4'), offset: b * 4 * beatSec + i * beatSec / 4, dur: beatSec / 4 });
               }
             }
-          }
+          });
         } else if (part.bars) {
           let barOffset = 0;
           for (const bar of part.bars) {
@@ -75,7 +74,11 @@ export function createSequencer(synth) {
       }
     }
 
-    trackLen = events.length ? Math.max(...events.map(e => e.offset + e.dur)) : 0;
+    events.sort((a, b) => a.offset - b.offset);
+
+    const loopLen = track.parts 
+      ? Math.max(...track.parts.map(p => (p.bars || p.steps).length)) * 4 * beatSec
+      : (events.length ? Math.max(...events.map(e => e.offset + e.dur)) : 0);
 
     const LOOKAHEAD = 1.0;
     let scheduled = 0;
@@ -91,13 +94,10 @@ export function createSequencer(synth) {
         scheduled++;
       }
 
-      if (track.loop && trackLen > 0 && now >= startTime + trackLen) {
-        for (const e of events) e.offset += trackLen;
-        trackLen += trackLen;
+      if (scheduled === events.length) {
+        if (!track.loop) { clearInterval(timer); timer = null; return; }
+        for (const e of events) e.offset += loopLen;
         scheduled = 0;
-      } else if (!track.loop && scheduled === events.length) {
-        clearInterval(timer);
-        timer = null;
       }
     }, 25);
   }
