@@ -366,8 +366,7 @@ export function create(ctx) {
       const m = measure(node.label);
       drawText(g, node.label, x - m.w / 2, y + r + 8, {
         colour: PALETTE.ink,
-        scale: 2,
-        shadow: true
+        scale: 2
       });
     }
     
