@@ -1,32 +1,29 @@
-// m-ui-menus-jobs — sandbox: shows jobs.js output alone, big and lit (GDD §4/§9, ART §9).
+// m-ui-menus-jobs — sandbox: shows jobs.js MenuHandle output, big and lit (GDD §4/§9, ART §9).
 
 import { PALETTE } from '../art/palette.js';
-import { renderJobMenu } from '../ui/menus/jobs.js';
-import { getState } from '../core/state.js';
+import { open } from '../ui/menus/jobs.js';
 
-const DISPLAY = 0.14;
+const DISPLAY = 0.25;
 
 export async function create(ctx) {
-  const { THREE: T } = ctx;
-  const scene = new T.Scene();
-  scene.background = new T.Color(PALETTE.slate);
+  const { THREE } = ctx;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(PALETTE.slate);
   const disposables = [];
 
-  const unit = getState().party[0];
-  const { tex, w, h } = renderJobMenu(T, unit);
-  const dispW = w * DISPLAY;
-  const dispH = h * DISPLAY;
+  const menu = open({ THREE, scene });
+  disposables.push(menu);
 
-  const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, side: T.DoubleSide, depthTest: false });
-  const geo = new T.PlaneGeometry(dispW, dispH);
-  const mesh = new T.Mesh(geo, mat);
-  mesh.position.set(0, 0, 0);
-  scene.add(mesh);
-  disposables.push(mat, tex, geo);
+  // key('down') moves cursor to Longshot, key('confirm') switches Seryn to Longshot.
+  menu.key('down');
+  menu.key('confirm');
+
+  const dispW = menu.mesh.geometry.parameters.width;
+  const dispH = menu.mesh.geometry.parameters.height;
 
   const aspect = window.innerWidth / window.innerHeight;
   const viewSize = Math.max(dispH * 2, 8);
-  const cam = new T.OrthographicCamera(
+  const cam = new THREE.OrthographicCamera(
     -viewSize * aspect, viewSize * aspect,
     viewSize, -viewSize,
     0.1, 100
