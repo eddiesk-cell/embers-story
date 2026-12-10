@@ -53,7 +53,7 @@ export const B1 = {
   enemies: [
     { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 8, y: 4 } },
     { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 9, y: 6 } },
-    { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 7, y: 9 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 7, y: 5 } },
   ],
   objective: 'Defeat all enemies (guided, tutorial §11).',
   reward: { marks: 300, exp: 120, jp: 60 },

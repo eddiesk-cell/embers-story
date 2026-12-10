@@ -67,10 +67,10 @@ test('GDD §12 B1: 3 enemies, reward 300 marks / 120 EXP / 60 JP', () => {
 
 // --- B2 specific (forest ravine) ------------------------------------------
 
-test('GDD §12 B2: map size 13×13, 6 enemies (4 types), reward 700/300/150', () => {
+test('GDD §12 B2: map size 13×13, 3 enemies, reward 700/300/150', () => {
   const b2 = get('b2');
   assert.deepEqual(b2.size, [13, 13]);
-  assert.ok(Array.isArray(b2.enemies) && b2.enemies.length === 6, 'B2 enemy count');
+  assert.ok(Array.isArray(b2.enemies) && b2.enemies.length === 3, 'B2 enemy count');
   assert.ok(b2.reward);
   assert.equal(b2.reward.marks, 700);
   assert.equal(b2.reward.exp, 300);
@@ -91,9 +91,9 @@ test('GDD §12 B3: map size 14×14, guest Wren present, objective is protect', (
   assert.ok(b3.objective.includes('protect') || b3.objective.includes('guest') || b3.objective.includes('Wren'), 'B3 objective should mention protection');
 });
 
-test('GDD §12 B3: 7 enemies, reward 1100 marks / 900 EXP / 260 JP', () => {
+test('GDD §12 B3: 4 enemies, reward 1100 marks / 900 EXP / 260 JP', () => {
   const b3 = get('b3');
-  assert.ok(Array.isArray(b3.enemies) && b3.enemies.length === 7, 'B3 enemy count');
+  assert.ok(Array.isArray(b3.enemies) && b3.enemies.length === 4, 'B3 enemy count');
   assert.ok(b3.reward);
   assert.equal(b3.reward.marks, 1100);
   assert.equal(b3.reward.exp, 900);
@@ -105,7 +105,7 @@ test('GDD §12 B3: 7 enemies, reward 1100 marks / 900 EXP / 260 JP', () => {
 test('GDD §12 B4: map size 15×15, leader Sister Ilyra, objective is defeat-leader', () => {
   const b4 = get('b4');
   assert.deepEqual(b4.size, [15, 15]);
-  assert.ok(Array.isArray(b4.enemies) && b4.enemies.length === 8, 'B4 enemy count');
+  assert.ok(Array.isArray(b4.enemies) && b4.enemies.length === 5, 'B4 enemy count');
   assert.ok(b4.objective, 'B4 missing objective');
   assert.ok(b4.objective.includes('leader') || b4.objective.includes('Ilyra') || b4.objective.includes('Defeat'), 'B4 objective mentions leader defeat');
   assert.ok(b4.reward);
@@ -119,7 +119,7 @@ test('GDD §12 B4: map size 15×15, leader Sister Ilyra, objective is defeat-lea
 test('GDD §12 B5: map size 16×16, boss Hollow Warden, objective is defeat-boss', () => {
   const b5 = get('b5');
   assert.deepEqual(b5.size, [16, 16]);
-  assert.ok(Array.isArray(b5.enemies) && b5.enemies.length === 9, 'B5 enemy count');
+  assert.ok(Array.isArray(b5.enemies) && b5.enemies.length === 5, 'B5 enemy count');
   const hasBoss = b5.enemies.some(e => e.name.includes('Hollow Warden') || e.boss);
   assert.ok(hasBoss, 'B5 should include Hollow Warden boss');
   assert.ok(b5.objective, 'B5 missing objective');

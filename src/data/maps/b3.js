@@ -68,13 +68,10 @@ export const B3 = {
     { x: 1, y: 6 }, { x: 1, y: 8 }, { x: 1, y: 9 },
   ],
   enemies: [
-    { id: 'compact-soldier', name: 'Compact Soldier', lv: 4, n: 1, start: { x: 10, y: 3 } },
-    { id: 'compact-soldier', name: 'Compact Soldier', lv: 4, n: 1, start: { x: 11, y: 7 } },
-    { id: 'compact-soldier', name: 'Compact Soldier', lv: 4, n: 1, start: { x: 10, y: 11 } },
-    { id: 'compact-crossbow', name: 'Compact Crossbow', lv: 4, n: 1, start: { x: 12, y: 4 } },
-    { id: 'compact-crossbow', name: 'Compact Crossbow', lv: 4, n: 1, start: { x: 12, y: 10 } },
-    { id: 'cinder-knight', name: 'Cinder Knight', lv: 5, n: 1, start: { x: 11, y: 8 } },
-    { id: 'compact-war-priest', name: 'Compact War-priest', lv: 4, n: 1, start: { x: 12, y: 8 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 2, n: 1, start: { x: 10, y: 3 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 2, n: 1, start: { x: 11, y: 7 } },
+    { id: 'compact-crossbow', name: 'Compact Crossbow', lv: 2, n: 1, start: { x: 12, y: 4 } },
+    { id: 'compact-crossbow', name: 'Compact Crossbow', lv: 2, n: 1, start: { x: 12, y: 10 } },
   ],
   objective: 'Protect the guest (Wren) — lose if the guest is KO\'d. Defeat all enemies to win. '
     + 'Wren may move 3 tiles per turn toward the east-bank exit at 13,7; reaching it wins '
