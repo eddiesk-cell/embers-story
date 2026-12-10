@@ -37,7 +37,8 @@ export function learn(unit, abilityId) {
 }
 
 export function switchJob(unit, jobId) {
-  const job = JOBS[jobId];
+  const job = JOBS[String(jobId).charAt(0).toUpperCase() + String(jobId).slice(1)]
+    ?? JOBS[jobId];
   if (!job) return false;
   const g = unit.level - 1;
   STAT_KEYS.forEach((k, i) => {
