@@ -116,7 +116,7 @@ export function lightRig(scene, mapId) {
   for (let i = 0; i < points.length; i++) {
     const color = isB4 ? '#ffa02e' : isB5 ? '#ffa02e' : '#ffd766';
     const range = isB4 ? 5 : isB5 ? 7 : 6;
-    const intensity = isB4 ? 30 : isB5 ? 20 : 25; // p5-light2: b5 lava points lowered 50→20 to stop blow-out
+    const intensity = isB4 ? 30 : isB5 ? 12 : 25; // p5-light2: b5 lava points lowered 50→12 to stop blow-out
     const flicker = isB4 ? 0.15 : 0;
 
     const light = new THREE.PointLight(color, intensity, range, 2);

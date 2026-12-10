@@ -14,7 +14,7 @@ const MAPS = {
   b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.25, exposure: 1.0 },
   b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45, exposure: 1.0 },
   b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255, exposure: 1.0 },
-  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1, exposure: 1.0 },
+  b5: { fog: 0.018, bloom: 0.4, vignette: 0.4, gradeStrength: 0.55, shimmer: 1, exposure: 1.0 }, // p5-light2: bloom 0.8→0.4 to stop lava blow-out
   town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.25, exposure: 1.0 },
   world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.35, sepia: 1, exposure: 1.0 },
   title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.35, exposure: 1.0 },
