@@ -425,4 +425,4 @@ export function create(ctx) {
       window.removeEventListener('keydown', keyHandler);
     }
   };
-}
+}// p5-worldmap touch
