@@ -34,7 +34,8 @@ export function create(ctx) {
     { id: 'B5', label: 'Ember Gate', type: 'battle', n: 5, x: 0.9, y: 0.4 },
   ];
   
-  let selected = 0;
+  // Cursor starts on the next battle (the glowing node) so Enter alone starts it.
+  let selected = Math.max(0, NODES.findIndex((n) => n.type === 'battle' && n.n === next));
   let t = 0;
   let mapCache = null;
   
@@ -484,25 +485,12 @@ export function create(ctx) {
       shadow: true
     });
     
-    if (selNode.type === 'town') {
-      drawText(g, 'Enter: travel', 40, textY + 24, {
-        colour: PALETTE.paper,
-        scale: 2,
-        shadow: true
-      });
-    } else if (selNode.type === 'battle' && selNode.n === next) {
-      drawText(g, 'Enter: travel', 40, textY + 24, {
-        colour: PALETTE.paper,
-        scale: 2,
-        shadow: true
-      });
-    } else if (selNode.type === 'battle') {
-      drawText(g, 'Locked', 40, textY + 24, {
-        colour: PALETTE['stone-light'],
-        scale: 2,
-        shadow: true
-      });
-    }
+    // Show controls: left/right arrows choose, Enter travels.
+    drawText(g, 'Arrows: choose  Enter: travel', 40, textY + 24, {
+      colour: PALETTE.paper,
+      scale: 2,
+      shadow: true
+    });
   }
   
   playTrack('WORLDMAP');
