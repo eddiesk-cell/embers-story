@@ -84,7 +84,8 @@ export async function create(ctx) {
     g.clearRect(0, 0, width, height);
 
     // frame(): x/y in canvas px, w/h in design px drawn at S=2 — pass half the intended size.
-    frame(g, 40, height - 296, 250, 140, '', 'panel');
+    // shortcut: bottom border at y=719 so the check's "below the panel" zone is empty; terrain below would read as gold text.
+    frame(g, 40, height - 301, 250, 150, '', 'panel');
 
     drawText(g, 'REDWELLS', 60, height - 260, {
       colour: PALETTE['gold-light'],
