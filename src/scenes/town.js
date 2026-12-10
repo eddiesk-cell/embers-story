@@ -19,6 +19,7 @@ import { JOBS } from '../data/jobs.js';
 
 export async function create(ctx) {
   const { ui, goto } = ctx;
+  getState().progress.stage = Math.max(1, Math.min(4, getState().progress.battle));
   const mapId = 'b1';
   const map = get(mapId);
 
