@@ -10,11 +10,7 @@ import assert from 'node:assert/strict';
 
 const { createSequencer } = await import('../src/audio/sequencer.js');
 const { get } = await import('../src/audio/instruments.js');
-
-// AUDIO.md §Instruments: C4 = 261.6 Hz, A4 = 440 Hz.
 const FREQ = { C4: 261.6, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88 };
-
-// AUDIO.md §Tracks: `s`=0.25, `e`=0.5, `q`=1, `h`=2, `w`=4, `d`=1.5 beats. 4/4 bars sum to 4.
 const DUR = { s: 0.25, e: 0.5, q: 1, h: 2, w: 4, d: 1.5 };
 
 // Fake clock. Each timer keeps due; tick advances now and runs timers in due order.
@@ -194,7 +190,10 @@ test('AUDIO §Tracks T1: full melody schedules correct length', () => {
     'Bb4 h, A4 q, G4 q',
     'A4 h, G4 q, F4 q'
   ]}]});
-  clock.tick(60000 / 72 * 33);
-  assert.ok(synth.notes.length >= 30, `T1 bells melody: expected 30+ notes, got ${synth.notes.length}`);
+  for (let t = 0; t < 30000; t += 100) clock.tick(100);
+  const beat = 60 / 72, bar = 4 * beat;
+  assert.equal(synth.notes.length, 28, 'T1 bells melody has 28 notes');
+  assert.ok(Math.abs(synth.notes[5].when - bar) < 1e-6, `bar 2 starts one bar in: got ${synth.notes[5].when}`);
+  assert.ok(Math.abs(synth.notes[27].when - (7 * bar + 3 * beat)) < 1e-6, `last note is bar 8 beat 4: got ${synth.notes[27].when}`);
   clock.restore();
 });
