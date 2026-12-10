@@ -8,9 +8,9 @@ import { get } from '../data/maps/index.js';
 const RIGS = {
   b1: { sun: [-0.5, 0.6, 0.4], color: '#ffd0a0', intensity: 2.6, hemi: ['#9ab8e8', '#6a5038', 0.9], points: [] },
   b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 3.0, hemi: ['#cfe0e8', '#3a4a34', 0.9], points: [] }, // p5-light2: lifted to fix crushed blacks
-  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 4.0, hemi: ['#8a7aa0', '#4a3a3a', 1.8], points: [] }, // p5-light2: lifted for dusk readability
-  b4: { sun: [-0.3, 0.8, 0.3], color: '#7a8acc', intensity: 2.5, hemi: ['#6a7a9c', '#3a3444', 1.8], points: [] }, // p5-light2: night stays night, lifted for tile-edge readability
-  b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 1.0, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 0.45], points: [] },
+  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 5.2, hemi: ['#9a8ab0', '#6a5454', 2.6], points: [] }, // p5-night-light: dusk orange, lifted to 55% of b1
+  b4: { sun: [-0.3, 0.8, 0.3], color: '#7a8acc', intensity: 3.6, hemi: ['#7a8aac', '#5a5064', 2.6], points: [] }, // p5-night-light: night blue, lifted for tile-edge readability
+  b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 2.2, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 1.2], points: [] }, // p5-night-light: lava red, lifted off black
   town: { sun: [-0.4, 0.7, 0.5], color: '#ffd8a0', intensity: 1.7, hemi: [PALETTE['hemi-town-sky'], PALETTE['ground-town'], 0.55], points: [
     { color: '#ffd766', range: 5, intensity: 25, pos: [-2, 2, 0] },
     { color: '#ffd766', range: 5, intensity: 25, pos: [2, 2, 0] },
@@ -116,7 +116,7 @@ export function lightRig(scene, mapId) {
   for (let i = 0; i < points.length; i++) {
     const color = isB4 ? '#ffa02e' : isB5 ? '#ffa02e' : '#ffd766';
     const range = isB4 ? 5 : isB5 ? 7 : 6;
-    const intensity = isB4 ? 30 : isB5 ? 12 : 25; // p5-light2: b5 lava points lowered 50→12 to stop blow-out
+    const intensity = isB4 ? 38 : isB5 ? 22 : 25; // p5-night-light: b4/b5 point lights lifted to keep the field off black
     const flicker = isB4 ? 0.15 : 0;
 
     const light = new THREE.PointLight(color, intensity, range, 2);
