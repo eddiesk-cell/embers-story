@@ -46,3 +46,35 @@ test('out-of-range command returns ok false and enemy hp unchanged', () => {
   assert.equal(r.ok, false, 'out of range returns ok false');
   assert.equal(far.hp, before, 'enemy hp unchanged');
 });
+
+const policy = (b) => {
+  const u = b.units.find(x => x.team === 'player' && x.hp > 0);
+  const enemies = b.units.filter(x => x.team === 'enemy' && x.hp > 0);
+  if (!enemies.length) return { kind: 'wait', facing: 'S' };
+  const nearest = enemies.reduce((a, e) => Math.abs(a.x - u.x) + Math.abs(a.y - u.y) <= Math.abs(e.x - u.x) + Math.abs(e.y - u.y) ? a : e);
+  const dist = Math.abs(nearest.x - u.x) + Math.abs(nearest.y - u.y);
+  if (dist <= 1 && dist >= 1) return { kind: 'attack', target: nearest };
+  const dx = Math.sign(nearest.x - u.x), dy = Math.sign(nearest.y - u.y);
+  if (dx !== 0 || dy !== 0) return { kind: 'move', to: { x: u.x + dx, y: u.y + dy } };
+  return { kind: 'wait', facing: 'S' };
+};
+
+test('victory on b2 when all enemies defeated', () => {
+  const b = startBattle('b2', party(), { seed: 2 });
+  b.phase = 'playing';
+  for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
+  for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
+    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+  }
+  assert.equal(b.phase, 'victory', 'battle reaches victory phase');
+});
+
+test('defeat on b2 when all players defeated', () => {
+  const b = startBattle('b2', party(), { seed: 3 });
+  b.phase = 'playing';
+  for (const u of b.units) if (u.team === 'player') u.hp = 1;
+  for (let i = 0; i < 3000 && b.phase !== 'defeat'; i++) {
+    if (b.waiting) command(b, { kind: 'wait', facing: 'S' }); else battleUpdate(b, 0.1);
+  }
+  assert.equal(b.phase, 'defeat', 'battle reaches defeat phase');
+});
