@@ -344,26 +344,37 @@ export function makeAnimator(rig, root) {
 
 export function makeFigure(root, animator) {
   let flashT = -1;
+  const savedMats = [];
+  const flash = () => {
+    flashT = 0;
+    savedMats.length = 0;
+    root.traverse((o) => {
+      if (o.isMesh && o.material.color) {
+        savedMats.push({ mesh: o, mat: o.material });
+        o.material = o.material.clone();
+        o.material.color.set('#ffffff');
+      }
+    });
+  };
+  const restore = () => {
+    savedMats.forEach(({ mesh, mat }) => { mesh.material = mat; });
+    savedMats.length = 0;
+  };
   return {
     group: root,
     play: animator.play,
     update: (dt) => {
       if (flashT >= 0) {
         flashT += dt;
-        if (flashT < 0.1) {
-          root.traverse((o) => { if (o.isMesh && o.material.color) o.material.color.set('#ffffff'); });
-        } else {
+        if (flashT >= 0.1) {
           flashT = -1;
-          root.traverse((o) => { if (o.isMesh && o.material.color && o.material._origColor) o.material.color.set(o.material._origColor); });
+          restore();
         }
       }
       animator.update(dt);
     },
     setFacing: animator.setFacing,
-    flash() {
-      flashT = 0;
-      root.traverse((o) => { if (o.isMesh && o.material.color && !o.material._origColor) o.material._origColor = o.material.color.getHex(); });
-    },
+    flash,
     dispose() { root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
   };
 }
