@@ -35,9 +35,21 @@ export function createTutorial(layer) {
     const g = dim.getContext('2d');
     g.fillStyle = 'rgba(22, 16, 28, 0.7)'; // PALETTE.black at 70%
     g.fillRect(0, 0, dim.width, dim.height);
-    // GDD §11: highlight the tile(s) the current step points at. The overlay itself
-    // has no map knowledge; it leaves the current step's tile untouched. The caller
-    // (battle scene) re-draws its own highlight on top.
+  }
+
+  // GDD §11: dims everything OUTSIDE the highlighted tile(s). rects is a list of
+  // screen-pixel {x, y, w, h} the battle scene passes in; each redraw fills the
+  // dim, clears every rect, then outlines each with 2 px gold.
+  function highlight(rects) {
+    if (!dim || !rects) return;
+    drawDim();
+    const g = dim.getContext('2d');
+    for (const r of rects) {
+      g.clearRect(r.x, r.y, r.w, r.h);
+      g.strokeStyle = PALETTE.gold;
+      g.lineWidth = 2;
+      g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+    }
   }
 
   function drawBox(step) {
@@ -109,5 +121,5 @@ export function createTutorial(layer) {
     dim = null; box = null; steps = []; index = -1;
   }
 
-  return { run, check, dispose };
+  return { run, check, highlight, dispose };
 }

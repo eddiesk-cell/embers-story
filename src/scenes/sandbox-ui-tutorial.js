@@ -23,6 +23,10 @@ export async function create(ctx) {
   tut.check('T1');
   tut.check('T2');
 
+  // GDD §11: dim everything outside the highlighted tile(s). Pass the tile the
+  // current step points at as a screen-pixel rect.
+  tut.highlight([{ x: window.innerWidth / 2 - 48, y: window.innerHeight / 2 - 24, w: 96, h: 48 }]);
+
   const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
   cam.position.set(0, 0, 3);
 
