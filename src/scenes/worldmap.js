@@ -454,8 +454,8 @@ export function create(ctx) {
       g.fill();
     }
     
-    // Bottom panel
-    frame(g, 20, h - 100, w - 40, 100, '', 'panel');
+    // Bottom panel (w and h are canvas pixels; frame helper expects design pixels at 2x scale)
+    frame(g, 20, h - 100, (w - 40) / 2, 50, '', 'panel');
     
     const textY = h - 80 + 20;
     drawText(g, selNode.label, 40, textY, {
