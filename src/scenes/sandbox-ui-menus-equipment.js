@@ -19,8 +19,10 @@ export async function create(ctx) {
   const menu = open({ THREE, scene });
   disposables.push(menu);
 
-  menu.key('confirm'); // confirm slot (weapon)
+  menu.key('confirm'); // open weapon slot panel
   menu.key('confirm'); // equip iron-sword to Seryn
+  menu.key('down');    // move cursor to armor slot
+  menu.key('confirm'); // open armor slot panel
 
   const dispW = menu.mesh.geometry.parameters.width;
   const dispH = menu.mesh.geometry.parameters.height;
