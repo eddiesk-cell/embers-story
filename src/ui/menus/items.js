@@ -6,16 +6,33 @@ import { ITEMS } from '../../data/items.js';
 import { getState } from '../../core/state.js';
 import { drawText } from '../../art/font.js';
 import { PALETTE } from '../../art/palette.js';
+import { JOBS } from '../../data/jobs.js';
 
 const S = 2;
-const DISPLAY = 0.09;
-const NAME_W = 40;
-const COL_W = 30;
+export const DISPLAY = 0.09;
+const NAME_W = 96;
+const COL_W = 72;
 const ROW_H = 12;
 const PAD = 8;
 const TITLE_H = 16;
 const HEADER_H = 10;
 const CURSOR_W = 16;
+const STAT_KEYS = ['PA', 'MA', 'PAD', 'MAD', 'HP', 'MP', 'Spd'];
+
+function jobName(job) {
+  const key = job.charAt(0).toUpperCase() + job.slice(1);
+  return JOBS[key] ? key : job;
+}
+
+function computeStats(unit) {
+  const job = jobName(unit.job).toLowerCase();
+  const g = unit.level - 1;
+  const base = JOBS[jobName(unit.job)].base;
+  const growths = JOBS[jobName(unit.job)].growths;
+  const stats = {};
+  STAT_KEYS.forEach((k, i) => { stats[k] = base[k] + growths[i] * g; });
+  return stats;
+}
 
 const consumables = ITEMS.filter(i => i.kind === 'consumable');
 
@@ -78,6 +95,7 @@ export function open(ctx) {
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthTest: false });
   const geo = new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY);
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.scale.setScalar(1 / DISPLAY);
   ctx.scene.add(mesh);
 
   function redraw() {
@@ -92,7 +110,6 @@ export function open(ctx) {
     } else if (name === 'down') {
       cursorIdx = Math.min(consumables.length - 1, cursorIdx + 1);
     } else if (name === 'confirm') {
-      // Consume selected item on first party member with inventory (stub — apply effect later)
       const item = consumables[cursorIdx];
       const target = state.party[0];
       if (item.heal) target.hp = Math.min(target.hp + item.heal, 999);
