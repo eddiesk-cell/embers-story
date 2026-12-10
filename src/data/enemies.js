@@ -5,7 +5,7 @@ const e = (id, name, type, lv, hp, mp, pa, ma, pad, mad, spd, move, jump, rng, e
 const R = (min, max) => ({ min, max });
 
 const BASE = [
-  e('compact-soldier', 'Compact Soldier', 'Human', [1, 4], 140, 0, 46, 0, 55, 24, 13, 5, 3, R(1, 1), 'Resist Fire', 'Aggressive: closes to the nearest unit and attacks; never retreats.'),
+  e('compact-soldier', 'Compact Soldier', 'Human', [1, 4], 70, 0, 34, 0, 40, 20, 13, 4, 3, R(1, 1), 'Resist Fire', 'Aggressive: closes to the nearest unit and attacks; never retreats.'),
 
   e('compact-crossbow', 'Compact Crossbow', 'Human', [2, 5], 110, 0, 40, 0, 40, 18, 15, 5, 3, R(2, 5), 'Resist Fire', 'Ranged kiter: stays 3+ tiles from the nearest unit; steps back if adjacent.'),
   e('emberwolf', 'Emberwolf', 'Creature', [3, 6], 62, 0, 58, 0, 34, 20, 18, 6, 4, R(1, 1), 'Weak Ice', 'Flanker: pathfinds to the tile behind its target and attacks the back.'),
@@ -23,7 +23,7 @@ const BASE = [
       phases: [
         { trigger: 'Start', speedBonus: 0 },
         { trigger: 'HP ≤ 60%', speedBonus: 6, note: 'Speed +6, gains Protect on itself, summon 2 Compact Soldiers at fixed tiles; Cinder Wall every 3rd turn.' },
-        { trigger: 'HP ≤ 25%', speedBonus: 6, note: 'Speed +6, immune to Burn, Emberfall every 2nd turn, aura: all units within 3 take 6 Fire damage per turn.' },
+        { trigger: 'HP ≤ 25%', speedBonus: 6, note: 'Speed +6, immune to Burn, Emberfall every 2nd turn, aura: all units within 3 take 3 Fire damage per turn.' },
       ],
     }),
 

@@ -13,8 +13,10 @@ const TILE = (terrain, h = 0, blocked = false) => ({ terrain, h, blocked });
 // Reviewer rule: render kind per ART §2 (terrain.js reads {size, heights, kinds}).
 const KIND = { road: 'dirt', stone: 'stone', hay: 'sand', shallowwater: 'water', deepwater: 'water', wood: 'dirt', bridge: 'dirt', rubble: 'stone', rock: 'stone', torch: 'stone', lava: 'lava', grass: 'grass', moss: 'moss', sand: 'sand' };
 
+// Grassy village outskirts (ART §palette row B1: grass + dirt road); the road is a
+// straight dirt path across the middle rows so it stays legible and walkable.
 const tiles = Array.from({ length: 12 }, (_, y) =>
-  Array.from({ length: 12 }, (_, x) => TILE('road', 0, false)));
+  Array.from({ length: 12 }, (_, x) => TILE(y >= 5 && y <= 6 ? 'road' : 'grass', 0, false)));
 
 // GDD §12 verbatim tiles: [x,y] pairs. tiles[y][x].
 for (let x = 4; x <= 6; x++) tiles[5][x] = TILE('stone', 2, false);
