@@ -11,8 +11,8 @@ import { JOBS } from '../../data/jobs.js';
 const S = 2;
 const DISPLAY = 0.09;
 const ROW_H = 16;
-const NAME_W = 56;
-const STAT_W = 24;
+const NAME_W = 80;
+const STAT_W = 72;
 const PAD = 8;
 const CURSOR_W = 16;
 const TITLE_H = 16;
@@ -53,7 +53,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
   
   const PANEL_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
   const LEFT_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
-  const RIGHT_W = panel ? CURSOR_W + PAD * 2 + NAME_W + STAT_W : 0;
+  const RIGHT_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
   const GAP = 16;
   const W = LEFT_W + GAP + RIGHT_W;
   const H = Math.max(TITLE_H + HEADER_H + PAD + ROW_H * 4 + PAD, TITLE_H + HEADER_H + PAD + ROW_H * 5 + PAD);
@@ -81,9 +81,9 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
     drawText(g, label, (CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
   }
 
+  frame(g, LEFT_W + GAP, 0, RIGHT_W, H, panel ? 'Choose' : '—', 'panel');
+  
   if (panel) {
-    frame(g, LEFT_W + GAP, 0, RIGHT_W, H, 'Choose', 'panel');
-    
     const items = ITEMS.filter(it => {
       if (it.kind !== panel) return false;
       if (!canEquip(it, member)) return false;
@@ -109,6 +109,8 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
         }
       }
     }
+  } else {
+    drawText(g, '—', (LEFT_W + GAP + CURSOR_W + PAD) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
   }
 
   return { canvas: c, w: c.width, h: c.height };
@@ -131,11 +133,9 @@ export function open(ctx) {
   ctx.scene.add(mesh);
 
   function redraw() {
-    const { canvas: c, w, h } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
+    const { canvas: c } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
     tex.image = c;
     tex.needsUpdate = true;
-    geo.parameters.width = w * DISPLAY;
-    geo.parameters.height = h * DISPLAY;
   }
 
   function key(name) {
