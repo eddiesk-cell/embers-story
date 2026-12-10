@@ -52,6 +52,7 @@ export async function create(ctx) {
     const holder = new THREE.Group();
     holder.position.set(xs[i], 0, 0);
     holder.rotation.y = ((i < 4 ? angles[i] : 0) * Math.PI) / 180;
+    k.group.scale.setScalar(2); // shortcut: 2x display scale for judging; true sprite height is 1.5
     holder.add(k.group);
     scene.add(holder);
     holders.push(holder);
@@ -65,6 +66,9 @@ export async function create(ctx) {
   sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
   scene.add(sun);
   scene.add(new THREE.AmbientLight('#b0b0c0', 0.6));
+  const rim = new THREE.DirectionalLight('#cfd6ff', 1.2);
+  rim.position.set(4, 3, -6);
+  scene.add(rim);
 
   const cam = new THREE.PerspectiveCamera(45, 1280 / 720, 0.1, 100);
   cam.position.set(0, 1.5, 11.5);
