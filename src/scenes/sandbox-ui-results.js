@@ -13,6 +13,8 @@ export async function create(ctx) {
   layer.style.position = 'absolute';
   layer.style.top = '0';
   layer.style.left = '0';
+  layer.style.width = '100%';
+  layer.style.height = '100%';
   document.body.appendChild(layer);
 
   const seryn = fromMember({ id: 'seryn', name: 'Seryn', job: 'ashblade', hp: 38, mp: 8, stats: { HP: 42, MP: 12 } }, 1, 6);
