@@ -153,6 +153,9 @@ export function playDialogue(scene, layer, onEnd) {
     if (idx >= lines.length) {
       ended = true;
       canvas.style.display = 'none';
+      const res = resolveChoice;
+      resolveChoice = null;
+      res?.(undefined);
       onEnd?.();
       return;
     }

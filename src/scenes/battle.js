@@ -258,6 +258,7 @@ export function create(ctx) {
     dialogueDispose = dlg.dispose;
     await dlg.play(lines);
     dlg.dispose();
+    dialogueDispose = null;
   }
 
   async function runTutorial() {
@@ -284,6 +285,7 @@ export function create(ctx) {
     dialogueDispose = dlg.dispose;
     await dlg.play(lines);
     dlg.dispose();
+    dialogueDispose = null;
   }
 
   function copyUnitStats() {
@@ -305,7 +307,6 @@ export function create(ctx) {
 
     playEndMusic();
     await runEndDialogue();
-    if (dialogueDispose) { dialogueDispose(); dialogueDispose = null; }
 
     if (autoplay) {
       window.__ember.battle.result = b.phase;
