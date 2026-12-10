@@ -115,18 +115,18 @@ export function buildTorso(clothHex, beltHex, tabardHex, capeHex) {
 export function buildHead(helmHex, faceHex) {
   const g = new THREE.Group();
   g.name = 'head';
-  const helm = part(cap(0.14, 0.2), helmHex);
+  const helm = part(cap(0.14, 0.08), helmHex);
   helm.position.y = 0.14;
-  const brim = part(cyl(0.15, 0.15, 0.04), helmHex, 0);
-  brim.position.y = 0.04;
-  const visor = part(box(0.12, 0.06, 0.03), P.ink, 0);
-  visor.position.set(0, 0.12, 0.12);
-  const face = part(box(0.18, 0.1, 0.05), faceHex || P.skin, 0);
-  face.position.set(0, 0.06, 0.12);
+  const brim = part(cyl(0.16, 0.16, 0.03), helmHex, 0);
+  brim.position.y = 0.06;
+  const visor = part(box(0.12, 0.05, 0.03), P.ink, 0);
+  visor.position.set(0, 0.1, 0.12);
+  const face = part(box(0.16, 0.12, 0.05), faceHex || P.skin, 0);
+  face.position.set(0, 0.05, 0.12);
   const eyeL = part(box(0.03, 0.03, 0.02), P.ink, 0);
-  eyeL.position.set(-0.05, 0.08, 0.145);
+  eyeL.position.set(-0.04, 0.08, 0.145);
   const eyeR = part(box(0.03, 0.03, 0.02), P.ink, 0);
-  eyeR.position.set(0.05, 0.08, 0.145);
+  eyeR.position.set(0.04, 0.08, 0.145);
   const neck = part(cyl(0.05, 0.05, 0.04), P.skinD, 0);
   neck.position.y = -0.02;
   g.add(helm, brim, visor, face, eyeL, eyeR, neck);
@@ -139,10 +139,10 @@ export function buildSword(gripHex, guardHex, bladeHex) {
   const grip = part(cap(0.02, 0.04), gripHex || P.ink, 0);
   const guard = part(cap(0.06, 0.015), guardHex || P.gold, 0);
   guard.rotation.x = Math.PI / 2;
-  const blade = part(box(0.06, 0.28, 0.014), bladeHex || P.steel);
-  blade.position.set(0, 0.16, 0);
-  const point = part(cone(0.03, 0.08), bladeHex || P.steel, 0);
-  point.position.set(0, 0.32, 0);
+  const blade = part(box(0.05, 0.45, 0.012), bladeHex || P.steel);
+  blade.position.set(0, 0.25, 0);
+  const point = part(cone(0.025, 0.1), bladeHex || P.steel, 0);
+  point.position.set(0, 0.5, 0);
   g.add(grip, guard, blade, point);
   return g;
 }
