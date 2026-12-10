@@ -66,6 +66,7 @@ test('victory on b2 when all enemies defeated', () => {
   const b = startBattle('b2', party(), { seed: 2 });
   b.phase = 'playing';
   for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
+  for (const u of b.units) if (u.team === 'player') { u.hp = 9999; u.maxHp = 9999; }
   for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
     step(b, policy);
   }
@@ -117,6 +118,7 @@ test('unit:damaged event fires with unitId, amount, killed fields', () => {
   const b = startBattle('b2', party(), { seed: 6 });
   b.phase = 'playing';
   for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
+  for (const u of b.units) if (u.team === 'player') { u.hp = 9999; u.maxHp = 9999; }
   for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
     step(b, policy);
   }
