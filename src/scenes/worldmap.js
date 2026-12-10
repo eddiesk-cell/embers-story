@@ -125,19 +125,41 @@ export function create(ctx) {
       mg.bezierCurveTo(w * 0.48 + 1, h * 0.3, w * 0.52 + 1, h * 0.6, w * 0.5 + 1, h * 0.8);
       mg.stroke();
       
-      // Plank bridge where road crosses river (between Forest Ravine and River Crossing)
-      const bridgeX = w * 0.525;
-      const bridgeY = h * 0.45;
+      // Plank bridge at the road-river crossing: intersect the road segment
+      // (B2->B3) with the same bezier the river is drawn from.
+      // shortcut: solves only the B2-B3 segment; other river crossings not drawn.
+      const b = [
+        [w * 0.5, 0], [w * 0.48, h * 0.3], [w * 0.52, h * 0.6], [w * 0.5, h * 0.85],
+      ];
+      const bx = (t) => {
+        const u = 1 - t;
+        return u * u * u * b[0][0] + 3 * u * u * t * b[1][0] + 3 * u * t * t * b[2][0] + t * t * t * b[3][0];
+      };
+      const by = (t) => {
+        const u = 1 - t;
+        return u * u * u * b[0][1] + 3 * u * u * t * b[1][1] + 3 * u * t * t * b[2][1] + t * t * t * b[3][1];
+      };
+      let bridgeT = 0.5;
+      for (let t = 0.5; t <= 0.6; t += 0.001) {
+        const x = bx(t), y = by(t);
+        const s = (x - w * 0.45) / (w * 0.15);
+        if (s >= 0 && s <= 1) {
+          const ry = h * 0.5 - h * 0.1 * s;
+          if (Math.abs(y - ry) < 0.5) { bridgeT = t; break; }
+        }
+      }
+      const bridgeX = bx(bridgeT);
+      const bridgeY = by(bridgeT);
       mg.save();
       mg.translate(bridgeX, bridgeY);
       mg.rotate(-0.15);
       mg.fillStyle = PALETTE['sand-dark'];
-      for (let i = -2; i <= 2; i++) {
+      for (let i = -4; i <= 4; i++) {
         mg.fillRect(i * 8 - 3, -8, 6, 16);
       }
       mg.strokeStyle = PALETTE.ink;
       mg.lineWidth = 1;
-      mg.strokeRect(-14, -10, 28, 20);
+      mg.strokeRect(-36, -10, 72, 20);
       mg.restore();
       
       // Forest clumps with pixel pines (triangles in two greens)
