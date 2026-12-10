@@ -69,6 +69,9 @@ export async function create(ctx) {
   const rim = new THREE.DirectionalLight('#cfd6ff', 1.2);
   rim.position.set(4, 3, -6);
   scene.add(rim);
+  const fill = new THREE.DirectionalLight('#fff4e0', 1.4);
+  fill.position.set(0, 2, 8);
+  scene.add(fill);
 
   const cam = new THREE.PerspectiveCamera(45, 1280 / 720, 0.1, 100);
   cam.position.set(0, 1.5, 11.5);
