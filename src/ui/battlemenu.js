@@ -150,7 +150,7 @@ export function createBattleMenu(layer) {
       if (e.text === 'Act') enter('act');
       else if (e.text === 'Status') enter('status');
       else if (e.text === 'Move') done({ kind: 'move' });
-      else if (e.text === 'Wait') done({ kind: 'wait', facing: DIRS[2] });
+      else if (e.text === 'Wait') { mode = 'wait'; redraw(); return; }
       return;
     }
     if (mode === 'act') {

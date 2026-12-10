@@ -111,7 +111,7 @@ export function create(ctx) {
     const u = b.active;
     if (menuState.mode === 'move') {
       for (const t of menuState.cells) tileMesh(t.x, t.y, HIGHLIGHT.move, 0.35);
-      cursorSprite.position.set(u.x + 0.5, tileTop(u.x, u.y) + 0.5, u.y + 0.5);
+      cursorSprite.position.set((menuState.cx ?? u.x) + 0.5, tileTop(menuState.cx ?? u.x, menuState.cy ?? u.y) + 0.5, (menuState.cy ?? u.y) + 0.5);
       cursorSprite.visible = true;
     } else if (menuState.mode === 'target') {
       for (const t of menuState.targets) tileMesh(t.x, t.y, HIGHLIGHT.attack, 0.5);
@@ -166,7 +166,7 @@ export function create(ctx) {
       return;
     }
     if (a.kind === 'wait') {
-      const r = command(b, { kind: 'wait', facing: DIRS[2] });
+      const r = command(b, { kind: 'wait', facing: a.facing });
       if (r.ok) { menuState = null; clearHighlights(); }
       return;
     }
@@ -210,6 +210,7 @@ export function create(ctx) {
   // single key listener: route to menu when main menu is open, otherwise handle tile/target picking
   input.on('key', (e) => {
     if (!b.waiting || autoplay || menuOpenFor === null) return;
+    if (dialogueDispose) return;
     if (menuState.mode === 'main') {
       menu.key(e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' ? 'up'
         : e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' ? 'down'
@@ -409,8 +410,6 @@ export function create(ctx) {
       if (!autoplay && b.waiting && b.active && (b.active.team || b.active.side) === 'player' && menuOpenFor !== b.active.id) {
         clearHighlights();
         openMenu(b.active);
-        menuPromise = menu.show(b, b.active);
-        menuPromise.then((a) => { if (a && b.waiting && b.active) handleMenuAction(a); });
       }
 
       for (const u of b.units) {
