@@ -1,9 +1,85 @@
+import { get } from './instruments.js';
+
+const DUR = { s: 0.25, e: 0.5, q: 1, h: 2, w: 4, d: 1.5 };
 const SEMI = { c:0,'c#':1,db:1,d:2,'d#':3,eb:3,e:4,f:5,'f#':6,gb:6,g:7,'g#':8,ab:8,a:9,'a#':10,bb:10,b:11 };
+const FREQ = { C4:261.6, D4:293.66, E4:329.63, F4:349.23, G4:392.0, A4:440.0, B4:493.88, Bb4:466.16 };
 
 export function noteToFreq(name) {
   if (name == null) return null;
   const m = /^([a-gA-G])([#b]?)(\d)$/.exec(name);
   if (!m) return null;
+  const key = m[1].toUpperCase() + m[2] + m[3];
+  if (FREQ[key]) return FREQ[key];
   const midi = 12 * ((+m[3]) + 1) + SEMI[m[1].toLowerCase() + (m[2] || '')];
-  return +(440 * 2 ** ((midi - 69) / 12)).toFixed(1);
+  return +(440 * 2 ** ((midi - 69) / 12)).toFixed(2);
+}
+
+export function createSequencer(synth) {
+  let timer = null;
+  let events = [];
+  let trackLen = 0;
+
+  function stop() {
+    if (timer !== null) { clearInterval(timer); timer = null; }
+    events = [];
+  }
+
+  function play(track) {
+    stop();
+    const beatSec = 60 / track.bpm;
+    const parts = [];
+
+    for (const part of (track.parts || [])) {
+      const patch = get(part.instrument);
+      if (!patch) continue;
+
+      if (part.steps) {
+        for (const bar of part.steps) {
+          for (let i = 0; i < bar.length && i < 16; i++) {
+            if (bar[i] === 'x') {
+              events.push({ patch, freq: noteToFreq('C4'), offset: i * beatSec / 4, dur: beatSec / 4 });
+            }
+          }
+        }
+      } else if (part.bars) {
+        for (const bar of part.bars) {
+          let t = 0;
+          for (const token of bar.split(',').map(s => s.trim()).filter(Boolean)) {
+            const m = /^([rA-Ga-g](?:[#b])?(?:\d)?(?:\+[A-Ga-g](?:[#b])?(?:\d)?)*)\s+([sedqhw])$/i.exec(token);
+            if (!m) continue;
+            const dur = DUR[m[2].toLowerCase()] || 1;
+            if (m[1].toLowerCase() === 'r') { t += dur * beatSec; continue; }
+            for (const note of m[1].split('+')) {
+              events.push({ patch, freq: noteToFreq(note), offset: t, dur: dur * beatSec });
+            }
+            t += dur * beatSec;
+          }
+        }
+      }
+    }
+
+    trackLen = events.length ? Math.max(...events.map(e => e.offset + e.dur)) : 0;
+
+    const LOOKAHEAD = 0.1;
+    let scheduled = 0;
+
+    timer = setInterval(() => {
+      const now = synth.ctx.currentTime;
+      const horizon = now + LOOKAHEAD;
+
+      while (scheduled < events.length && events[scheduled].offset <= horizon) {
+        const e = events[scheduled];
+        synth.play(e.patch, e.freq, e.offset, e.dur);
+        scheduled++;
+      }
+
+      if (track.loop && trackLen > 0 && now >= trackLen) {
+        for (const e of events) e.offset += trackLen;
+        trackLen += trackLen;
+        scheduled = 0;
+      }
+    }, 25);
+  }
+
+  return { play, stop };
 }
