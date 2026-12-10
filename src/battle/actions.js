@@ -69,6 +69,28 @@ function doAttack(b, unit, action) {
   return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, damage: dmg, crit };
 }
 
+// GDD §6: Cleanse removes all negative statuses from target.
+function doCleanse(b, unit, t) {
+  t.statuses = (t.statuses || []).filter((s) => s.id !== 'poison' && s.id !== 'burn' && s.id !== 'slow');
+  return { kind: 'cleanse', target: t, ability: { name: 'Cleanse' } };
+}
+
+// GDD §6: Renewal applies Regen status to target.
+function doRenewal(b, unit, t, ability) {
+  applyStatus(t, 'regen', ability.statusDuration ?? 3);
+  return { kind: 'renewal', target: t, ability };
+}
+
+// GDD §6: Last Rite revives a Down ally at 50% HP, clears KO countdown.
+function doLastRite(b, unit, t, ability) {
+  if (t.hp <= 0 && t.ko) {
+    t.hp = Math.floor(t.maxHp / 2);
+    t.ko = false;
+    t.koCountdown = 0;
+  }
+  return { kind: 'last-rite', target: t, ability };
+}
+
 // GDD §5 + §1: ability — instant vs pending Cast (charge>0); heal via healAmount; hit roll for damage.
 function doAbility(b, unit, action) {
   const t = action.target;
@@ -76,6 +98,21 @@ function doAbility(b, unit, action) {
   const mpCost = ability.mp ?? 0;
   const rad = ability.rad ?? 0;
   const isAlly = ability.target === 'ally';
+
+  if (ability.name === 'Cleanse') {
+    unit.mp = (unit.mp ?? 0) - mpCost;
+    return doCleanse(b, unit, t);
+  }
+
+  if (ability.name === 'Renewal') {
+    unit.mp = (unit.mp ?? 0) - mpCost;
+    return doRenewal(b, unit, t, ability);
+  }
+
+  if (ability.name === 'Last Rite') {
+    unit.mp = (unit.mp ?? 0) - mpCost;
+    return doLastRite(b, unit, t, ability);
+  }
 
   if (ability.heal != null) {
     unit.mp = (unit.mp ?? 0) - mpCost;

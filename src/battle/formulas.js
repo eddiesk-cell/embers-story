@@ -52,9 +52,15 @@ export function healAmount(power, ma, maxHp) {
   return Math.min(Math.round(power * (ma + 40) / 100), Math.floor(maxHp * 0.6));
 }
 
+// GDD §6: Protect halves damage taken (physical and magic).
+function hasProtect(unit) {
+  return (unit.statuses || []).some((s) => s.id === 'protect');
+}
+
 // Apply damage to unit, returns applied amount. Crit multiplies by 1.5.
 export function applyDamage(unit, dmg, opts = {}) {
-  const final = opts.crit ? Math.round(dmg * 1.5) : dmg;
+  let final = opts.crit ? Math.round(dmg * 1.5) : dmg;
+  if (hasProtect(unit)) final = Math.floor(final * 0.5);
   const applied = Math.min(final, unit.hp);
   unit.hp = Math.max(0, unit.hp - applied);
   return applied;

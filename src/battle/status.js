@@ -15,7 +15,7 @@ const TICK = { poison: 0.1, burn: 0.08, regen: 0.06 };
 function tickAmount(id, unit) {
   const pct = TICK[id];
   if (pct === undefined) return 0;
-  const base = unit.hp || unit.maxHp || 1;
+  const base = unit.maxHp ?? unit.hp ?? 1;
   return Math.max(1, Math.floor(base * pct));
 }
 

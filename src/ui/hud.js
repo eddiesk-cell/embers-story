@@ -60,6 +60,12 @@ export function createHud(layer) {
     bar(g, px * S, 62 * S, HP_W, MP_H, (active.mp ?? 0) / (active.maxMp ?? 1), MP_FILL);
     drawText(g, `CT ${active.ct ?? 0}`, px * S, 74 * S, { colour: PAPER, scale: S, shadow: false });
 
+    // GDD §6: status effects on active unit.
+    if (active.statuses && active.statuses.length > 0) {
+      const statusText = active.statuses.map((s) => s.id).join(' ');
+      drawText(g, statusText, px * S, 84 * S, { colour: GOLD, scale: S, shadow: false });
+    }
+
     if (miniN) drawMinimap(g, b, active, (PANEL_W + 8) * S, 0);
   }
 

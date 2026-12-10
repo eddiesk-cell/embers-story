@@ -11,15 +11,24 @@ const cmp = (a, b) => {
   return (a.side === 'player' ? 0 : 1) - (b.side === 'player' ? 0 : 1);
 };
 
+// GDD §6: Speed multiplier from status effects. Slow × 0.5, Haste × 1.5.
+function speedMul(unit) {
+  const ids = (unit.statuses || []).map((s) => s.id);
+  if (ids.includes('slow')) return 0.5;
+  if (ids.includes('haste')) return 1.5;
+  return 1;
+}
+
 // One growth step: living units gain Speed CT (statuses modify that gain);
 // pending Cast objects gain 10 CT and resolve at Charge.
 function growUnits(units) {
   for (const u of units) {
     if (u.charge !== undefined || u.hp <= 0) continue;
-    if (u.status === 'sleep') continue;
-    if (u.status === 'regress') { u.ct = Math.floor((u.ct ?? 0) * 0.5); u.status = null; continue; }
-    if (u.status === 'stop') { u.ct = 0; u.status = null; continue; }
-    u.ct = (u.ct ?? 0) + (u.speed ?? 0);
+    const ids = (u.statuses || []).map((s) => s.id);
+    if (ids.includes('sleep')) continue;
+    if (ids.includes('regress')) { u.ct = Math.floor((u.ct ?? 0) * 0.5); u.statuses = u.statuses.filter((s) => s.id !== 'regress'); continue; }
+    if (ids.includes('stop')) { u.ct = 0; u.statuses = u.statuses.filter((s) => s.id !== 'stop'); continue; }
+    u.ct = (u.ct ?? 0) + Math.floor((u.speed ?? 0) * speedMul(u));
   }
   for (const c of units) {
     if (c.charge === undefined || c.cancelled || c.resolved || c.ct === undefined) continue;

@@ -6,6 +6,7 @@ import { makeGrid } from './grid.js';
 import { tick, endTurn } from './ct.js';
 import { canMove, resolve } from './actions.js';
 import { chooseAction } from './ai.js';
+import { tickStatuses } from './status.js';
 
 export function startBattle(mapId, party, opts = {}) {
   const map = get(mapId);
@@ -63,8 +64,20 @@ export function battleUpdate(b, dt) {
     b.turnCount++;
     emit('turn:unit', { unitId: u.id });
 
+    // GDD §6: Down countdown — when a unit is Down (ko, hp 0), decrement countdown; at 0 it's gone.
+    for (const unit of b.units) {
+      if (unit.ko && unit.koCountdown > 0) {
+        unit.koCountdown--;
+        if (unit.koCountdown <= 0) {
+          unit.gone = true;
+          emit('unit:gone', { unitId: unit.id });
+        }
+      }
+    }
+
     if (u.team === 'player') {
       u.turn = { moved: false, acted: false };
+      tickStatuses(u);
       b.waiting = true;
       return;
     }
@@ -76,6 +89,7 @@ export function battleUpdate(b, dt) {
 
 function runEnemyTurn(b, enemy) {
   enemy.turn = { moved: false, acted: false };
+  tickStatuses(enemy);
   for (let i = 0; i < 2; i++) {
     const action = chooseAction(b, enemy);
     if (!action) break;
@@ -315,8 +329,8 @@ export function command(b, action) {
 
 function checkVictory(b) {
   if (b.phase !== 'playing') return;
-  const enemiesAlive = b.units.some((u) => u.team === 'enemy' && u.hp > 0);
-  const playersAlive = b.units.some((u) => u.team === 'player' && u.hp > 0);
+  const enemiesAlive = b.units.some((u) => u.team === 'enemy' && u.hp > 0 && !u.gone);
+  const playersAlive = b.units.some((u) => u.team === 'player' && u.hp > 0 && !u.gone);
   if (!enemiesAlive) { b.phase = 'victory'; return; }
   if (!playersAlive) { b.phase = 'defeat'; return; }
 }
