@@ -27,32 +27,47 @@ export function createSequencer(synth) {
   function play(track) {
     stop();
     const beatSec = 60 / track.bpm;
-    const parts = [];
 
-    for (const part of (track.parts || [])) {
-      const patch = get(part.instrument);
-      if (!patch) continue;
-
-      if (part.steps) {
-        for (const bar of part.steps) {
-          for (let i = 0; i < bar.length && i < 16; i++) {
-            if (bar[i] === 'x') {
-              events.push({ patch, freq: noteToFreq('C4'), offset: i * beatSec / 4, dur: beatSec / 4 });
-            }
+    if (track.pattern) {
+      const patch = get(track.instrument);
+      if (patch) {
+        let t = 0;
+        for (const note of track.pattern) {
+          if (note.note) {
+            const dur = DUR[note.dur] || 1;
+            events.push({ patch, freq: noteToFreq(note.note), offset: t, dur: dur * beatSec });
+            t += dur * beatSec;
+          } else {
+            t += (DUR[note.dur] || 1) * beatSec;
           }
         }
-      } else if (part.bars) {
-        for (const bar of part.bars) {
-          let t = 0;
-          for (const token of bar.split(',').map(s => s.trim()).filter(Boolean)) {
-            const m = /^([rA-Ga-g](?:[#b])?(?:\d)?(?:\+[A-Ga-g](?:[#b])?(?:\d)?)*)\s+([sedqhw])$/i.exec(token);
-            if (!m) continue;
-            const dur = DUR[m[2].toLowerCase()] || 1;
-            if (m[1].toLowerCase() === 'r') { t += dur * beatSec; continue; }
-            for (const note of m[1].split('+')) {
-              events.push({ patch, freq: noteToFreq(note), offset: t, dur: dur * beatSec });
+      }
+    } else if (track.parts) {
+      for (const part of track.parts) {
+        const patch = get(part.instrument);
+        if (!patch) continue;
+
+        if (part.steps) {
+          for (const bar of part.steps) {
+            for (let i = 0; i < bar.length && i < 16; i++) {
+              if (bar[i] === 'x') {
+                events.push({ patch, freq: noteToFreq('C4'), offset: i * beatSec / 4, dur: beatSec / 4 });
+              }
             }
-            t += dur * beatSec;
+          }
+        } else if (part.bars) {
+          for (const bar of part.bars) {
+            let t = 0;
+            for (const token of bar.split(',').map(s => s.trim()).filter(Boolean)) {
+              const m = /^([rA-Ga-g](?:[#b])?(?:\d)?(?:\+[A-Ga-g](?:[#b])?(?:\d)?)*)\s+([sedqhw])$/i.exec(token);
+              if (!m) continue;
+              const dur = DUR[m[2].toLowerCase()] || 1;
+              if (m[1].toLowerCase() === 'r') { t += dur * beatSec; continue; }
+              for (const note of m[1].split('+')) {
+                events.push({ patch, freq: noteToFreq(note), offset: t, dur: dur * beatSec });
+              }
+              t += dur * beatSec;
+            }
           }
         }
       }
@@ -60,20 +75,21 @@ export function createSequencer(synth) {
 
     trackLen = events.length ? Math.max(...events.map(e => e.offset + e.dur)) : 0;
 
-    const LOOKAHEAD = 0.1;
+    const LOOKAHEAD = 1.0;
     let scheduled = 0;
+    const startTime = synth.ctx.currentTime;
 
     timer = setInterval(() => {
       const now = synth.ctx.currentTime;
       const horizon = now + LOOKAHEAD;
 
-      while (scheduled < events.length && events[scheduled].offset <= horizon) {
+      while (scheduled < events.length && events[scheduled].offset + startTime <= horizon) {
         const e = events[scheduled];
-        synth.play(e.patch, e.freq, e.offset, e.dur);
+        synth.play(e.patch, e.freq, e.offset + startTime, e.dur);
         scheduled++;
       }
 
-      if (track.loop && trackLen > 0 && now >= trackLen) {
+      if (track.loop && trackLen > 0 && now >= startTime + trackLen) {
         for (const e of events) e.offset += trackLen;
         trackLen += trackLen;
         scheduled = 0;
