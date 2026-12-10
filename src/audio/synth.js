@@ -46,8 +46,8 @@ export function createSynth(ctx) {
   let ducked = false;
   let vol = 0.8;
 
-  function play(patch, freq) {
-    const t = ctx.currentTime;
+  function play(patch, freq, when = ctx.currentTime, dur) {
+    const t = when;
     const env = patch.envelope;
     const bus = buses[patch.bus] || buses.music;
 
@@ -141,8 +141,28 @@ export function createSynth(ctx) {
     amp.gain.linearRampToValueAtTime(0.8, t + env.attack);
     amp.gain.linearRampToValueAtTime(0.8 * env.sustain, t + env.attack + env.decay);
 
-    const note = { patch, amp, liveNodes };
+    const note = { patch, amp, liveNodes, _scheduled: dur != null };
     notes.push(note);
+
+    if (dur != null) {
+      const relTime = Math.max(t + dur, ctx.currentTime);
+      note.amp.gain.cancelScheduledValues(relTime);
+      note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), relTime);
+      note.amp.gain.exponentialRampToValueAtTime(0.0001, relTime + env.release);
+      for (const n of note.liveNodes) { try { n.stop(relTime + env.release + 0.01); } catch {} }
+    }
+
+    return {
+      release(at) {
+        const rt = at != null ? at : ctx.currentTime;
+        note.amp.gain.cancelScheduledValues(rt);
+        note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), rt);
+        note.amp.gain.exponentialRampToValueAtTime(0.0001, rt + env.release);
+        for (const n of note.liveNodes) { try { n.stop(rt + env.release + 0.01); } catch {} }
+        const idx = notes.indexOf(note);
+        if (idx >= 0) notes.splice(idx, 1);
+      }
+    };
   }
 
   function release(patch) {
@@ -150,7 +170,7 @@ export function createSynth(ctx) {
     const env = patch.envelope;
     for (let i = notes.length - 1; i >= 0; i--) {
       const note = notes[i];
-      if (note.patch !== patch) continue;
+      if (note.patch !== patch || note._scheduled) continue;
       notes.splice(i, 1);
       note.amp.gain.cancelScheduledValues(t);
       note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), t);
@@ -183,5 +203,5 @@ export function createSynth(ctx) {
     limiter.disconnect();
   }
 
-  return { play, release, setDucking, setVolume, dispose, buses, limiter, reverb };
+  return { play, release, setDucking, setVolume, dispose, buses, limiter, reverb, ctx };
 }
