@@ -26,7 +26,10 @@ export const PALETTE = {
   'ground-town': '#5a4a3a', 'grade-b1': '#ffdcb0', 'grade-b2': '#cfe8d8',
   'grade-b3': '#ffb090', 'grade-b4': '#7080c0', 'grade-b5': '#ff9060',
   'grade-town': '#ffe8c8', 'grade-world': '#e8d8b0', 'grade-title': '#ffd8a8',
-  'sky-deep': '#1e2c5a', 'sky-mid': '#4a5a8a', 'stone-dark': '#3a3450',
+  // shortcut: sky-deep/sky-mid/stone-dark are extension slots absent from ART.md §1.
+  // sky-deep was a dup of cloth-navy; re-pointed to the darkest unused blue in ART.md §1
+  // (blue #2e4a9a's family, one step darker: #24305c). Upgrade: give sky-deep its own ART.md §1 row.
+  'sky-deep': '#24305c', 'sky-mid': '#4a5a8a', 'stone-dark': '#3a3450',
 };
 
 const GRADES = {
