@@ -90,10 +90,10 @@ export async function create(ctx) {
       shadow: true,
     });
 
-    frame(g, width / 2 - 140, 330, 140, 80, '', 'panel');
+    frame(g, width / 2 - 140, 330, 140, 100, '', 'panel');
 
     const keys = 'Arrows: choose  Enter: confirm  Esc: back';
-    drawText(g, keys, (width - measure(keys).w * 2) / 2, 440, {
+    drawText(g, keys, (width - measure(keys).w * 2) / 2, 424, {
       colour: PALETTE['stone-light'],
       scale: 2,
       shadow: true,

@@ -13,8 +13,11 @@ const ROW_H = 12;
 const ROW_Y0 = 24;
 const PAD = 8;
 const MAX_ROWS = 8;
+const KEYS_H = 14;
 const MAIN = ['Move', 'Act', 'Wait', 'Status'];
 const DIRS = ['N', 'E', 'S', 'W'];
+
+const KEYS = 'Arrows: choose  Enter: confirm  Esc: back';
 
 function drawCursor(g, x, y) {
   g.fillStyle = PALETTE.paper;
@@ -77,7 +80,7 @@ export function createBattleMenu(layer) {
     const rows = list.length;
     const none = mode === 'target' && rows === 0;
     const shown = Math.min(rows, MAX_ROWS);
-    const h = ROW_Y0 + shown * ROW_H + PAD;
+    const h = ROW_Y0 + shown * ROW_H + PAD + KEYS_H;
     canvas.width = 160 * S; canvas.height = h * S;
     canvas.style.width = `${160 * S}px`;
     canvas.style.height = `${h * S}px`;
@@ -87,6 +90,7 @@ export function createBattleMenu(layer) {
     scroll = Math.max(0, Math.min(scroll, Math.max(0, rows - MAX_ROWS)));
     if (none) {
       drawText(g, 'No target', 20 * S, ROW_Y0 * S, { colour: PALETTE['stone-mid'], scale: 1 });
+      drawKeys(g, ROW_Y0);
       return;
     }
     for (let i = scroll; i < scroll + shown; i++) {
@@ -95,6 +99,11 @@ export function createBattleMenu(layer) {
       drawText(g, e.text, 20 * S, y, { colour: e.dim ? PALETTE['stone-mid'] : PALETTE.paper, scale: 1 });
       if (cursor === i) drawCursor(g, 4 * S, y);
     }
+    drawKeys(g, ROW_Y0 + shown * ROW_H);
+  }
+
+  function drawKeys(g, y) {
+    drawText(g, KEYS, 6 * S, (y + 2) * S, { colour: PALETTE['stone-light'], scale: 1 });
   }
 
   function modeLabel() {
@@ -195,9 +204,10 @@ export function createBattleMenu(layer) {
   function drawFacing() {
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
-    frame(g, 0, 0, 160, ROW_Y0 + ROW_H + PAD, 'Wait — face', 'panel');
+    frame(g, 0, 0, 160, ROW_Y0 + ROW_H + PAD + KEYS_H, 'Wait — face', 'panel');
     drawText(g, DIRS[facingIdx], 20 * S, ROW_Y0 * S, { colour: PALETTE.paper, scale: 1 });
     drawCursor(g, 4 * S, ROW_Y0 * S);
+    drawKeys(g, ROW_Y0 + ROW_H);
   }
 
   return {
