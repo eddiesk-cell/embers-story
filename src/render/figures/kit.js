@@ -284,4 +284,4 @@ export function makeFigure(root, animator) {
   };
 }
 
-export { P, mat, part, box, cap, cyl, cone, buildSword, buildBow, buildStaff, buildDagger };
+export { P, mat, part, box, cap, cyl, cone };
