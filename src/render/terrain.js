@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainTextureVariants, updateAnimated } from '../art/textures.js';
+import { terrainTextureVariants, terrainSideTexture, updateAnimated } from '../art/textures.js';
 
 const KINDS = new Set(['grass', 'dirt', 'stone', 'moss', 'sand', 'water', 'lava']);
 
@@ -61,10 +61,16 @@ export function buildTerrain(map, scene) {
     let mat;
     if (hasDOM) {
       try {
-        const variants = terrainTextureVariants(kind, map.id);
-        const tex = variants[variant % variants.length];
+        const tex = terrainSideTexture(kind, map.id);
         if (tex) {
-          mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xb8b8b8, side: THREE.DoubleSide });
+          mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+          matCache.set(key, mat);
+          return mat;
+        }
+        const variants = terrainTextureVariants(kind, map.id);
+        const topTex = variants[variant % variants.length];
+        if (topTex) {
+          mat = new THREE.MeshBasicMaterial({ map: topTex, color: 0xb8b8b8, side: THREE.DoubleSide });
           matCache.set(key, mat);
           return mat;
         }

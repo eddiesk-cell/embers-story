@@ -130,11 +130,21 @@ function drawGrass(g, w, h, rng, variant) {
   edgeHighlightTop(g, PALETTE['grass-light'], w);
 }
 
+// grass/moss sides: dirt face with a green fringe on top (ART §2)
 function grassSide(g, w, h, rng) {
   const noise = valueNoise(w, h, rng.int(99), 8);
   noiseBase(g, w, h, noise, 8, 1, mulHex(PALETTE['grass-mid'], 0.6), PALETTE['grass-dark'], PALETTE['grass-light'], 0.12, 0.4, 0.6);
-  g.fillStyle = PALETTE['dirt-mid']; g.fillRect(0, 0, w, 2);
-  for (let x = 0; x < w; x++) if (orderedDither(x, 2, 0.5)) px(g, PALETTE['dirt-dark'], x, 2);
+  // dirt body
+  g.fillStyle = mulHex(PALETTE['dirt-mid'], 0.75); g.fillRect(0, 3, w, h - 3);
+  const dirtNoise = valueNoise(w, h, rng.int(99) + 1, 6);
+  for (let y = 3; y < h; y++) for (let x = 0; x < w; x++) {
+    const n = dirtNoise[y * w + x];
+    if (n > 0.75) px(g, mulHex(PALETTE['dirt-dark'], 0.8), x, y, 0.8);
+    else if (n < 0.2) px(g, PALETTE['dirt-mid'], x, y, 0.5);
+  }
+  // green fringe: 2 px grass-dark cap with dithered drip into row 2
+  g.fillStyle = mulHex(PALETTE['grass-mid'], 0.7); g.fillRect(0, 0, w, 2);
+  for (let x = 0; x < w; x++) if (orderedDither(x, 2, 0.5)) px(g, mulHex(PALETTE['grass-dark'], 0.8), x, 2);
   bakeAO(g, w, h);
 }
 
@@ -387,6 +397,32 @@ export function terrainTexture(kind, mapId = '') {
   
   // Return variant 0 by default (for backward compatibility)
   return textures[0];
+}
+
+// Side picture for a kind: returns a texture, or null when the kind has none.
+const sideCache = new Map();
+export function terrainSideTexture(kind, mapId = '') {
+  const k = String(kind).toLowerCase();
+  const map = String(mapId || '').toLowerCase();
+  const recipe = RECIPES[k];
+  if (!recipe || !recipe.side) return null;
+  const key = `side:${k}:${map}:0`;
+  if (sideCache.has(key)) return sideCache.get(key);
+  const rng = makeRngLike(hash(k.charCodeAt(0), 0, map.charCodeAt(0) || 0));
+  const { c, g } = makeCanvas(32, 32);
+  recipe.side(g, 32, 32, rng, 0);
+  const gr = grade(map);
+  if (gr.tint !== '#ffffff') {
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.25;
+    g.fillStyle = gr.tint;
+    g.fillRect(0, 0, 32, 32);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  }
+  const tex = toTexture(c);
+  sideCache.set(key, tex);
+  return tex;
 }
 
 // Get all 4 variants for a kind/map combination
