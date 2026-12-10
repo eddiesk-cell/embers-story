@@ -4,6 +4,7 @@
 import { ABILITIES } from '../data/abilities.js';
 import { JOBS } from '../data/jobs.js';
 import { ENEMIES } from '../data/enemies.js';
+import { ITEMS } from '../data/items.js';
 
 // GDD §5: name -> [rad, vt, cr] (cr null = no crit).
 const JOB_RAD_VT = {
@@ -100,6 +101,7 @@ export function fromMember(member, x, y) {
   const stats = member.stats || {};
   const maxHp = stats.HP ?? base.HP;
   const maxMp = stats.MP ?? base.MP;
+  const weapon = member.equipment?.weapon ? ITEMS.find((i) => i.id === member.equipment.weapon) : null;
   const u = {
     id: member.id,
     name: member.name,
@@ -119,8 +121,8 @@ export function fromMember(member, x, y) {
     speed: stats.Spd ?? base.Spd,
     move: job ? job.move : 0,
     jump: job ? job.jump : 0,
-    rngMin: 1,
-    rngMax: 1,
+    rngMin: weapon ? weapon.rngMin : 1,
+    rngMax: weapon ? weapon.rngMax : 1,
     resists: [],
     weak: [],
     abilities: (member.abilities?.learned || []).map((id) => ability(id)).filter(Boolean),
