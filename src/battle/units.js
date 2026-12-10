@@ -23,12 +23,18 @@ const JOB_RAD_VT = {
   'Hour of Reckoning': [0, 1, 2.5], 'Cut the Line': [0, 1, null], Pickpocket: [0, 0, null],
 };
 
-// GDD §8 enemy-abilities table: name -> [mp, charge, rngMin, rngMax, rad, power, element, status, statusDur].
+// GDD §8 enemy-abilities table (all rows + Hearthkeeper's Wrath): name ->
+// [mp, charge, rngMin, rngMax, rad, power, element, status, statusDur, vt, cr].
 const ENEMY_ABILITIES = {
-  'Tongue Lash': [0, 0, 1, 2, 0, 90, 'Neutral', null, null],
-  'Shield Bash': [0, 0, 1, 1, 0, 110, 'Neutral', 'Slow', 2],
-  'Chill Touch': [0, 0, 1, 1, 0, 100, 'Ice', 'Slow', 2],
-  'Ground Slam': [0, 0, 1, 1, 1, 120, 'Neutral', null, null],
+  'Tongue Lash': [0, 0, 1, 2, 0, 90, 'Neutral', null, null, 0, null],
+  'Mend': [6, 0, 1, 5, 0, 110, 'Holy', null, null, 3, null],
+  'Ember Bolt': [5, 0, 1, 5, 0, 90, 'Fire', null, null, 2, null],
+  'Shield Bash': [0, 0, 1, 1, 0, 110, 'Neutral', 'Slow', 2, 1, null],
+  'Chill Touch': [0, 0, 1, 1, 0, 100, 'Ice', 'Slow', 2, 0, null],
+  'Ground Slam': [0, 0, 1, 1, 1, 120, 'Neutral', null, null, 0, null],
+  Emberflare: [11, 0, 1, 5, 1, 130, 'Fire', 'Burn', 3, 2, null],
+  Emberfall: [26, 60, 0, 7, 3, 180, 'Fire', 'Burn', 4, 4, 1.5],
+  "Hearthkeeper's Wrath": [30, 80, 0, 8, 3, 220, 'Fire', 'Burn', 5, 0, null],
 };
 
 // GDD §5 descriptions that heal.
@@ -43,35 +49,47 @@ const statusSplit = (s) => {
   return m ? [m[1], m[2] ? +m[2] : null] : [null, null];
 };
 
+const ENEMY_FALLBACK = new Set(['Ward', 'Cinder Wall']);
+
 export function ability(nameOrId) {
   const key = String(nameOrId).toLowerCase();
-  const src = ABILITIES.find((a) => a.id === key || a.name.toLowerCase() === key)
-    || (nameOrId === 'Emberflare' ? { job: 'Emberwright', name: 'Emberflare', mp: 11, charge: 60, rng: { min: 1, max: 5 }, power: 105, element: 'Fire', status: 'Burn 2', kn: 0 }
-      : nameOrId === 'Emberfall' ? { job: 'Emberwright', name: 'Emberfall', mp: 26, charge: 60, rng: { min: 0, max: 7 }, power: 180, element: 'Fire', status: 'Burn 4', kn: 0, cr: 1.5 }
-      : nameOrId === "Hearthkeeper's Wrath" ? { job: 'Hollow Warden', name: "Hearthkeeper's Wrath", mp: 30, charge: 80, rng: { min: 0, max: 8 }, power: 220, element: 'Fire', status: 'Burn 5', kn: 0 }
-      : ENEMY_ABILITIES[nameOrId] ? { job: 'Enemy', name: nameOrId, mp: ENEMY_ABILITIES[nameOrId][0], charge: ENEMY_ABILITIES[nameOrId][1], rng: { min: ENEMY_ABILITIES[nameOrId][2], max: ENEMY_ABILITIES[nameOrId][3] }, power: ENEMY_ABILITIES[nameOrId][5], element: ENEMY_ABILITIES[nameOrId][6], status: ENEMY_ABILITIES[nameOrId][7] ? `${ENEMY_ABILITIES[nameOrId][7]} ${ENEMY_ABILITIES[nameOrId][8]}` : null, kn: 0 }
-      : null);
-  if (!src) return null;
+  const src = ABILITIES.find((a) => a.id === key || a.name.toLowerCase() === key) || null;
+  if (!src) {
+    const e = ENEMY_ABILITIES[nameOrId];
+    if (e) return {
+      id: nameOrId.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      name: nameOrId,
+      mp: e[0], charge: e[1], rngMin: e[2], rngMax: e[3], rad: e[4], vt: e[9], cr: e[10],
+      power: e[5], element: e[6], status: e[7], statusDuration: e[8], kn: 0,
+      stat: e[6] === 'Neutral' ? 'pa' : 'ma',
+      target: e[4] > 0 ? 'any' : 'enemy',
+    };
+    if (ENEMY_FALLBACK.has(nameOrId) && JOB_RAD_VT[nameOrId]) {
+      const [rad, vt, cr] = JOB_RAD_VT[nameOrId];
+      return { id: nameOrId.toLowerCase(), name: nameOrId, mp: 0, charge: 0, rngMin: 0, rngMax: 0, rad, vt, cr, power: 0, element: null, status: null, statusDuration: null, kn: 0, stat: 'ma', target: rad > 0 ? 'any' : 'enemy' };
+    }
+    return null;
+  }
   const [rad, vt, cr] = JOB_RAD_VT[src.name] || [0, 0, null];
   const [status, statusDuration] = statusSplit(src.status);
+  const isEnemy = src.job === 'Enemy';
+  const e = ENEMY_ABILITIES[src.name];
   const a = {
     id: src.id || src.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     name: src.name,
-    mp: src.mp || 0,
-    charge: src.charge || 0,
-    rngMin: src.rng ? src.rng.min : 0,
-    rngMax: src.rng ? src.rng.max : 0,
-    rad, vt, power: src.power || 0,
-    element: src.element || null,
-    status, statusDuration,
+    mp: e ? e[0] : src.mp || 0,
+    charge: e ? e[1] : src.charge || 0,
+    rngMin: e ? e[2] : src.rng ? src.rng.min : 0,
+    rngMax: e ? e[3] : src.rng ? src.rng.max : 0,
+    rad: e ? e[4] : rad, vt: e ? e[9] : vt, cr: e ? e[10] : cr || undefined,
+    power: e ? e[5] : src.power || 0,
+    element: e ? e[6] : src.element || null,
+    status: e ? e[7] : status, statusDuration: e ? e[8] : statusDuration,
     kn: src.kn || 0,
-    cr: cr || undefined,
   };
   if (HEALS.has(src.name)) a.heal = true;
-  a.stat = src.job === 'Enemy'
-    ? (src.element === 'Neutral' ? 'pa' : 'ma')
-    : PA_JOBS.has(src.job) ? 'pa' : 'ma';
-  a.target = a.heal || ALLY_BUFFS.has(src.name) ? 'ally' : (rad > 0 ? 'any' : 'enemy');
+  a.stat = isEnemy ? ((e ? e[6] : src.element) === 'Neutral' ? 'pa' : 'ma') : PA_JOBS.has(src.job) ? 'pa' : 'ma';
+  a.target = a.heal || ALLY_BUFFS.has(src.name) ? 'ally' : (a.rad > 0 ? 'any' : 'enemy');
   return a;
 }
 
