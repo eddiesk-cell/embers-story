@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  buildLeg, buildArm, buildTorso, buildHead, buildSword, buildBow, buildStaff, buildDagger,
+  buildLeg, buildArm, buildTorso, buildHead, buildSword, buildBow, buildStaff, buildGnarledStaff, buildDagger,
   makeRig, makeAnimator, makeFigure,
   tint, P, box, part, cap, cyl, cone,
 } from './kit.js';
@@ -126,7 +126,7 @@ export function buildLongshot({ team } = {}) {
 
   const weapon = buildBow('#5a3a2a', P.goldL);
   weapon.name = 'weapon';
-  weapon.position.set(-0.24, 0.45, 0.12);
+  weapon.position.set(-0.24, 0.44, 0.12);
   weapon.rotation.z = 0.15;
   root.add(weapon);
 
@@ -261,7 +261,7 @@ export function buildEmberwright({ team } = {}) {
   rig.legL.add(legL.boot);
   rig.legR.add(legR.boot);
 
-  const weapon = buildStaff('#4a3a4a', '#f09030');
+  const weapon = buildGnarledStaff('#4a3a4a', '#f09030');
   weapon.name = 'weapon';
   weapon.position.set(0.2, 0.5, 0.14);
   weapon.rotation.z = -0.35;
@@ -300,7 +300,15 @@ export function buildSilkcut({ team } = {}) {
 
   const mask = part(box(0.18, 0.08, 0.06), '#1a1a1a', 0);
   mask.position.set(0, 0.04, 0.13);
-  rig.head.add(mask);
+  const bandana = part(cyl(0.16, 0.16, 0.04), '#2a2a2a', 0);
+  bandana.position.y = 0.12;
+  rig.head.add(mask, bandana);
+
+  const shoulderL = part(cap(0.1, 0.04), '#2a2a2a');
+  shoulderL.position.set(-0.2, 0.34, 0);
+  const shoulderR = part(cap(0.1, 0.04), '#2a2a2a');
+  shoulderR.position.set(0.2, 0.34, 0);
+  rig.torso.add(shoulderL, shoulderR);
 
   const armL = makeArmWithHand(-1, clothHex);
   const armR = makeArmWithHand(1, clothHex);
@@ -322,14 +330,14 @@ export function buildSilkcut({ team } = {}) {
 
   const weaponL = buildDagger(P.steel, P.ink);
   weaponL.name = 'weaponL';
-  weaponL.position.set(-0.23, 0.48, 0.12);
+  weaponL.position.set(-0.23, 0.48, 0.05);
   weaponL.rotation.z = 0.5;
   weaponL.rotation.x = 0.25;
   root.add(weaponL);
 
   const weaponR = buildDagger(P.steel, P.ink);
   weaponR.name = 'weaponR';
-  weaponR.position.set(0.23, 0.48, 0.12);
+  weaponR.position.set(0.23, 0.48, 0.05);
   weaponR.rotation.z = -0.5;
   weaponR.rotation.x = 0.25;
   root.add(weaponR);

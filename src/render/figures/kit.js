@@ -172,6 +172,20 @@ export function buildStaff(shaftHex, orbHex) {
   return g;
 }
 
+export function buildGnarledStaff(shaftHex, orbHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const shaft = part(cap(0.03, 0.55), shaftHex || P.ink, 0);
+  const knot1 = part(cap(0.06, 0.06), shaftHex || P.ink, 0);
+  knot1.position.y = 0.15;
+  const knot2 = part(cap(0.05, 0.08), shaftHex || P.ink, 0);
+  knot2.position.y = 0.35;
+  const orb = part(cap(0.09, 0.09), orbHex || '#f09030', 0);
+  orb.position.y = 0.45;
+  g.add(shaft, knot1, knot2, orb);
+  return g;
+}
+
 export function buildDagger(bladeHex, gripHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
