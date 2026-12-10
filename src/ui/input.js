@@ -28,7 +28,10 @@ export function makeCursor() {
 
 // Screen px -> tile. Picks the tile mesh under the pointer; falls back to the ground
 // plane so picking still works over empty space. Returns {x, y, h} or null.
-export function tileAt(x, y, { getScene, getCamera, height = 0 } = {}) {
+// If getUnits is provided, unit figures are hit-tested: pointing at a standing
+// unit returns the tile it stands on. The first (closest) hit wins, so a unit in
+// front blocks one behind. Fallen units (hp <= 0) are skipped.
+export function tileAt(x, y, { getScene, getCamera, getUnits, height = 0 } = {}) {
   const scene = getScene?.();
   const cam = getCamera?.();
   if (!scene || !cam) return null;
@@ -37,7 +40,22 @@ export function tileAt(x, y, { getScene, getCamera, height = 0 } = {}) {
     (x / window.innerWidth) * 2 - 1,
     -(y / window.innerHeight) * 2 + 1,
   ), cam);
+  const units = getUnits?.() ?? null;
   for (const hit of ray.intersectObjects(scene.children, true)) {
+    if (units) {
+      let obj = hit.object;
+      while (obj) {
+        if (obj.userData.unitId) {
+          const u = units.find((x) => x.id === obj.userData.unitId);
+          if (u && u.hp > 0) {
+            const dist = Math.sqrt((hit.point.x - (u.x + 0.5)) ** 2 + (hit.point.z - (u.y + 0.5)) ** 2);
+            if (dist < 0.6) return { x: u.x | 0, y: u.y | 0 };
+          }
+          break;
+        }
+        obj = obj.parent;
+      }
+    }
     const t = hit.object.userData.tile;
     if (t) return t;
   }

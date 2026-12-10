@@ -72,7 +72,7 @@ export function create(ctx) {
   const hud = createHud(hudLayer);
   const turnBar = createTurnBar(barLayer);
   const menu = createBattleMenu(menuLayer);
-  const input = bindInput(ctx.canvas, { tileAt: (x, y) => tileAt(x, y, { getScene: () => scene, getCamera: () => realCam }) });
+  const input = bindInput(ctx.canvas, { tileAt: (x, y) => tileAt(x, y, { getScene: () => scene, getCamera: () => realCam, getUnits: () => b.units }) });
 
   // player-side cursor + move/attack highlights, rebuilt each command
   const cursorMat = new THREE.SpriteMaterial({ map: makeCursor(), depthTest: false });
