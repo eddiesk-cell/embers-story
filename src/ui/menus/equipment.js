@@ -99,13 +99,14 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         const rowY = (TITLE_H + HEADER_H + PAD + i * ROW_H) * S;
+        const x0 = (LEFT_W + GAP) * S;
         
         if (cursorIdx === i) drawCursor(g, (LEFT_W + GAP + PAD) * S, rowY - 2);
         
-        drawText(g, it.name, (LEFT_W + GAP + CURSOR_W + PAD) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+        drawText(g, it.name, x0 + (CURSOR_W + PAD) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
         
         if (it.id !== '__remove__') {
-          drawText(g, itemStat(it), (LEFT_W + GAP + CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
+          drawText(g, itemStat(it), x0 + (CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
         }
       }
     }
