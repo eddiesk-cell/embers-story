@@ -1,74 +1,113 @@
 // m-ui-menus-equipment — equip/unequip by slot (GDD §7).
-// Imports: src/ui/frames.js, src/data/items.js, src/core/state.js, src/art/font.js, src/art/palette.js.
+// MenuHandle contract: open(ctx) -> { mesh, key(name), dispose() }.
 import * as THREE from 'three';
 import { frame } from '../frames.js';
 import { ITEMS } from '../../data/items.js';
 import { getState } from '../../core/state.js';
 import { drawText } from '../../art/font.js';
 import { PALETTE } from '../../art/palette.js';
+import { JOBS } from '../../data/jobs.js';
 
 const S = 2;
-const DISPLAY = 0.06;
-const SLOT_MAP = { weapon: 'Weapon', armor: 'Armor', helm: 'Helm', accessory: 'Access' };
-const KIND_TO_SLOT = { weapon: 'weapon', armor: 'armor', helm: 'helm', accessory: 'accessory' };
+const DISPLAY = 0.09;
+const ROW_H = 16;
+const NAME_W = 56;
+const STAT_W = 24;
+const PAD = 8;
+const CURSOR_W = 16;
+const TITLE_H = 16;
+const HEADER_H = 12;
+
+function jobName(job) {
+  const key = job.charAt(0).toUpperCase() + job.slice(1);
+  return JOBS[key] ? key : job;
+}
 
 function canEquip(item, unit) {
   if (!item.jobs) return false;
   if (item.jobs.includes('all')) return true;
-  const job = unit.job.charAt(0).toUpperCase() + unit.job.slice(1);
-  return item.jobs.includes(job);
+  return item.jobs.includes(jobName(unit.job));
 }
 
-export function renderEquipmentMenu(unit) {
-  const ROW_H = 10;
-  const NAME_W = 28;
-  const STAT_W = 20;
-  const PAD = 6;
-  const TITLE_H = 12;
-  const HEADER_H = 10;
-  const W = PAD * 2 + NAME_W + STAT_W;
+function itemStat(item) {
+  if (item.kind === 'weapon') return `P${item.pow}`;
+  if (item.pad !== undefined) return `D${item.pad}/${item.mad}`;
+  if (item.effect) return item.effect;
+  return '';
+}
+
+function drawCursor(g, x, y) {
+  g.fillStyle = PALETTE.paper;
+  g.beginPath(); g.moveTo(x + 3, y + 2); g.lineTo(x + 13, y + 8); g.lineTo(x + 3, y + 14); g.closePath(); g.fill();
+  g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 1;
+  g.stroke();
+  g.fillStyle = PALETTE['gold-light'];
+  g.fillRect(x + 12, y + 7, 2, 2);
+}
+
+export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
+  const party = state.party;
+  const member = party[memberIdx];
   const slots = ['weapon', 'armor', 'helm', 'accessory'];
-  const allItems = ITEMS.filter(i => i.kind !== 'consumable');
-  const H = TITLE_H + HEADER_H + PAD + ROW_H * allItems.length + PAD;
+  
+  const PANEL_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
+  const LEFT_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
+  const RIGHT_W = panel ? CURSOR_W + PAD * 2 + NAME_W + STAT_W : 0;
+  const GAP = 16;
+  const W = LEFT_W + GAP + RIGHT_W;
+  const H = Math.max(TITLE_H + HEADER_H + PAD + ROW_H * 4 + PAD, TITLE_H + HEADER_H + PAD + ROW_H * 5 + PAD);
 
   const c = document.createElement('canvas');
   c.width = W * S; c.height = H * S;
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
 
-  frame(g, 0, 0, W, H, 'EQUIP', 'panel');
+  frame(g, 0, 0, LEFT_W, H, member.name, 'panel');
+  
+  const jn = jobName(member.job);
+  drawText(g, `${jn} Lv${member.level}`, PAD * S, (TITLE_H + 4) * S, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
 
-  const headerY = (TITLE_H + HEADER_H - 3) * S;
-  drawText(g, 'Item', PAD * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
-  drawText(g, 'Stats', (PAD + NAME_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+  for (let i = 0; i < 4; i++) {
+    const slot = slots[i];
+    const rowY = (TITLE_H + HEADER_H + PAD + i * ROW_H) * S;
+    
+    if (panel === null && cursorIdx === i) drawCursor(g, PAD * S, rowY - 2);
+    
+    drawText(g, slot.charAt(0).toUpperCase() + slot.slice(1), (CURSOR_W + PAD) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+    
+    const equipped = member.equipment[slot];
+    const label = equipped ? ITEMS.find(it => it.id === equipped)?.name || '—' : '—';
+    drawText(g, label, (CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
+  }
 
-  const equipped = unit.equipment || {};
-  let rowIdx = 0;
-
-  for (const kind of slots) {
-    const slotName = SLOT_MAP[kind] || kind;
-    drawText(g, `[${slotName}]`, PAD * S, (TITLE_H + HEADER_H + PAD + rowIdx * ROW_H) * S, { colour: PALETTE['ember-glow'], scale: 1, shadow: false });
-    rowIdx++;
-
-    const kindItems = allItems.filter(i => i.kind === kind);
-    for (const item of kindItems) {
-      const rowY = (TITLE_H + HEADER_H + PAD + rowIdx * ROW_H) * S;
-      const isEquipped = equipped[kind] === item.id;
-      const allowed = canEquip(item, unit);
-      const nameColour = !allowed ? PALETTE['stone-mid'] : isEquipped ? PALETTE['ember-glow'] : PALETTE.paper;
-
-      let statStr = '';
-      if (item.kind === 'weapon') {
-        statStr = `P${item.pow}`;
-      } else if (item.pad !== undefined) {
-        statStr = `D${item.pad}/${item.mad}`;
-      } else if (item.effect) {
-        statStr = item.effect;
+  if (panel) {
+    frame(g, LEFT_W + GAP, 0, RIGHT_W, H, 'Choose', 'panel');
+    
+    const items = ITEMS.filter(it => {
+      if (it.kind !== panel) return false;
+      if (!canEquip(it, member)) return false;
+      if ((state.inventory.items[it.id] || 0) === 0) return false;
+      return true;
+    });
+    
+    if (items.length === 0) {
+      drawText(g, 'No items', (LEFT_W + GAP + CURSOR_W + PAD) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
+    } else {
+      items.push({ id: '__remove__', name: '(remove)' });
+      
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const rowY = (TITLE_H + HEADER_H + PAD + i * ROW_H) * S;
+        
+        if (cursorIdx === i) drawCursor(g, (LEFT_W + GAP + PAD) * S, rowY - 2);
+        
+        drawText(g, it.name, (LEFT_W + GAP + CURSOR_W + PAD) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+        
+        if (it.id !== '__remove__') {
+          drawText(g, itemStat(it), (LEFT_W + GAP + CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
+        }
       }
-
-      drawText(g, item.name, PAD * S, rowY, { colour: nameColour, scale: 1, shadow: false });
-      drawText(g, statStr, (PAD + NAME_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
-      rowIdx++;
     }
   }
 
@@ -77,8 +116,11 @@ export function renderEquipmentMenu(unit) {
 
 export function open(ctx) {
   const state = getState();
-  const unit = state.party[0];
-  const { canvas, w, h } = renderEquipmentMenu(unit);
+  let memberIdx = 0;
+  let panel = null;
+  let cursorIdx = 0;
+
+  const { canvas, w, h } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = tex.minFilter = THREE.NearestFilter;
@@ -88,8 +130,76 @@ export function open(ctx) {
   const mesh = new THREE.Mesh(geo, mat);
   ctx.scene.add(mesh);
 
+  function redraw() {
+    const { canvas: c, w, h } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
+    tex.image = c;
+    tex.needsUpdate = true;
+    geo.parameters.width = w * DISPLAY;
+    geo.parameters.height = h * DISPLAY;
+  }
+
+  function key(name) {
+    const party = state.party;
+    const member = party[memberIdx];
+    const slots = ['weapon', 'armor', 'helm', 'accessory'];
+
+    if (panel === null) {
+      if (name === 'left') {
+        memberIdx = (memberIdx - 1 + party.length) % party.length;
+        cursorIdx = 0;
+      } else if (name === 'right') {
+        memberIdx = (memberIdx + 1) % party.length;
+        cursorIdx = 0;
+      } else if (name === 'up') {
+        cursorIdx = (cursorIdx - 1 + 4) % 4;
+      } else if (name === 'down') {
+        cursorIdx = (cursorIdx + 1) % 4;
+      } else if (name === 'confirm') {
+        panel = slots[cursorIdx];
+        cursorIdx = 0;
+      } else if (name === 'cancel') {
+        return 'close';
+      }
+    } else {
+      const items = ITEMS.filter(it => {
+        if (it.kind !== panel) return false;
+        if (!canEquip(it, member)) return false;
+        if ((state.inventory.items[it.id] || 0) === 0) return false;
+        return true;
+      });
+      items.push({ id: '__remove__', name: '(remove)' });
+
+      if (name === 'up') {
+        cursorIdx = (cursorIdx - 1 + items.length) % items.length;
+      } else if (name === 'down') {
+        cursorIdx = (cursorIdx + 1) % items.length;
+      } else if (name === 'confirm') {
+        const it = items[cursorIdx];
+        if (it.id === '__remove__') {
+          const old = member.equipment[panel];
+          if (old) state.inventory.items[old] = (state.inventory.items[old] || 0) + 1;
+          member.equipment[panel] = null;
+        } else {
+          const old = member.equipment[panel];
+          if (old) state.inventory.items[old] = (state.inventory.items[old] || 0) + 1;
+          member.equipment[panel] = it.id;
+          state.inventory.items[it.id] -= 1;
+        }
+        panel = null;
+        cursorIdx = 0;
+      } else if (name === 'cancel') {
+        panel = null;
+        cursorIdx = 0;
+      }
+    }
+
+    redraw();
+    return null;
+  }
+
   return {
     mesh,
+    key,
     dispose() {
       ctx.scene.remove(mesh);
       mat.dispose();
