@@ -68,6 +68,7 @@ export async function create(ctx) {
 
   let busy = false;
   let selected = 0;
+  let inTavern = false;
   const state = getState();
 
   const ITEMS = ['Party', 'Shop', 'Tavern', 'Leave'];
@@ -81,10 +82,16 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 240, 220, 200, 'REDWELLS', 'panel');
+    frame(g, 40, height - 260, 220, 220, '', 'panel');
+
+    drawText(g, 'REDWELLS', 60, height - 240, {
+      colour: PALETTE['gold-light'],
+      scale: 3,
+      shadow: true,
+    });
 
     for (let i = 0; i < ITEMS.length; i++) {
-      const y = height - 180 + i * 36;
+      const y = height - 190 + i * 36;
       const isSel = i === selected;
       const colour = isSel ? PALETTE['gold-light'] : PALETTE.paper;
 
@@ -105,7 +112,7 @@ export async function create(ctx) {
       });
     }
 
-    drawText(g, `Marks: ${state.marks}`, 60, height - 50, {
+    drawText(g, `Marks: ${state.marks}`, 60, height - 40, {
       colour: PALETTE.gold,
       scale: 2,
       shadow: true,
@@ -115,6 +122,7 @@ export async function create(ctx) {
   drawHub();
 
   const keyHandler = async (e) => {
+    if (inTavern) return tavernHandler(e);
     if (busy) {
       if (e.key === 'Escape') {
         busy = false;
@@ -147,6 +155,7 @@ export async function create(ctx) {
         await m.done;
       } else if (selected === 2) {
         // Tavern
+        inTavern = true;
         canvas.style.display = '';
         drawTavern();
       } else {
@@ -176,9 +185,9 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 240, 300, 200, 'TAVERN', 'panel');
+    frame(g, 40, height - 280, 300, 240, '', 'panel');
 
-    drawText(g, 'TAVERN', 60, height - 220, {
+    drawText(g, 'TAVERN', 60, height - 260, {
       colour: PALETTE['gold-light'],
       scale: 3,
       shadow: true,
@@ -194,7 +203,7 @@ export async function create(ctx) {
       const { cost } = recruit({ battleNumber: battle, name, job });
       tavernOffers.push({ name, job, cost, battle, index: i });
 
-      const y = height - 170 + i * 50;
+      const y = height - 190 + i * 50;
       const bought = state.flags[`tavern${battle}_${i}`];
       const affordable = state.marks >= cost;
       const colour = bought ? PALETTE['stone-light'] : affordable ? PALETTE.paper : PALETTE['stone-light'];
@@ -216,7 +225,7 @@ export async function create(ctx) {
       });
     }
 
-    drawText(g, `Marks: ${state.marks}`, 60, height - 60, {
+    drawText(g, `Marks: ${state.marks}`, 60, height - 40, {
       colour: PALETTE.gold,
       scale: 2,
       shadow: true,
@@ -226,6 +235,7 @@ export async function create(ctx) {
   const tavernHandler = async (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
+      inTavern = false;
       selected = 2;
       canvas.style.display = '';
       drawHub();
