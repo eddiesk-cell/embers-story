@@ -139,8 +139,8 @@ test('GDD §5 Silkcut: Back Cut 80 JP / 5 MP / power 120 / crit 2.0', () => {
 
 // --- byJob behaviour ------------------------------------------------------
 
-test('GDD §5: byJob returns its job\'s ability count (A9/L9/H8/E8/S9, 1 reaction + 1 support each), tagged job', () => {
-  const COUNT = { Ashblade: 9, Longshot: 9, Hearthkeeper: 8, Emberwright: 8, Silkcut: 9 };
+test('GDD §5: byJob returns its job\'s ability count (A9/L9/H8/E9/S9, 1 reaction + 1 support each), tagged job', () => {
+  const COUNT = { Ashblade: 9, Longshot: 9, Hearthkeeper: 8, Emberwright: 9, Silkcut: 9 };
   for (const job of JOBS) {
     const list = byJob(job);
     assert.equal(list.length, COUNT[job], `${job} should have ${COUNT[job]} abilities`);
