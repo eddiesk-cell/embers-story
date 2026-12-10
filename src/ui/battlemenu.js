@@ -1,104 +1,198 @@
 // m-ui-battlemenu — Move / Act / Wait / Status menu + target picking (GDD §11, §2, ART §9).
-// createBattleMenu(layer) -> {show(b, unit), dispose()} plus key(name) for driving from tests/scene.
-// Draws a pixel menu onto a canvas scaled 2x (ART §9) using frames.js; wires input.js.
-import * as THREE from 'three';
+// createBattleMenu(layer) -> {show(b, unit): Promise<Action>, key(name), dispose()}.
+// DOM canvas menu (1:1 pixelated, bottom-left); show() resolves one engine Action then hides.
 import { frame } from './frames.js';
-import { bindInput } from './input.js';
-import { byJob } from '../data/abilities.js';
+import { drawText } from '../art/font.js';
+import { getState } from '../core/state.js';
 import { byKind } from '../data/items.js';
+import { moveRange } from '../battle/grid.js';
 import { PALETTE } from '../art/palette.js';
 
 const S = 2;
 const ROW_H = 16;
+const ROW_Y0 = 32;
+const MAX_ROWS = 8;
 const MAIN = ['Move', 'Act', 'Wait', 'Status'];
+const DIRS = ['N', 'E', 'S', 'W'];
+
+function drawCursor(g, x, y) {
+  g.fillStyle = PALETTE.paper;
+  g.beginPath(); g.moveTo(x + 3, y + 2); g.lineTo(x + 13, y + 8); g.lineTo(x + 3, y + 14); g.closePath(); g.fill();
+  g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 1;
+  g.stroke();
+  g.fillStyle = PALETTE['gold-light'];
+  g.fillRect(x + 12, y + 7, 2, 2);
+}
 
 export function createBattleMenu(layer) {
-  let b = null, unit = null, mode = 'main', cursor = 0, list = MAIN.slice();
-  let input = null, tex = null, mesh = null, mat = null, geo = null;
+  let b = null, unit = null, mode = 'main', cursor = 0, scroll = 0, facingIdx = 2;
+  let list = MAIN.slice(), resolve = null;
 
   const canvas = document.createElement('canvas');
   canvas.style.position = 'absolute';
-  canvas.style.pointerEvents = 'none';
+  canvas.style.left = '16px';
+  canvas.style.bottom = '16px';
+  canvas.style.imageRendering = 'pixelated';
+  canvas.style.display = 'none';
   layer.appendChild(canvas);
 
-  tex = new THREE.CanvasTexture(canvas);
-  tex.magFilter = tex.minFilter = THREE.NearestFilter;
-  mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthTest: false });
-  geo = new THREE.PlaneGeometry(1, 1);
-  mesh = new THREE.Mesh(geo, mat);
-  mesh.visible = false;
+  function ownedConsumables() {
+    const inv = getState().inventory.items;
+    return byKind('consumable').filter((i) => (inv[i.id] ?? 0) > 0);
+  }
 
-  function items(u) {
-    if (mode === 'act') {
-      const ab = byJob(u.job || 'Ashblade').filter((a) => a.kind === 'Active');
-      const it = byKind('consumable');
-      return [...ab.map((a) => `${a.name} ${a.mp}MP`), ...it.map((i) => i.name)];
+  function entries(m) {
+    if (m === 'act') {
+      const acts = unit.abilities.map((a) => ({
+        text: `${a.name} ${a.mp}MP`,
+        dim: a.mp > (unit.mp ?? 0),
+        action: () => ({ kind: 'ability', ability: a, target: null }),
+      }));
+      acts.unshift({ text: 'Attack', dim: false, action: () => ({ kind: 'attack', target: null }) });
+      const items = ownedConsumables().map((i) => ({
+        text: `${i.name} x${getState().inventory.items[i.id]}`,
+        dim: false,
+        action: () => ({ kind: 'item', item: i, target: null }),
+      }));
+      return [...acts, ...items];
     }
-    if (mode === 'status') {
+    if (m === 'move') {
+      // shortcut: b.grid is not provided by the engine yet; Move draws dimmed and does nothing.
+      return b.grid ? moveRange(b.grid, unit).map((t) => ({ text: `Move to ${t.x},${t.y}`, dim: false, tile: t })) : [];
+    }
+    if (m === 'status') {
       return [
-        `HP ${u.hp ?? '?'}/${u.maxhp ?? '?'}`,
-        `MP ${u.mp ?? '?'}/${u.maxmp ?? '?'}`,
-        `Lv ${u.level ?? 1}`,
-        `Facing ${u.facing ?? '-'}`,
+        { text: `HP ${unit.hp}/${unit.maxHp}`, dim: false },
+        { text: `MP ${unit.mp}/${unit.maxMp}`, dim: false },
+        { text: `Job ${unit.job}`, dim: false },
+        { text: `CT ${unit.ct ?? 0}`, dim: false },
       ];
     }
-    return MAIN;
+    return MAIN.map((t) => ({ text: t, dim: false }));
   }
 
   function redraw() {
-    const w = 160, h = 24 + Math.max(1, list.length) * ROW_H;
-    canvas.width = w * S; canvas.height = h * S;
+    const rows = list.length;
+    const h = ROW_Y0 + Math.min(rows, MAX_ROWS) * ROW_H;
+    canvas.width = 160 * S; canvas.height = h * S;
+    canvas.style.width = `${160 * S}px`;
+    canvas.style.height = `${h * S}px`;
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
-    frame(g, 0, 0, w, h, unit ? unit.name || 'Unit' : '', 'panel');
-    list.forEach((name, i) => {
-      const y = (24 + i * ROW_H) * S;
-      if (cursor === i) {
-        g.fillStyle = PALETTE.paper;
-        g.beginPath();
-        g.moveTo(6 * S, y + 3 * S); g.lineTo(14 * S, y + 8 * S); g.lineTo(6 * S, y + 13 * S);
-        g.closePath(); g.fill();
-      }
-      g.font = `${8 * S}px monospace`;
-      g.fillStyle = PALETTE.paper;
-      g.fillText(name, 20 * S, y + 12 * S);
-    });
-    tex.needsUpdate = true;
+    frame(g, 0, 0, 160, h, mode === 'main' ? unit.name || 'Unit' : modeLabel(), 'panel');
+    scroll = Math.max(0, Math.min(scroll, Math.max(0, rows - MAX_ROWS)));
+    const shown = rows - scroll <= MAX_ROWS ? Math.min(rows, MAX_ROWS) : MAX_ROWS;
+    for (let i = scroll; i < scroll + shown; i++) {
+      const e = list[i];
+      const y = (ROW_Y0 + (i - scroll) * ROW_H) * S;
+      drawText(g, e.text, 20 * S, y + 5 * S, { colour: e.dim ? PALETTE['stone-mid'] : PALETTE.paper, scale: 2 });
+      if (cursor === i) drawCursor(g, 6 * S, y + 1 * S);
+    }
   }
 
-  function setMode(m) {
-    mode = m; cursor = 0;
-    list = items(unit);
-    if (input) input.setMode(m === 'target' ? 'facing' : 'cursor');
+  function modeLabel() {
+    if (mode === 'act') return 'Act';
+    if (mode === 'move') return 'Move';
+    if (mode === 'status') return 'Status';
+    if (mode === 'wait') return 'Wait';
+    return 'Act';
+  }
+
+  function targets() {
+    const living = b.units.filter((u) => u !== unit && u.hp > 0);
+    const enemies = living.filter((u) => (u.team || u.side) !== 'player');
+    const allies = living.filter((u) => (u.team || u.side) === 'player');
+    return enemies.length + allies.length > 0 && mode !== 'ally' ? [...enemies, ...allies] : [...allies, ...enemies];
+  }
+
+  function enter(m) {
+    mode = m; cursor = 0; scroll = 0; facingIdx = 2;
+    list = entries(m);
+    if (m === 'wait') { draw(); return; }
+    draw();
+  }
+
+  function draw() { redraw(); }
+
+  function moveCursor(dy) {
+    if (mode === 'wait') return;
+    if (!list.length) return;
+    cursor = (cursor + dy + list.length) % list.length;
+    if (cursor < scroll) scroll = cursor;
+    if (cursor >= scroll + MAX_ROWS) scroll = cursor - MAX_ROWS + 1;
     redraw();
   }
 
-  function key(name) {
-    if (name === 'up') { cursor = (cursor - 1 + list.length) % list.length; redraw(); return; }
-    if (name === 'down') { cursor = (cursor + 1) % list.length; redraw(); return; }
-    if (name === 'cancel') { setMode('main'); return; }
-    const choice = list[cursor];
-    if (mode === 'main') {
-      if (choice === 'Act') setMode('act');
-      else if (choice === 'Status') setMode('status');
-      else if (choice === 'Move') setMode('move');
-      else if (choice === 'Wait') setMode('wait');
+  function confirm() {
+    if (mode === 'wait') {
+      done({ kind: 'wait', facing: DIRS[facingIdx] });
+      return;
     }
+    const e = list[cursor];
+    if (!e || e.dim) return;
+    if (mode === 'main') {
+      if (e.text === 'Act') enter('act');
+      else if (e.text === 'Status') enter('status');
+      else if (e.text === 'Move') { if (b.grid) enter('move'); }
+      else if (e.text === 'Wait') enter('wait');
+      return;
+    }
+    if (mode === 'act') {
+      if (e.action) { pending = e.action(); enter('target'); }
+      return;
+    }
+    if (mode === 'move' && e.tile) { done({ kind: 'move', to: e.tile }); return; }
+    if (mode === 'target') {
+      const action = pending();
+      action.target = targets()[cursor];
+      done(action);
+    }
+  }
+
+  let pending = null;
+
+  function cancel() {
+    if (mode === 'main') return;
+    if (mode === 'status' || mode === 'move' || mode === 'wait') enter('main');
+    else if (mode === 'act' || mode === 'target') enter('act');
+  }
+
+  function done(action) {
+    canvas.style.display = 'none';
+    const r = resolve; resolve = null;
+    if (r) r(action);
+  }
+
+  function key(name) {
+    if (!b || canvas.style.display === 'none') return;
+    if (mode === 'wait') {
+      if (name === 'left') { facingIdx = (facingIdx + 3) % 4; drawFacing(); return; }
+      if (name === 'right') { facingIdx = (facingIdx + 1) % 4; drawFacing(); return; }
+    }
+    if (name === 'up') moveCursor(-1);
+    else if (name === 'down') moveCursor(1);
+    else if (name === 'confirm') confirm();
+    else if (name === 'cancel') cancel();
+  }
+
+  function drawFacing() {
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    frame(g, 0, 0, 160, 24 + ROW_H, 'Wait — face', 'panel');
+    drawText(g, DIRS[facingIdx], 20 * S, (24 + 6) * S, { colour: PALETTE.paper, scale: 2 });
+    drawCursor(g, 6 * S, 27 * S);
   }
 
   return {
     show(bb, u) {
-      b = bb; unit = u; mode = 'main'; cursor = 0;
-      list = items(u);
-      mesh.visible = true;
+      b = bb; unit = u; mode = 'main'; cursor = 0; scroll = 0;
+      list = entries('main');
+      canvas.style.display = 'block';
       redraw();
+      return new Promise((r) => { resolve = r; });
     },
     key,
-    get mode() { return mode; },
-    dispose() {
-      if (input) input.dispose();
-      tex.dispose(); mat.dispose(); geo.dispose();
-      canvas.remove();
-    },
+    dispose() { canvas.remove(); },
   };
 }

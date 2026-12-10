@@ -1,7 +1,9 @@
-// m-ui-battlemenu — sandbox: shows the battle menu output alone, big and lit (GDD §11, ART §9).
+// m-ui-battlemenu — sandbox: shows the battle menu output alone (GDD §11, ART §9).
 
 import * as THREE from 'three';
 import { createBattleMenu } from '../ui/battlemenu.js';
+import { getState } from '../core/state.js';
+import { fromMember, fromEnemy } from '../battle/units.js';
 import { PALETTE } from '../art/palette.js';
 
 export async function create(ctx) {
@@ -12,21 +14,28 @@ export async function create(ctx) {
   layer.style.position = 'absolute';
   layer.style.top = '0';
   layer.style.left = '0';
+  layer.style.width = '100%';
+  layer.style.height = '100%';
   document.body.appendChild(layer);
 
   const menu = createBattleMenu(layer);
-  const unit = { name: 'Seryn', job: 'Ashblade', hp: 20, maxhp: 20, mp: 10, maxmp: 10, level: 1, facing: 'S' };
-  menu.show({ units: [unit] }, unit);
-  menu.key('down');  // Move -> Act
-  menu.key('confirm'); // open Act list
+
+  const state = getState();
+  state.party[0].abilities.learned = ['cleave-ashblade', 'ember-cleave-ashblade'];
+  state.party[0].mp = 8;
+  state.inventory.items['salve'] = 2;
+
+  const seryn = fromMember(state.party[0], 3, 3);
+  seryn.mp = 8;
+  const enemy = fromEnemy('compact-soldier', 1, 5, 3);
+  const b = { units: [seryn, enemy] };
+
+  menu.show(b, seryn);
+  menu.key('down');   // Move -> Act
+  menu.key('confirm'); // open Act
 
   const cam = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
   cam.position.set(0, 0, 3);
-
-  // "Big and lit": scale the canvas up so the pixel UI is readable.
-  const canvas = layer.querySelector('canvas');
-  canvas.style.width = '512px';
-  canvas.style.height = 'auto';
 
   window.__ember.ready = true;
 
