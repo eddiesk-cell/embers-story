@@ -143,11 +143,9 @@ export async function create(ctx) {
 
       if (selected === 0) {
         const m = openMenu('party', { scene: uiScene, input });
-        m.mesh.scale.setScalar(1 / 0.09);
         await m.done;
       } else if (selected === 1) {
         const m = openMenu('shop', { scene: uiScene, input });
-        m.mesh.scale.setScalar(1 / 0.09);
         await m.done;
       } else if (selected === 2) {
         // Tavern

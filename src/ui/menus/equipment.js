@@ -125,19 +125,23 @@ export function open(ctx) {
   let cursorIdx = 0;
 
   const { canvas, w, h } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
-  const tex = new THREE.CanvasTexture(canvas);
+  let tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = tex.minFilter = THREE.NearestFilter;
 
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthTest: false });
-  const geo = new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY);
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY), mat);
+  mesh.scale.setScalar(1 / DISPLAY);
   ctx.scene.add(mesh);
 
   function redraw() {
     const { canvas: c } = renderEquipmentMenu(state, memberIdx, panel, cursorIdx);
-    tex.image = c;
-    tex.needsUpdate = true;
+    tex.dispose();
+    tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = tex.minFilter = THREE.NearestFilter;
+    mat.map = tex;
+    mat.needsUpdate = true;
   }
 
   function key(name) {
@@ -205,7 +209,7 @@ export function open(ctx) {
     dispose() {
       ctx.scene.remove(mesh);
       mat.dispose();
-      geo.dispose();
+      mesh.geometry.dispose();
       tex.dispose();
     },
   };

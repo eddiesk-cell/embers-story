@@ -10,7 +10,7 @@ import { openMenu } from './index.js';
 
 const S = 2;
 const DISPLAY = 0.09;
-const NAME_W = 40;
+const NAME_W = 56;
 const JOB_W  = 44;
 const LV_W   = 14;
 const ROW_H  = 12;
@@ -112,22 +112,25 @@ export function open(ctx) {
   let hidden = false;
 
   const { canvas, w, h } = renderPartyMenu(state, cursorIdx, pickedIdx, actionIdx, pickedIdx !== null && actionIdx === 3);
-  const tex = new THREE.CanvasTexture(canvas);
+  let tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = tex.minFilter = THREE.NearestFilter;
 
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthTest: false });
-  const geo = new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY);
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY), mat);
+  mesh.scale.setScalar(1 / DISPLAY);
   ctx.scene.add(mesh);
 
   function redraw() {
     const { canvas: c, w: cw, h: ch } = renderPartyMenu(state, cursorIdx, pickedIdx, actionIdx, pickedIdx !== null && actionIdx === 3);
-    tex.image = c;
-    tex.needsUpdate = true;
-    // The panel changes size between the party list and the action list; the plane
-    // has to follow or the new rows render outside the old geometry.
-    geo.dispose();
+    // A texture cannot change size in place: replace the texture and geometry together.
+    tex.dispose();
+    tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = tex.minFilter = THREE.NearestFilter;
+    mat.map = tex;
+    mat.needsUpdate = true;
+    mesh.geometry.dispose();
     mesh.geometry = new THREE.PlaneGeometry(cw * DISPLAY, ch * DISPLAY);
   }
 
@@ -138,6 +141,7 @@ export function open(ctx) {
       return null;
     }
     hidden = true;
+    ctx.scene.remove(mesh);
     const m = openMenu({ 0: 'jobs', 1: 'equipment', 2: 'learn' }[idx], { scene: ctx.scene, input: ctx.input, memberIdx: pickedIdx });
     m.done.then(() => { hidden = false; ctx.scene.add(mesh); redraw(); });
     return 'hidden';
@@ -190,7 +194,7 @@ export function open(ctx) {
     dispose() {
       ctx.scene.remove(mesh);
       mat.dispose();
-      geo.dispose();
+      mesh.geometry.dispose();
       tex.dispose();
     },
   };
