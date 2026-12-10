@@ -127,12 +127,14 @@ function drawEmberwrightOutfit(g, j, view, back) {
 
 function drawEmberwrightHelm(g, j, view) {
   const half = 4;
+  const brimY = 14;
   for (let r = 0; r < 10; r++) {
-    const y = 14 - r;
-    const h = Math.max(1, Math.round((r / 9) * half));
+    const y = brimY - r - 1;
+    if (y < 0) continue;
+    const h = Math.max(1, Math.round(((9 - r) / 9) * half));
     px(g, 16 - h, y, h * 2, 1, r % 3 === 0 ? lighten(j.cloth[1]) : j.cloth[1]);
   }
-  box(g, 10, 14, 12, 2, darken(j.cloth[1]));
+  box(g, 10, brimY, 12, 2, darken(j.cloth[1]));
 }
 
 // Silkcut: low hood y3-11 with 2 px gold-light eye slit at y9, short cape, red scarf
