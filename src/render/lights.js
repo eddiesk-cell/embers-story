@@ -7,9 +7,9 @@ import { get } from '../data/maps/index.js';
 // ground colour is warmed too so shadows read as shadow, not as black.
 const RIGS = {
   b1: { sun: [-0.5, 0.6, 0.4], color: '#ffd0a0', intensity: 2.6, hemi: ['#9ab8e8', '#6a5038', 0.9], points: [] },
-  b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 2.2, hemi: ['#cfe0e8', '#3a4a34', 0.6], points: [] },
-  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.6, hemi: ['#8a7aa0', '#4a3a3a', 0.75], points: [] },
-  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.7, hemi: ['#3a4a6c', '#1a1424', 0.5], points: [] },
+  b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 3.0, hemi: ['#cfe0e8', '#3a4a34', 0.9], points: [] }, // p5-light2: lifted to fix crushed blacks
+  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 2.2, hemi: ['#8a7aa0', '#4a3a3a', 1.0], points: [] }, // p5-light2: lifted for dusk readability
+  b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.7, hemi: ['#3a4a6c', '#1a1424', 0.7], points: [] }, // p5-light2: night stays night, lifted hemi for tile-edge readability
   b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 1.0, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 0.45], points: [] },
   town: { sun: [-0.4, 0.7, 0.5], color: '#ffd8a0', intensity: 1.7, hemi: [PALETTE['hemi-town-sky'], PALETTE['ground-town'], 0.55], points: [
     { color: '#ffd766', range: 5, intensity: 25, pos: [-2, 2, 0] },
@@ -116,7 +116,7 @@ export function lightRig(scene, mapId) {
   for (let i = 0; i < points.length; i++) {
     const color = isB4 ? '#ffa02e' : isB5 ? '#ffa02e' : '#ffd766';
     const range = isB4 ? 5 : isB5 ? 7 : 6;
-    const intensity = isB4 ? 30 : isB5 ? 50 : 25;
+    const intensity = isB4 ? 30 : isB5 ? 20 : 25; // p5-light2: b5 lava points lowered 50→20 to stop blow-out
     const flicker = isB4 ? 0.15 : 0;
 
     const light = new THREE.PointLight(color, intensity, range, 2);

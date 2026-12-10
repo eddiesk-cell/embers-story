@@ -12,9 +12,9 @@ import { grade, PALETTE } from '../art/palette.js';
 const MAPS = {
   b1: { fog: 0.012, bloom: 0.5, vignette: 0.3, gradeStrength: 0.35, haze: 0.05, exposure: 1.0 },
   b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.25, exposure: 1.0 },
-  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45, exposure: 1.2 },
-  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255, exposure: 1.1 },
-  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1, exposure: 0.85 },
+  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45, exposure: 1.0 },
+  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255, exposure: 1.0 },
+  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1, exposure: 1.0 },
   town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.25, exposure: 1.0 },
   world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.35, sepia: 1, exposure: 1.0 },
   title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.35, exposure: 1.0 },
@@ -50,7 +50,7 @@ const FinalShader = {
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
       c.rgb = mix(c.rgb, c.rgb * uTint, uGradeStrength) * uExposure;
-      c.rgb = (c.rgb - 0.5) * 1.08 + 0.5;
+      // p5-light2: contrast moved after OutputPass (screen-space) — linear contrast crushed <0.04 to black
       // ART §7 extras: world-map sepia grade, B1 warm haze layer alpha 0.05.
       if (uHaze > 0.0) c.rgb = mix(c.rgb, vec3(1.0, 0.85, 0.6), uHaze);
       if (uSepia > 0.0) {
