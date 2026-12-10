@@ -42,7 +42,7 @@ const FOES = {
   'sister-ilyra': { skin: '#8A6A6A', hair: '#6A4A4A', eye: '#7FA3B8', outfit: '#966F6F', veil: 1 },
   'emberwolf': { skin: '#4C4458', hair: '#4C4458', eye: '#FFA02E', outfit: '#4C4458', beast: 1 },
   'moss-toad': { skin: '#41634A', hair: '#2A4430', eye: '#FFD766', outfit: '#41634A', beast: 1, toad: 1 },
-  'ash-wraith': { skin: '#5C5670', hair: '#3A3444', eye: '#EFE6D8', outfit: '#5C5670', hood: 1, veil: 1 },
+  'ash-wraith': { skin: '#5C5670', hair: '#3A3444', eye: '#EFE6D8', outfit: '#5C5670', hood: 1, veil: 1, eyes: 1 },
   'bridge-troll': { skin: '#6A5038', hair: '#4A3428', eye: '#B03030', outfit: '#6A5038', beast: 1, tusks: 1 },
   'ember-sentinel': { skin: '#5C5670', hair: '#5C5670', eye: '#FFA02E', outfit: '#5C5670', helm: 1, seams: '#FF6A00' },
   'hollow-warden': { skin: '#5A1408', hair: '#3A1408', eye: '#FFA02E', outfit: '#C23C14', helm: 1, crown: 1, seams: '#FFA02E' },
@@ -260,38 +260,85 @@ function drawMask(g, spec, expr) {
   rect(g, shade(spec.skin, 'white'), mx, my, 6, expr === 'angry' ? 1 : 2);
 }
 
-// Enemy headgear/beast shapes, read at the 16 px turn-bar size.
+// Enemy headgear/beast shapes, read at the 16 px turn-bar size. Every enemy shows
+// eyes (or a glowing visor) and a shape you can name: wolf with ears and a muzzle,
+// toad with bulging eyes and a wide mouth, troll with a brow and tusks, wraith with
+// two glowing eyes in a dark hood, crossbowman with a face under the hood.
 function drawGear(g, spec) {
   const hy = HEAD_Y;
-  if (spec.kettle) { // broad-brimmed kettle helm
+  if (spec.kettle) { // broad-brimmed kettle helm, face open below the brim
     rect(g, PALETTE.ink, HEAD_X - 6, hy - 2, HEAD_W + 12, 4);
     rect(g, spec.hair, HEAD_X - 5, hy - 1, HEAD_W + 10, 2);
-    rect(g, PALETTE.ink, HEAD_X + 5, hy - 8, 14, 8);
-    rect(g, spec.hair, HEAD_X + 6, hy - 7, 12, 6);
   } else if (spec.crown) { // spiked crown
     rect(g, PALETTE.ink, HEAD_X - 4, hy - 7, HEAD_W + 8, 9);
     rect(g, spec.hair, HEAD_X - 3, hy - 6, HEAD_W + 6, 7);
     for (let i = 0; i < 3; i++) { rect(g, PALETTE.ink, HEAD_X + 2 + i * 8, hy - 12, 4, 6); rect(g, spec.seams, HEAD_X + 3 + i * 8, hy - 11, 2, 5); }
-  } else if (spec.helm) { // closed helm over the top of the head
-    rect(g, PALETTE.ink, HEAD_X - 3, hy - 3, HEAD_W + 6, 16);
-    rect(g, spec.hair, HEAD_X - 2, hy - 2, HEAD_W + 4, 14);
-    rect(g, shade(spec.hair, 'ink'), HEAD_X - 2, hy + 9, HEAD_W + 4, 3);
+  } else if (spec.helm) { // open-face helm: band across the forehead, face shows
+    rect(g, PALETTE.ink, HEAD_X - 3, hy - 2, HEAD_W + 6, 7);
+    rect(g, spec.hair, HEAD_X - 2, hy - 1, HEAD_W + 4, 5);
   } else if (spec.hood) {
     rect(g, PALETTE.ink, HEAD_X - 4, hy - 3, HEAD_W + 8, 22);
     rect(g, spec.hair, HEAD_X - 3, hy - 2, HEAD_W + 6, 20);
-    rect(g, shade(spec.hair, 'ink'), HEAD_X + 4, hy + 2, HEAD_W - 8, 12);
+    // Shadowed opening: eyes glow inside it.
+    rect(g, shade(spec.hair, 'ink'), HEAD_X + 3, hy + 7, HEAD_W - 6, 10);
+    // Hooded enemies keep a face; the brow band above is the only thing the hood
+    // takes away.
+    if (spec.eyes) {
+      const y = HEAD_Y + 10;
+      for (const x of [HEAD_X + 6, HEAD_X + HEAD_W - 10]) {
+        rect(g, spec.eye, x - 1, y - 1, 6, 6); // glow halo
+        rect(g, PALETTE.ink, x, y, 4, 4);
+        rect(g, PALETTE.white, x + 1, y + 1, 2, 2);
+      }
+    } else if (!spec.visor) {
+      const light = shade(spec.skin, 'white');
+      const y = HEAD_Y + 10;
+      rect(g, PALETTE.ink, HEAD_X + 4, y, HEAD_W - 8, 5);
+      rect(g, light, HEAD_X + 5, y + 1, 4, 3);
+      rect(g, light, HEAD_X + HEAD_W - 9, y + 1, 4, 3);
+      rect(g, PALETTE.ink, HEAD_X + 6, y + 2, 2, 2);
+      rect(g, PALETTE.ink, HEAD_X + HEAD_W - 8, y + 2, 2, 2);
+    }
   }
   if (spec.veil) { rect(g, PALETTE.ink, HEAD_X - 5, hy + 14, HEAD_W + 10, 12); rect(g, shade(spec.outfit, 'ink'), HEAD_X - 4, hy + 15, HEAD_W + 8, 10); }
   if (spec.halo) { rect(g, PALETTE.ink, HEAD_X + 2, hy - 10, HEAD_W - 4, 6); rect(g, spec.eye, HEAD_X + 3, hy - 9, HEAD_W - 6, 4); }
-  if (spec.beast) { // snout, so the chip reads as an animal, not a person
-    rect(g, PALETTE.ink, HEAD_X + 6, hy + 17, 12, 7);
-    rect(g, shade(spec.skin, 'ink'), HEAD_X + 7, hy + 18, 10, 5);
+  if (spec.beast) { // animal head: ears up, eyes and muzzle in the visible crop
+    rect(g, PALETTE.ink, HEAD_X + 2, hy - 5, 6, 8); rect(g, spec.skin, HEAD_X + 3, hy - 4, 4, 6);
+    rect(g, PALETTE.ink, HEAD_X + HEAD_W - 8, hy - 5, 6, 8); rect(g, spec.skin, HEAD_X + HEAD_W - 7, hy - 4, 4, 6);
+    const ey = hy + 5; // eye row, inside the chip crop (source y 6..34)
+    for (const x of [HEAD_X + 4, HEAD_X + HEAD_W - 9]) {
+      rect(g, PALETTE.ink, x, ey, 5, 5);
+      rect(g, spec.eye, x + 1, ey + 1, 3, 3);
+      rect(g, PALETTE.ink, x + 2, ey + 2, 1, 1);
+    }
+    const my = hy + 15; // muzzle below the eyes
+    rect(g, PALETTE.ink, HEAD_X + 5, my, HEAD_W - 10, 8);
+    rect(g, shade(spec.skin, 'ink'), HEAD_X + 6, my + 1, HEAD_W - 12, 6);
+    rect(g, PALETTE.ink, HEAD_X + HEAD_W / 2 - 2, my + 2, 4, 3); // nose
   }
-  if (spec.toad) { // eye bumps above the mask
-    for (const x of [HEAD_X + 3, HEAD_X + HEAD_W - 9]) { rect(g, PALETTE.ink, x, hy - 4, 6, 6); rect(g, spec.eye, x + 1, hy - 3, 4, 4); }
+  if (spec.toad) { // bulging eyes and a wide mouth, both inside the chip crop
+    for (const x of [HEAD_X + 2, HEAD_X + HEAD_W - 10]) {
+      rect(g, PALETTE.ink, x, hy + 3, 8, 8);
+      rect(g, spec.eye, x + 1, hy + 4, 6, 6);
+      rect(g, PALETTE.ink, x + 3, hy + 6, 2, 3);
+    }
+    rect(g, PALETTE.ink, HEAD_X + 4, hy + 17, HEAD_W - 8, 6); // wide mouth
+    rect(g, shade(spec.skin, 'white'), HEAD_X + 5, hy + 18, HEAD_W - 10, 4);
   }
-  if (spec.tusks) { rect(g, PALETTE.paper, HEAD_X + 7, hy + 22, 2, 4); rect(g, PALETTE.paper, HEAD_X + HEAD_W - 9, hy + 22, 2, 4); }
-  if (spec.visor) { rect(g, PALETTE.ink, HEAD_X + 3, hy + 11, HEAD_W - 6, 5); rect(g, spec.visor, HEAD_X + 4, hy + 12, HEAD_W - 8, 3); }
+  if (spec.tusks) { // heavy brow over the eyes, tusks at the jaw line
+    rect(g, PALETTE.ink, HEAD_X + 3, hy + 3, HEAD_W - 6, 3);
+    rect(g, shade(spec.skin, 'ink'), HEAD_X + 4, hy + 4, HEAD_W - 8, 2);
+    rect(g, PALETTE.paper, HEAD_X + 6, hy + 21, 2, 5);
+    rect(g, PALETTE.paper, HEAD_X + HEAD_W - 8, hy + 21, 2, 5);
+  }
+  if (spec.visor) { rect(g, PALETTE.ink, HEAD_X + 2, hy + 10, HEAD_W - 4, 6); rect(g, spec.visor, HEAD_X + 3, hy + 11, HEAD_W - 6, 4); }
+  if (spec.eyes) { // wraith: two glowing eyes inside the dark hood opening
+    const y = HEAD_Y + 10;
+    for (const x of [HEAD_X + 6, HEAD_X + HEAD_W - 10]) {
+      rect(g, PALETTE.ink, x, y, 4, 4);
+      rect(g, spec.eye, x + 1, y + 1, 2, 2);
+    }
+  }
 }
 
 function draw(spec, expr) {

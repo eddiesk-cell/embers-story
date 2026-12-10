@@ -85,7 +85,7 @@ export function createTurnBar(layer) {
         // fall back to their own name-derived id, never to the hero's face.
         const id = u.id || u.name || (u.team === 'enemy' ? 'foe' : 'seryn');
         const pt = portrait ? portrait(id) : null;
-        if (pt) g.drawImage(pt.image, 20, 8, 24, 24, 0, 0, 16, 16);
+        if (pt) g.drawImage(pt.image, 18, 6, 28, 28, 0, 0, 16, 16);
         cv.style.width = `${16 * UI_SCALE}px`;
         cv.style.height = `${16 * UI_SCALE}px`;
         cv.style.imageRendering = 'pixelated';
