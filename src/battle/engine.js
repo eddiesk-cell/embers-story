@@ -64,13 +64,15 @@ export function battleUpdate(b, dt) {
     b.turnCount++;
     emit('turn:unit', { unitId: u.id });
 
-    // GDD §6: Down countdown — when a unit is Down (ko, hp 0), decrement countdown; at 0 it's gone.
-    for (const unit of b.units) {
-      if (unit.ko && unit.koCountdown > 0) {
-        unit.koCountdown--;
-        if (unit.koCountdown <= 0) {
-          unit.gone = true;
-          emit('unit:gone', { unitId: unit.id });
+    // GDD §6: Down countdown — when a unit is Down (ko, hp 0), decrement countdown on owner's team turns; at 0 it's gone.
+    if (u.team === 'player') {
+      for (const unit of b.units) {
+        if (unit.ko && unit.koCountdown > 0 && unit.team === 'player') {
+          unit.koCountdown--;
+          if (unit.koCountdown <= 0) {
+            unit.gone = true;
+            emit('unit:gone', { unitId: unit.id });
+          }
         }
       }
     }
@@ -79,6 +81,7 @@ export function battleUpdate(b, dt) {
       u.turn = { moved: false, acted: false };
       tickStatuses(u);
       b.waiting = true;
+      checkCountdown(b);
       return;
     }
 
@@ -333,6 +336,13 @@ function checkVictory(b) {
   const playersAlive = b.units.some((u) => u.team === 'player' && u.hp > 0 && !u.gone);
   if (!enemiesAlive) { b.phase = 'victory'; return; }
   if (!playersAlive) { b.phase = 'defeat'; return; }
+}
+
+// GDD §6: check countdown expiry — if Seryn goes gone, defeat.
+function checkCountdown(b) {
+  if (b.phase !== 'playing') return;
+  const seryn = b.units.find((u) => u.id === 'seryn' && u.team === 'player');
+  if (seryn && seryn.gone) { b.phase = 'defeat'; return; }
 }
 
 export function serialize(b) {
