@@ -88,12 +88,12 @@ function doAbility(b, unit, action) {
         ally.hp += heal;
       }
       if (ability.status) for (const ally of targets) applyStatus(ally, ability.status, ability.statusDuration ?? 4);
-      return { kind: 'heal', target: t, at: { x: ax, y: ay }, rad, targets };
+      return { kind: 'heal', target: t, at: { x: ax, y: ay }, rad, targets, ability };
     }
     const heal = Math.min(healAmount(ability.power ?? ability.heal, unit.ma ?? 0, t.maxHp), t.maxHp - t.hp);
     t.hp += heal;
     if (ability.status) applyStatus(t, ability.status, ability.statusDuration ?? 4);
-    return { kind: 'heal', target: t, heal };
+    return { kind: 'heal', target: t, heal, ability };
   }
 
   unit.mp = (unit.mp ?? 0) - mpCost;
@@ -122,13 +122,13 @@ function doAbility(b, unit, action) {
       checkKO(target);
       if (ability.status && (isAlly || dmg > 0)) applyStatus(target, ability.status, ability.statusDuration ?? 4);
     }
-    return { kind: 'ability', target: t, at: { x: ax, y: ay }, rad, hits };
+    return { kind: 'ability', target: t, at: { x: ax, y: ay }, rad, hits, ability };
   }
 
   // Hit roll for damaging ability (single target)
   if (!isAlly) {
     const hit = rollHit(b, unit, t, 85);
-    if (!hit) return { kind: 'ability', target: t, miss: true };
+    if (!hit) return { kind: 'ability', target: t, miss: true, ability };
   }
 
   const dmg = ability.stat === 'pa'
@@ -138,7 +138,7 @@ function doAbility(b, unit, action) {
   const applied = dmg >= 0 ? applyDamage(t, dmg) : (t.hp = Math.min(t.maxHp, t.hp - dmg), -dmg);
   checkKO(t);
   if (ability.status && (isAlly || dmg > 0)) applyStatus(t, ability.status, ability.statusDuration ?? 4);
-  return { kind: 'ability', target: t, damage: dmg };
+  return { kind: 'ability', target: t, damage: dmg, ability };
 }
 
 // GDD §7 item: flat heal, overflow wasted. Remove from inventory.
