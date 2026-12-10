@@ -131,7 +131,7 @@ test('fromMember with job "ashblade" — job "Ashblade", base PA as pa', () => {
   assert.deepEqual(u.statuses, []);
 });
 
-test('fromMember with custom stats overrides job base', () => {
+test('fromMember with custom stats overrides job base; hp/mp start at FULL, computed from job and level', () => {
   const u = fromMember({
     id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 55, mp: 10,
     abilities: { learned: [] },
@@ -141,23 +141,25 @@ test('fromMember with custom stats overrides job base', () => {
   assert.equal(u.ma, 30);
   assert.equal(u.paDef, 50);
   assert.equal(u.maDef, 35);
-  assert.equal(u.hp, 55);
-  assert.equal(u.maxHp, 60);
-  assert.equal(u.mp, 10);
-  assert.equal(u.maxMp, 15);
+  assert.equal(u.maxHp, JOBS.Ashblade.base.HP + JOBS.Ashblade.growths[4] * (1 - 1)); // job+level, not stats.HP
+  assert.equal(u.hp, u.maxHp); // battle starts at FULL hp regardless of member.hp 55
+  assert.equal(u.maxMp, JOBS.Ashblade.base.MP + JOBS.Ashblade.growths[5] * (1 - 1));
+  assert.equal(u.mp, u.maxMp); // FULL mp regardless of member.mp 10
   assert.equal(u.speed, 18);
   assert.equal(u.x, 1);
   assert.equal(u.y, 2);
 });
 
-test('fromMember clamps hp when member hp exceeds maxHp', () => {
+test('fromMember starts at FULL hp/mp even when member hp exceeds job maxHp (no clamp needed)', () => {
   const u = fromMember({
-    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 1, hp: 70, mp: 12,
+    id: 'seryn', name: 'Seryn', job: 'ashblade', level: 2, hp: 70, mp: 12,
     abilities: { learned: [] },
     stats: { PA: 80, MA: 30, PAD: 50, MAD: 35, HP: 60, MP: 15, Spd: 18 },
   }, 0, 0);
-  assert.equal(u.hp, 60);
-  assert.equal(u.maxHp, 60);
+  const maxHp = JOBS.Ashblade.base.HP + JOBS.Ashblade.growths[4] * (2 - 1); // 62 + 9
+  assert.equal(u.maxHp, maxHp);
+  assert.equal(u.hp, maxHp); // full from job+level, not clamped to stats.HP
+  assert.equal(u.mp, JOBS.Ashblade.base.MP + JOBS.Ashblade.growths[5] * (2 - 1));
 });
 
 test('fromMember maps learned ability ids through ability()', () => {
