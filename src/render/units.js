@@ -28,13 +28,14 @@ function shadowTex() {
 }
 
 export function unitView(unit, scene, heights) {
-  const job = String(unit.job ?? 'ashblade').toLowerCase();
   const team = unit.team === 'enemy' || unit.side === 'enemy' ? 'enemy' : 'player';
+  const figId = team === 'enemy' ? unit.id.replace(/-\d+$/, '') : String(unit.job ?? 'ashblade').toLowerCase();
   let fig;
   try {
-    fig = buildFigure(job, { team });
-  } catch {
-    fig = buildFigure('ashblade', { team }); // shortcut: unknown job id still gets a body
+    fig = buildFigure(figId, { team });
+  } catch (err) {
+    console.error(`unknown figure '${figId}' for unit '${unit.id}'`);
+    fig = buildFigure('ashblade', { team }); // shortcut: unknown figure still gets a body
   }
   const group = fig.group;
   group.scale.setScalar(SCALE);
@@ -66,16 +67,23 @@ export function unitView(unit, scene, heights) {
   let facing = unit.facing ?? 'S';
   fig.setFacing(facing);
   let animT = 0;
+  let animName = 'idle';
   let moving = false;
   let lunging = false, lungeT = 0, lungeDir = { x: 0, z: 0 };
-  let flashing = false, flashT = 0, shakeT = -1;
+  let flashing = false, flashT = 0, shakeT = -1, koPlayed = false;
   const from = { x: group.position.x, y: group.position.y, z: group.position.z };
   const to = { x: group.position.x, y: group.position.y, z: group.position.z };
 
   function lunge(dx, dz) {
+    const target = { x: unit.x + dx, y: unit.y + dz };
+    const tdx = target.x - tile.x, tdy = target.y - tile.y;
+    facing = Math.abs(tdx) >= Math.abs(tdy) ? (tdx > 0 ? 'E' : 'W') : (tdy > 0 ? 'S' : 'N');
+    fig.setFacing(facing);
     lungeDir = { x: dx, z: dz };
     lunging = true;
     lungeT = 0;
+    animName = 'attack';
+    animT = 0;
     fig.play('attack');
   }
 
@@ -83,6 +91,8 @@ export function unitView(unit, scene, heights) {
     flashing = true;
     flashT = 0;
     shakeT = 0;
+    animName = 'hit';
+    animT = 0;
     fig.play('hit');
   }
 
@@ -104,6 +114,7 @@ export function unitView(unit, scene, heights) {
       to.x = nx + 0.5; to.y = tileTop(nx, ny); to.z = ny + 0.5;
       moving = true;
       animT = 0;
+      animName = 'walk';
       fig.play('walk');
     }
     if (moving) {
@@ -113,27 +124,57 @@ export function unitView(unit, scene, heights) {
       group.position.x = from.x + (to.x - from.x) * f;
       group.position.z = from.z + (to.z - from.z) * f;
       group.position.y = from.y + (to.y - from.y) * f + Math.sin(f * Math.PI) * 0.1;
-      if (f >= 1) { moving = false; animT = 0; }
+      if (f >= 1) { moving = false; animT = 0; animName = 'idle'; fig.play('idle'); }
     } else if (lunging) {
       lungeT += dt;
       const lf = Math.min(lungeT / 0.3, 1);
       const ease = Math.sin(lf * Math.PI) * 0.3;
       group.position.x = to.x + lungeDir.x * ease;
       group.position.z = to.z + lungeDir.z * ease;
-      if (lf >= 1) { lunging = false; lungeT = 0; }
+      if (lf >= 1) { lunging = false; lungeT = 0; animName = 'idle'; fig.play('idle'); }
     }
-    if (u.hp <= 0) {
-      if (!moving && !lunging) fig.play('ko');
+    if (u.hp <= 0 && !koPlayed) {
+      koPlayed = true;
+      animName = 'ko';
+      animT = 0;
+      fig.play('ko');
+      fig.update(0.6);
+    } else if (u.hp > 0 && koPlayed) {
+      koPlayed = false;
+      animName = 'idle';
+      animT = 0;
+      fig.play('idle');
+    }
+    if (animName === 'ko') {
+      animT += dt;
+      if (animT >= 0.6) {
+        animT = 0;
+        fig.play('ko');
+        fig.update(0.6);
+      }
+    }
+    if (animName === 'attack') {
+      animT += dt;
+      if (animT > 0.45) {
+        animName = 'idle';
+        fig.play('idle');
+      }
+    } else if (animName === 'hit') {
+      animT += dt;
+      if (animT > 0.3) {
+        animName = 'idle';
+        fig.play('idle');
+      }
     }
     fig.update(dt);
+    group.updateMatrixWorld(true);
 
     if (flashing) {
       flashT += dt;
       if (flashT < 0.1) {
-        if (flashT >= dt * 0.5) fig.flash(); // white, every frame of the flash
+        if (flashT >= dt * 0.5) fig.flash();
       } else if (flashT < 0.1 + dt) {
         flashing = false;
-        fig.play('idle'); // restores materials by rebuilding colour state
       }
     }
 
