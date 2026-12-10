@@ -49,9 +49,18 @@ export function create(ctx) {
   const mid = b.map.size ? (b.map.size[0] - 1) / 2 : 0;
   cam.frame({ x: mid, y: 0, z: mid });
 
-  const hud = createHud(ctx.ui);
-  const turnBar = createTurnBar(ctx.ui);
-  const menu = createBattleMenu(ctx.ui);
+  // shortcut: hud and turnbar both clear their layer wholesale, so each gets its
+  // own sublayer; upgrade to a shared layer when it supports coexistence.
+  const layer = (z) => {
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:${z}`;
+    return d;
+  };
+  const hudLayer = layer(1), barLayer = layer(2), menuLayer = layer(3);
+  ctx.ui.append(hudLayer, barLayer, menuLayer);
+  const hud = createHud(hudLayer);
+  const turnBar = createTurnBar(barLayer);
+  const menu = createBattleMenu(menuLayer);
   const input = bindInput(ctx.canvas);
 
   // player-side cursor + move/attack highlights, rebuilt each command
@@ -320,6 +329,7 @@ export function create(ctx) {
       menu.dispose();
       hud.dispose();
       turnBar.dispose();
+      [hudLayer, barLayer, menuLayer].forEach((l) => l.remove());
       clearHighlights();
       cursorMat.dispose();
       vfx.dispose();
