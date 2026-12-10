@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { PALETTE } from '../art/palette.js';
 import { get } from '../data/maps/index.js';
 
+// p5-light: readable dawn. Sun stays low and warm (art direction), but lifted enough that
+// grass/dirt/stone separate by hue rather than collapsing to the same dark value. Hemi
+// ground colour is warmed too so shadows read as shadow, not as black.
 const RIGS = {
-  b1: { sun: [-0.5, 0.6, 0.4], color: '#ffb46e', intensity: 1.6, hemi: ['#8aa8d8', '#4a3a2e', 0.55], points: [] },
+  b1: { sun: [-0.5, 0.6, 0.4], color: '#ffd0a0', intensity: 2.6, hemi: ['#9ab8e8', '#6a5038', 0.9], points: [] },
   b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 2.2, hemi: ['#cfe0e8', '#3a4a34', 0.6], points: [] },
   b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 1.3, hemi: [PALETTE['sky-dusk'], PALETTE['ground-dusk'], 0.5], points: [] },
   b4: { sun: [-0.3, 0.8, 0.3], color: '#4a5a9a', intensity: 0.5, hemi: ['#2e3a5c', '#16101c', 0.35], points: [] },
