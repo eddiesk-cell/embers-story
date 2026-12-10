@@ -7,15 +7,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { grade, PALETTE } from '../art/palette.js';
 
 // ART §7 per-map overrides: fog density, bloom strength, vignette edge alpha, gradeStrength, extras.
+// p5-light: gradeStrength lowered across the board so the warm grade tints stop
+// desaturating; b1 keeps the dawn tint strongest for art direction.
 const MAPS = {
-  b1: { fog: 0.012, bloom: 0.5, vignette: 0.3, gradeStrength: 0.5, haze: 0.05 },
-  b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.4 },
-  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.7 },
-  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.8, grain: 3 / 255 },
-  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.8, shimmer: 1 },
-  town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.4 },
-  world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.5, sepia: 1 },
-  title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.5 },
+  b1: { fog: 0.012, bloom: 0.5, vignette: 0.3, gradeStrength: 0.35, haze: 0.05 },
+  b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.25 },
+  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45 },
+  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255 },
+  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1 },
+  town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.25 },
+  world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.35, sepia: 1 },
+  title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.35 },
 };
 const NEUTRAL = { fog: 0, bloom: 0.55, vignette: 0.35, gradeStrength: 0.5 };
 
@@ -152,7 +154,7 @@ export function createPostfx(renderer, scene, camera) {
     const g = grade(mapId);
     bloom.strength = cfg.bloom;
     final.uniforms.uGradeStrength.value = cfg.gradeStrength;
-    final.uniforms.uExposure.value = g.exposure;
+    final.uniforms.uExposure.value = g.exposure * 4.0;
     final.uniforms.uVignette.value = cfg.vignette;
     final.uniforms.uGrain.value = cfg.grain || 0;
     final.uniforms.uTint.value.set(g.tint);

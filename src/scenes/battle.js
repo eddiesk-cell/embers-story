@@ -431,6 +431,7 @@ export function create(ctx) {
   return {
     scene,
     camera: realCam,
+    postfx,
     update(dt) {
       hud.update(b);
       turnBar.update(b.units);
