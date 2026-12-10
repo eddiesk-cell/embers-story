@@ -67,7 +67,9 @@ from the master palette. All audio is synthesised in WebAudio; there are no bina
 | `src/battle/status.js` | Status effects: durations, ticks, KO/Down (GDD §6) | `applyStatus(unit, id, turns)`, `tickStatuses(unit) -> expired[]`, `isKO(unit) -> bool` | — |
 | `src/battle/actions.js` | Resolves move / attack / ability / item / wait into state changes (engine calls this; engine keeps only the turn state machine) | `resolve(b, unit, action) -> Result[]`, `canMove(b, unit, tile) -> bool`, `canAct(b, unit, target) -> bool` | `src/battle/grid.js`, `src/battle/formulas.js`, `src/battle/status.js`, `src/battle/ct.js` |
 | `src/battle/ai.js` | Enemy AI: aggro, target scoring, movement, ability choice | `chooseAction(state, enemy) -> Action` | `src/battle/grid.js`, `src/battle/formulas.js`, `src/battle/actions.js` |
-| `src/battle/engine.js` | Battle state machine: setup, turn loop, victory/defeat, tutorial hooks | `startBattle(mapId, party) -> Battle`, `battleUpdate(b, dt)`, `serialize(b) -> object` | `src/battle/grid.js`, `src/battle/ct.js`, `src/battle/ai.js`, `src/battle/actions.js`, `src/battle/status.js` |
+| `src/battle/engine.js` | Battle state machine: setup, turn loop, victory/defeat, tutorial hooks | `startBattle(mapId, party, opts) -> Battle`, `battleUpdate(b, dt)`, `command(b, action) -> {ok, reason?}`, `serialize(b) -> object` | `src/battle/grid.js`, `src/battle/ct.js`, `src/battle/ai.js`, `src/battle/actions.js`, `src/battle/status.js`, `src/battle/units.js`, `src/core/events.js` |
+
+Enemy turns run inside battleUpdate; on a player turn battleUpdate sets `b.waiting` and the battle scene calls `command`.
 
 World coordinates: tile (x, y) centre is world `(x + 0.5, heights[y][x], y + 0.5)`; the grid starts at the
 world origin; +x is east, +z is south; 1 tile = 1 world unit (ART §2).
