@@ -22,6 +22,7 @@ export function create(ctx) {
   canvas.style.left = '0';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
+  canvas.style.pointerEvents = 'auto';
   ui.appendChild(canvas);
   
   const g = canvas.getContext('2d');
@@ -82,6 +83,13 @@ export function create(ctx) {
         } else if (px >= lx - 4 && px <= lx + lw + 4 && py >= ly - 4 && py <= ly + 20) {
           items.push({ t: i, x: lx - 4, y: ly - 4, w: lw + 8, h: 24 });
         }
+      }
+      // HUD label at bottom (shows selected node)
+      const selNode = NODES[selected];
+      const { w: slw } = measure(selNode.label);
+      const hudY = h - 60;
+      if (px >= 36 && px <= 40 + slw + 4 && py >= hudY - 4 && py <= hudY + 20) {
+        items.push({ t: selected, x: 36, y: hudY - 4, w: slw + 8, h: 24 });
       }
       return items;
     },

@@ -39,6 +39,7 @@ export function createBattleMenu(layer) {
   canvas.style.left = '16px';
   canvas.style.bottom = '16px';
   canvas.style.imageRendering = 'pixelated';
+  canvas.style.pointerEvents = 'auto';
   canvas.style.display = 'none';
   layer.appendChild(canvas);
 
@@ -133,6 +134,7 @@ export function createBattleMenu(layer) {
 
   function enter(m) {
     mode = m; cursor = 0; scroll = 0; facingIdx = 2;
+    if (window.__menu) window.__menu.mode = m === 'status' ? 'main' : m === 'act' ? 'move' : m === 'target' ? 'target' : m;
     if (m === 'target') list = targets();
     else list = entries(m);
     redraw();
@@ -160,7 +162,7 @@ export function createBattleMenu(layer) {
       if (e.text === 'Act') enter('act');
       else if (e.text === 'Status') enter('status');
       else if (e.text === 'Move') done({ kind: 'move' });
-      else if (e.text === 'Wait') { mode = 'wait'; redraw(); return; }
+      else if (e.text === 'Wait') { mode = 'wait'; if (window.__menu) window.__menu.mode = 'wait'; redraw(); return; }
       return;
     }
     if (mode === 'act') {
@@ -204,12 +206,13 @@ export function createBattleMenu(layer) {
 
   // Mouse: hover selects, left click confirms, right click is Esc.
   const offMouse = bindMenuMouse(canvas, {
-    itemsAt: () => {
+    itemsAt: (px, py) => {
       const items = [];
       const shown = Math.min(list.length, MAX_ROWS);
       for (let i = scroll; i < scroll + shown; i++) {
         const y = ROW_Y0 + (i - scroll) * ROW_H;
-        items.push({ t: i, x: 4 * S, y: y * S, w: (160 - 8) * S, h: ROW_H * S });
+        const it = { t: i, x: 4 * S, y: y * S, w: (160 - 8) * S, h: ROW_H * S };
+        if (px >= it.x && px <= it.x + it.w && py >= it.y && py <= it.y + it.h) items.push(it);
       }
       return items;
     },
