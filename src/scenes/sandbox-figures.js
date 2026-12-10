@@ -10,7 +10,7 @@ export async function create(ctx) {
   const disposables = [];
   const track = (o) => { disposables.push(o); return o; };
 
-  const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(10, 10)), track(new THREE.MeshStandardMaterial({ color: '#8aa858', roughness: 1 })));
+  const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(20, 10)), track(new THREE.MeshStandardMaterial({ color: '#8aa858', roughness: 1 })));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -35,33 +35,38 @@ export async function create(ctx) {
 
   const fig = buildFigure(who, { team: 'player' });
   fig.group.castShadow = true;
+  fig.group.position.x = -1.6;
   scene.add(fig.group);
 
-  const cam = new THREE.PerspectiveCamera(35, 1280 / 720, 0.1, 100);
   const views = [
-    { x: 0, y: 1.2, z: 3.5, lookAt: [0, 0.7, 0] },
-    { x: 2.5, y: 1.0, z: 2.5, lookAt: [0, 0.7, 0] },
-    { x: 3.0, y: 0.9, z: 0.5, lookAt: [0, 0.7, 0] },
-    { x: 0, y: 1.1, z: -3.5, lookAt: [0, 0.7, 0] },
-    { x: -2.5, y: 1.0, z: -2.0, lookAt: [0, 0.7, 0] },
+    { x: -1.6, y: 1.2, z: 3.5, ry: 0, turn: false },
+    { x: -0.8, y: 1.0, z: 3.0, ry: -0.785, turn: false },
+    { x: 0, y: 0.9, z: 2.5, ry: -1.571, turn: false },
+    { x: 0.8, y: 1.1, z: 2.0, ry: 3.142, turn: false },
+    { x: 1.6, y: 1.2, z: 3.5, ry: 0, turn: true },
   ];
-  let viewIdx = 0;
-  cam.position.set(views[0].x, views[0].y, views[0].z);
-  cam.lookAt(...views[0].lookAt);
+
+  const copies = [];
+  for (let i = 1; i < views.length; i++) {
+    const copy = fig.group.clone();
+    copy.position.x = views[i].x;
+    copy.rotation.y = views[i].ry;
+    scene.add(copy);
+    copies.push(copy);
+  }
+
+  const cam = new THREE.PerspectiveCamera(35, 1280 / 720, 0.1, 100);
+  cam.position.set(0, 1.2, 5);
+  cam.lookAt(0, 0.7, 0);
 
   let turnTimer = 0;
   window.__dbg = {
-    fig, cam, scene,
+    fig, cam, scene, copies,
     probe: () => {
       const cv = document.querySelector('canvas');
       const gl = cv.getContext('webgl2') || cv.getContext('webgl');
       const read = (x, y) => { const p = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return [...p]; };
       return { center: read(cv.width >> 1, cv.height >> 1), corner: read(2, 2) };
-    },
-    cycleView: () => {
-      viewIdx = (viewIdx + 1) % views.length;
-      cam.position.set(views[viewIdx].x, views[viewIdx].y, views[viewIdx].z);
-      cam.lookAt(...views[viewIdx].lookAt);
     },
   };
   window.__ember.ready = true;
@@ -71,9 +76,10 @@ export async function create(ctx) {
     update(dt) {
       fig.update(dt);
       turnTimer += dt;
-      if (turnTimer > 3) {
+      if (turnTimer > 0.05) {
         turnTimer = 0;
-        fig.group.rotation.y += 0.05;
+        const t = Date.now() * 0.001;
+        copies[3].rotation.y = views[4].ry + Math.sin(t) * 0.5;
       }
     },
     dispose() { disposables.forEach((d) => d.dispose && d.dispose()); fig.dispose(); },
