@@ -168,8 +168,13 @@ export function create(ctx) {
       return;
     }
     if (a.kind === 'wait') {
+      const before = b.active.facing;
       const r = command(b, { kind: 'wait', facing: a.facing });
-      if (r.ok) { menuState = null; clearHighlights(); }
+      if (r.ok) {
+        menuState = null;
+        clearHighlights();
+        if (tutorialInstance && before !== b.active.facing) tutorialInstance.check('T8');
+      }
       return;
     }
     // attack / ability / item -> pick target on the board
@@ -263,19 +268,34 @@ export function create(ctx) {
     dialogueDispose = null;
   }
 
+  function backHit(att, def) {
+    if (!att || !def || !att.facing || !def.facing) return false;
+    const dx = att.x - def.x, dy = att.y - def.y;
+    const dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+    return { N: 'S', S: 'N', E: 'W', W: 'E' }[def.facing] === dir;
+  }
+
   async function runTutorial() {
     if (autoplay || n !== 1 || getState().flags.tutorialDone) return;
     const tut = createTutorial(ctx.ui);
     tutorialInstance = tut;
     tut.run();
     if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T1');
-    on('unit:moved', () => tut.check('T2'));
-    on('unit:moved', () => tut.check('T3'));
-    on('unit:damaged', () => tut.check('T4'));
-    on('unit:damaged', () => { if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T5'); });
+    on('unit:moved', (e) => {
+      const u = b.units.find((x) => x.id === e.unitId);
+      if (!u || (u.team || u.side) !== 'player') return;
+      tut.check('T2');
+      if (tileTop(e.to.x, e.to.y) > tileTop(e.from.x, e.from.y)) tut.check('T3');
+    });
+    on('unit:damaged', (e) => {
+      const u = b.units.find((x) => x.id === e.unitId);
+      if (!u || (u.team || u.side) === 'player') return;
+      tut.check('T4');
+      const att = b.units.find((x) => x.id === e.source);
+      if (att && (att.team || att.side) === 'player' && backHit(att, u)) tut.check('T5');
+    });
     on('turn:unit', () => tut.check('T6'));
     on('ability:cast', () => tut.check('T7'));
-    on('unit:damaged', () => { if (b.active && b.active.turn?.acted && !b.active.turn?.moved) tut.check('T8'); });
     on('unit:ko', () => { if (b.phase === 'victory') tut.check('T9'); });
   }
 
