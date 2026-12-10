@@ -7,7 +7,6 @@ import { frame, FRAME_STYLE } from '../ui/frames.js';
 import { portrait } from '../art/portraits.js';
 import { playTrack } from '../audio/tracks/index.js';
 
-// Worldmap scene: node map between battles (ARCHITECTURE §Scenes "Loop after each battle")
 export function create(ctx) {
   const { ui, goto } = ctx;
   const state = getState();
@@ -16,7 +15,6 @@ export function create(ctx) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   
-  // 2D canvas for the map
   const canvas = document.createElement('canvas');
   canvas.style.position = 'absolute';
   canvas.style.top = '0';
@@ -27,7 +25,6 @@ export function create(ctx) {
   
   const g = canvas.getContext('2d');
   
-  // Node positions (screen coords, 0-1 range scaled at render)
   const NODES = [
     { id: 'S2', label: 'Redwells', type: 'town', x: 0.15, y: 0.5 },
     { id: 'B1', label: 'Village Outskirts', type: 'battle', n: 1, x: 0.3, y: 0.4 },
@@ -37,10 +34,10 @@ export function create(ctx) {
     { id: 'B5', label: 'Ember Gate', type: 'battle', n: 5, x: 0.9, y: 0.4 },
   ];
   
-  let selected = 0; // index in NODES
+  let selected = 0;
   let t = 0;
+  let mapCache = null;
   
-  // Keyboard
   const keyHandler = (e) => {
     if (e.key === 'ArrowLeft') {
       selected = Math.max(0, selected - 1);
@@ -52,82 +49,277 @@ export function create(ctx) {
       const node = NODES[selected];
       if (node.type === 'town') {
         goto('town');
-      } else if (node.type === 'battle') {
-        // Only allow travel to next battle
-        if (node.n === next) {
-          goto('battle', { battle: node.n });
-        }
+      } else if (node.type === 'battle' && node.n === next) {
+        goto('battle', { battle: node.n });
       }
     }
   };
   
   window.addEventListener('keydown', keyHandler);
   
-  // Draw parchment background
   function drawMap() {
     const w = window.innerWidth;
     const h = window.innerHeight;
     canvas.width = w;
     canvas.height = h;
     
-    // Parchment ground (ART §1: grade-world #e8d8b0)
-    g.fillStyle = PALETTE['grade-world'];
-    g.fillRect(0, 0, w, h);
-    
-    // Texture speckle (darker)
-    for (let i = 0; i < 200; i++) {
-      const x = Math.random() * w;
-      const y = Math.random() * h;
-      g.fillStyle = PALETTE['sand-dark'];
-      g.fillRect(Math.floor(x), Math.floor(y), 2, 2);
-    }
-    
-    // River (blue wavy line)
-    g.strokeStyle = PALETTE['water-mid'];
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(w * 0.5, 0);
-    g.bezierCurveTo(w * 0.48, h * 0.3, w * 0.52, h * 0.6, w * 0.5, h);
-    g.stroke();
-    
-    // Forest clumps (green circles)
-    const forests = [[0.25, 0.3], [0.4, 0.6], [0.7, 0.3], [0.85, 0.6]];
-    g.fillStyle = PALETTE['grass-mid'];
-    for (const [fx, fy] of forests) {
+    // Cache the static map layer
+    if (!mapCache) {
+      mapCache = document.createElement('canvas');
+      mapCache.width = w;
+      mapCache.height = h;
+      const mg = mapCache.getContext('2d');
+      
+      // Parchment ground with vignette
+      mg.fillStyle = PALETTE['grade-world'];
+      mg.fillRect(0, 0, w, h);
+      
+      // Darker vignette toward edges
+      const gradient = mg.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.6);
+      gradient.addColorStop(0, 'rgba(0,0,0,0)');
+      gradient.addColorStop(1, 'rgba(139,115,85,0.3)');
+      mg.fillStyle = gradient;
+      mg.fillRect(0, 0, w, h);
+      
+      // Two fold creases
+      mg.strokeStyle = PALETTE['sand-dark'];
+      mg.lineWidth = 1;
+      mg.globalAlpha = 0.3;
+      mg.beginPath();
+      mg.moveTo(w * 0.33, 0);
+      mg.lineTo(w * 0.33, h);
+      mg.stroke();
+      mg.beginPath();
+      mg.moveTo(w * 0.66, 0);
+      mg.lineTo(w * 0.66, h);
+      mg.stroke();
+      mg.globalAlpha = 1.0;
+      
+      // Fibre speckle in two tones
+      for (let i = 0; i < 300; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        mg.fillStyle = i % 2 === 0 ? PALETTE['sand-dark'] : PALETTE['sand-mid'];
+        mg.fillRect(Math.floor(x), Math.floor(y), 2, 2);
+      }
+      
+      // River with lake at one end and lighter highlight
+      mg.strokeStyle = PALETTE['water-mid'];
+      mg.lineWidth = 3;
+      mg.beginPath();
+      mg.moveTo(w * 0.5, 0);
+      mg.bezierCurveTo(w * 0.48, h * 0.3, w * 0.52, h * 0.6, w * 0.5, h * 0.8);
+      mg.stroke();
+      
+      // Lake at bottom
+      mg.fillStyle = PALETTE['water-mid'];
+      mg.beginPath();
+      mg.ellipse(w * 0.5, h * 0.85, 30, 20, 0, 0, Math.PI * 2);
+      mg.fill();
+      
+      // River highlight
+      mg.strokeStyle = '#6b9db8';
+      mg.lineWidth = 1;
+      mg.beginPath();
+      mg.moveTo(w * 0.5 + 1, 0);
+      mg.bezierCurveTo(w * 0.48 + 1, h * 0.3, w * 0.52 + 1, h * 0.6, w * 0.5 + 1, h * 0.8);
+      mg.stroke();
+      
+      // Plank bridge near River Crossing
+      const bridgeX = w * 0.5;
+      const bridgeY = h * 0.4;
+      mg.fillStyle = PALETTE['sand-dark'];
+      for (let i = -2; i <= 2; i++) {
+        mg.fillRect(bridgeX + i * 8 - 3, bridgeY - 8, 6, 16);
+      }
+      mg.strokeStyle = PALETTE.ink;
+      mg.lineWidth = 1;
+      mg.strokeRect(bridgeX - 14, bridgeY - 10, 28, 20);
+      
+      // Forest clumps with pixel pines (triangles in two greens)
+      const forestPositions = [
+        [0.25, 0.3], [0.4, 0.6], [0.45, 0.5], [0.7, 0.3], [0.85, 0.6]
+      ];
+      for (const [fx, fy] of forestPositions) {
+        for (let clump = 0; clump < 8; clump++) {
+          const cx = w * fx + (Math.random() - 0.5) * 40;
+          const cy = h * fy + (Math.random() - 0.5) * 30;
+          
+          // Shadow under tree
+          mg.fillStyle = 'rgba(0,0,0,0.2)';
+          mg.beginPath();
+          mg.ellipse(cx + 3, cy + 12, 6, 3, 0, 0, Math.PI * 2);
+          mg.fill();
+          
+          // Two-tone pine triangle
+          mg.fillStyle = clump % 2 === 0 ? '#5a7a4a' : '#4a6a3a';
+          mg.beginPath();
+          mg.moveTo(cx, cy - 8);
+          mg.lineTo(cx - 6, cy + 4);
+          mg.lineTo(cx + 6, cy + 4);
+          mg.closePath();
+          mg.fill();
+          
+          mg.strokeStyle = PALETTE.ink;
+          mg.lineWidth = 1;
+          mg.stroke();
+        }
+      }
+      
+      // Hills with lit and shaded sides
+      const hills = [[0.2, 0.7], [0.6, 0.7], [0.75, 0.65]];
+      for (const [hx, hy] of hills) {
+        // Shaded side
+        mg.fillStyle = PALETTE['sand-dark'];
+        mg.beginPath();
+        mg.arc(w * hx, h * hy, 25, Math.PI, 0);
+        mg.fill();
+        
+        // Lit side
+        mg.fillStyle = PALETTE['sand-mid'];
+        mg.beginPath();
+        mg.arc(w * hx + 5, h * hy, 20, Math.PI, 0);
+        mg.fill();
+        
+        mg.strokeStyle = PALETTE.ink;
+        mg.lineWidth = 1;
+        mg.beginPath();
+        mg.arc(w * hx, h * hy, 25, Math.PI, 0);
+        mg.stroke();
+      }
+      
+      // Snow-capped peaks behind Ember Gate
       for (let i = 0; i < 3; i++) {
-        const cx = w * fx + (i - 1) * 15;
-        const cy = h * fy + (i % 2) * 8;
-        g.beginPath();
-        g.arc(cx, cy, 12, 0, Math.PI * 2);
-        g.fill();
+        const px = w * 0.85 + i * 20;
+        const py = h * 0.35;
+        
+        mg.fillStyle = PALETTE['stone-mid'];
+        mg.beginPath();
+        mg.moveTo(px, py);
+        mg.lineTo(px - 12, py + 20);
+        mg.lineTo(px + 12, py + 20);
+        mg.closePath();
+        mg.fill();
+        
+        mg.fillStyle = '#d8d8e0';
+        mg.beginPath();
+        mg.moveTo(px, py);
+        mg.lineTo(px - 6, py + 8);
+        mg.lineTo(px + 6, py + 8);
+        mg.closePath();
+        mg.fill();
+        
+        mg.strokeStyle = PALETTE.ink;
+        mg.lineWidth = 1;
+        mg.stroke();
+      }
+      
+      // Dotted road with shadow offset
+      mg.strokeStyle = 'rgba(0,0,0,0.3)';
+      mg.lineWidth = 2;
+      mg.setLineDash([8, 8]);
+      mg.beginPath();
+      for (let i = 0; i < NODES.length; i++) {
+        const node = NODES[i];
+        const x = w * node.x + 1;
+        const y = h * node.y + 1;
+        if (i === 0) mg.moveTo(x, y);
+        else mg.lineTo(x, y);
+      }
+      mg.stroke();
+      
+      mg.strokeStyle = PALETTE['dirt-mid'];
+      mg.lineWidth = 2;
+      mg.beginPath();
+      for (let i = 0; i < NODES.length; i++) {
+        const node = NODES[i];
+        const x = w * node.x;
+        const y = h * node.y;
+        if (i === 0) mg.moveTo(x, y);
+        else mg.lineTo(x, y);
+      }
+      mg.stroke();
+      mg.setLineDash([]);
+      
+      // Compass rose in top-right
+      const compX = w - 80;
+      const compY = 80;
+      mg.strokeStyle = PALETTE.ink;
+      mg.lineWidth = 2;
+      mg.beginPath();
+      mg.moveTo(compX, compY - 20);
+      mg.lineTo(compX, compY + 20);
+      mg.stroke();
+      mg.beginPath();
+      mg.moveTo(compX - 20, compY);
+      mg.lineTo(compX + 20, compY);
+      mg.stroke();
+      
+      mg.fillStyle = PALETTE.gold;
+      mg.beginPath();
+      mg.moveTo(compX, compY - 15);
+      mg.lineTo(compX - 8, compY);
+      mg.lineTo(compX + 8, compY);
+      mg.closePath();
+      mg.fill();
+      
+      // Node icons (house, tents, pines, bridge, chapel, gate)
+      for (let i = 0; i < NODES.length; i++) {
+        const node = NODES[i];
+        const x = w * node.x;
+        const y = h * node.y;
+        
+        mg.fillStyle = PALETTE.ink;
+        if (i === 0) {
+          // House
+          mg.fillRect(x - 8, y - 4, 16, 12);
+          mg.beginPath();
+          mg.moveTo(x, y - 12);
+          mg.lineTo(x - 10, y - 4);
+          mg.lineTo(x + 10, y - 4);
+          mg.closePath();
+          mg.fill();
+        } else if (i === 1) {
+          // Tents
+          mg.beginPath();
+          mg.moveTo(x - 8, y);
+          mg.lineTo(x, y - 10);
+          mg.lineTo(x + 8, y);
+          mg.closePath();
+          mg.fill();
+        } else if (i === 2) {
+          // Pines
+          for (let j = 0; j < 3; j++) {
+            mg.beginPath();
+            mg.moveTo(x + j * 6, y);
+            mg.lineTo(x + j * 6 - 3, y - 8);
+            mg.lineTo(x + j * 6 + 3, y - 8);
+            mg.closePath();
+            mg.fill();
+          }
+        } else if (i === 3) {
+          // Bridge
+          mg.fillRect(x - 8, y - 4, 16, 3);
+          mg.fillRect(x - 6, y - 1, 3, 8);
+          mg.fillRect(x + 3, y - 1, 3, 8);
+        } else if (i === 4) {
+          // Chapel with cross
+          mg.fillRect(x - 6, y - 4, 12, 10);
+          mg.fillRect(x - 1, y - 10, 2, 6);
+          mg.fillRect(x - 4, y - 8, 8, 2);
+        } else if (i === 5) {
+          // Gate
+          mg.fillRect(x - 8, y - 6, 16, 12);
+          mg.fillStyle = PALETTE['sand-dark'];
+          mg.fillRect(x - 5, y - 3, 10, 8);
+        }
       }
     }
     
-    // Hills (brown bumps)
-    const hills = [[0.2, 0.7], [0.6, 0.7], [0.8, 0.7]];
-    g.fillStyle = PALETTE['sand-mid'];
-    for (const [hx, hy] of hills) {
-      g.beginPath();
-      g.arc(w * hx, h * hy, 20, Math.PI, 0);
-      g.fill();
-    }
+    // Draw cached map
+    g.drawImage(mapCache, 0, 0);
     
-    // Dotted road joining nodes in order
-    g.strokeStyle = PALETTE['dirt-mid'];
-    g.lineWidth = 2;
-    g.setLineDash([8, 8]);
-    g.beginPath();
-    for (let i = 0; i < NODES.length; i++) {
-      const node = NODES[i];
-      const x = w * node.x;
-      const y = h * node.y;
-      if (i === 0) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    }
-    g.stroke();
-    g.setLineDash([]);
-    
-    // Draw nodes
+    // Draw nodes (dynamic layer)
     for (let i = 0; i < NODES.length; i++) {
       const node = NODES[i];
       const x = w * node.x;
@@ -137,13 +329,11 @@ export function create(ctx) {
       let fillColor = PALETTE['stone-mid'];
       let strokeColor = PALETTE.ink;
       
-      // Cleared battles show dark seal
       const cleared = state.flags[node.id.toLowerCase()];
       if (cleared && node.type === 'battle') {
         fillColor = PALETTE.slate;
       }
       
-      // Next battle pulses gold
       const isNext = node.n === next;
       if (isNext && node.type === 'battle') {
         const pulse = Math.sin(t * 3) * 0.3 + 0.7;
@@ -151,7 +341,6 @@ export function create(ctx) {
         fillColor = PALETTE.gold;
       }
       
-      // Selected node highlight
       if (i === selected) {
         strokeColor = PALETTE.gold;
         g.lineWidth = 4;
@@ -168,16 +357,15 @@ export function create(ctx) {
       
       g.globalAlpha = 1.0;
       
-      // Label under node
       const m = measure(node.label);
       drawText(g, node.label, x - m.w / 2, y + r + 8, {
         colour: PALETTE.ink,
-        scale: 1,
-        shadow: false
+        scale: 2,
+        shadow: true
       });
     }
     
-    // Party token on selected node (Seryn's portrait or gold marker)
+    // Party token on selected node
     const selNode = NODES[selected];
     const sx = w * selNode.x;
     const sy = h * selNode.y;
@@ -185,20 +373,17 @@ export function create(ctx) {
     if (pTex && pTex.image) {
       g.drawImage(pTex.image, sx - 12, sy - 24, 24, 24);
     } else {
-      // Fallback: gold circle
       g.fillStyle = PALETTE.gold;
       g.beginPath();
       g.arc(sx, sy, 8, 0, Math.PI * 2);
       g.fill();
     }
     
-    // Bottom panel
-    const panelY = h - 80;
+    // Bottom panel (fixed dimensions: w and h divided by 2)
     const panelH = 60;
-    frame(g, 20, panelY, w - 40, panelH, '', 'panel');
+    frame(g, 20, h - 80, (w - 40) / 2, panelH / 2, '', 'panel');
     
-    // Panel text: selected place name + "Enter: travel"
-    const textY = panelY + 20;
+    const textY = h - 80 + 20;
     drawText(g, selNode.label, 40, textY, {
       colour: PALETTE.paper,
       scale: 2,
@@ -208,25 +393,24 @@ export function create(ctx) {
     if (selNode.type === 'town') {
       drawText(g, 'Enter: travel', 40, textY + 24, {
         colour: PALETTE.paper,
-        scale: 1,
+        scale: 2,
         shadow: true
       });
     } else if (selNode.type === 'battle' && selNode.n === next) {
       drawText(g, 'Enter: travel', 40, textY + 24, {
         colour: PALETTE.paper,
-        scale: 1,
+        scale: 2,
         shadow: true
       });
     } else if (selNode.type === 'battle') {
       drawText(g, 'Locked', 40, textY + 24, {
         colour: PALETTE['stone-light'],
-        scale: 1,
+        scale: 2,
         shadow: true
       });
     }
   }
   
-  // Music
   playTrack('WORLDMAP');
   
   return {
