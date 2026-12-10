@@ -154,7 +154,7 @@ export function createPostfx(renderer, scene, camera) {
     const g = grade(mapId);
     bloom.strength = cfg.bloom;
     final.uniforms.uGradeStrength.value = cfg.gradeStrength;
-    final.uniforms.uExposure.value = g.exposure * 4.0;
+    final.uniforms.uExposure.value = g.exposure * 3.8;
     final.uniforms.uVignette.value = cfg.vignette;
     final.uniforms.uGrain.value = cfg.grain || 0;
     final.uniforms.uTint.value.set(g.tint);
@@ -173,16 +173,21 @@ export function createPostfx(renderer, scene, camera) {
     hasFocus = true;
   }
 
-  function setSize(w, h) {
-    composer.setSize(w, h);
-    blurH.uniforms.uRes.value.set(w, h);
-    blurV.uniforms.uRes.value.set(w, h);
-    shimmer.uniforms.uRes.value.set(w, h);
+  function setSize() {
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    composer.setSize(size.x, size.y);
+    blurH.uniforms.uRes.value.set(size.x, size.y);
+    blurV.uniforms.uRes.value.set(size.x, size.y);
+    shimmer.uniforms.uRes.value.set(size.x, size.y);
   }
+
+  setSize();
+  window.addEventListener('resize', () => setSize());
 
   let time = 0;
   function render(dt) {
     time += dt;
+    setSize();
     // ART §7: focus band centred on the active unit's screen position, projected each frame.
     const focusY = hasFocus ? THREE.MathUtils.clamp(proj.copy(focusPos).project(camera).y * 0.5 + 0.5, 0, 1) : 0.5;
     blurH.uniforms.uFocusY.value = focusY;
