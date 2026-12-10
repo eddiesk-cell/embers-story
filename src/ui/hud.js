@@ -6,7 +6,7 @@ import { frame } from './frames.js';
 import { drawText, measure } from '../art/font.js';
 
 const S = 2;
-const PANEL_W = 128, PANEL_H = 72;
+const PANEL_W = 128, PANEL_H = 90;
 const HP_W = 60, HP_H = 6, MP_H = 4;
 const TILE = 4, TILE_GAP = 1, MINI_PAD = 6, MINI_TITLE = 12;
 
@@ -29,8 +29,9 @@ export function createHud(layer) {
 
     const miniN = b.mapSize || 0;
     const miniW = miniN ? miniN * (TILE + TILE_GAP) - TILE_GAP + MINI_PAD * 2 + 8 : 0;
-    const cssW = PANEL_W + miniW;
-    const cssH = PANEL_H;
+    const miniH = miniN ? miniN * (TILE + TILE_GAP) - TILE_GAP + MINI_PAD * 2 + MINI_TITLE + 8 : 0;
+    const cssW = miniN ? PANEL_W + 8 + miniW : PANEL_W;
+    const cssH = Math.max(PANEL_H, miniH);
 
     const c = document.createElement('canvas');
     c.width = cssW * S;
@@ -50,14 +51,14 @@ export function createHud(layer) {
     // Stats panel — one active unit, 128 design px wide.
     frame(g, 0, 0, PANEL_W, PANEL_H, '', 'panel');
     const px = 6;
-    drawText(g, active.name, px * S, 14 * S, { colour: PAPER, scale: 1, shadow: false });
-    drawText(g, `${active.job || ''} Lv${active.level || 1}`, px * S, 24 * S, { colour: '#8a84a0', scale: 1, shadow: false });
-    drawText(g, `HP ${active.hp ?? 0}/${active.maxHp ?? 0}`, px * S, 36 * S, { colour: PAPER, scale: 1, shadow: false });
+    drawText(g, active.name, px * S, 14 * S, { colour: PAPER, scale: S, shadow: false });
+    drawText(g, `${active.job || ''} Lv${active.level || 1}`, px * S, 24 * S, { colour: '#8a84a0', scale: S, shadow: false });
+    drawText(g, `HP ${active.hp ?? 0}/${active.maxHp ?? 0}`, px * S, 36 * S, { colour: PAPER, scale: S, shadow: false });
     const hpFrac = (active.hp ?? 0) / (active.maxHp ?? 1);
     bar(g, px * S, 44 * S, HP_W, HP_H, hpFrac, hpColour(hpFrac));
-    drawText(g, `MP ${active.mp ?? 0}/${active.maxMp ?? 0}`, px * S, 54 * S, { colour: PAPER, scale: 1, shadow: false });
+    drawText(g, `MP ${active.mp ?? 0}/${active.maxMp ?? 0}`, px * S, 54 * S, { colour: PAPER, scale: S, shadow: false });
     bar(g, px * S, 62 * S, HP_W, MP_H, (active.mp ?? 0) / (active.maxMp ?? 1), MP_FILL);
-    drawText(g, `CT ${active.ct ?? 0}`, px * S, 74 * S, { colour: PAPER, scale: 1, shadow: false });
+    drawText(g, `CT ${active.ct ?? 0}`, px * S, 74 * S, { colour: PAPER, scale: S, shadow: false });
 
     if (miniN) drawMinimap(g, b, active, (PANEL_W + 8) * S, 0);
   }
