@@ -85,7 +85,7 @@ export function create(ctx) {
   scene.add(hlGroup);
 
   let menuState = null; // { mode: 'main'|'move'|'target'|'wait', pending, cells, targets }
-  let menuPromise = null, menuOpenFor = null, refuseMsg = '', refuseT = 0;
+  let menuPromise = null, menuOpenFor = null, refuseMsg = '', refuseT = 0, refuseEl = null;
 
   const tileTop = (x, y) => (b.map.heights ? b.map.heights[y]?.[x] ?? 0 : 0);
 
@@ -191,6 +191,7 @@ export function create(ctx) {
         const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
         return d >= rng.min && d <= rng.max;
       });
+    if (!menuState.targets.length) { refuseMsg = 'No target in range'; refuseT = 1; }
     showHighlights();
   }
 
@@ -465,7 +466,13 @@ export function create(ctx) {
         refuseT -= dt;
         hud.update(b); // HUD redraws each frame; overlay the refusal over it
         ctx.ui.dataset.refuse = refuseMsg;
-      } else if (ctx.ui.dataset.refuse) delete ctx.ui.dataset.refuse;
+        if (!refuseEl) {
+          refuseEl = document.createElement('div');
+          refuseEl.style.cssText = 'position:absolute;left:50%;top:20%;transform:translateX(-50%);font:16px monospace;color:#efe6d8;background:#241c2c;padding:6px 12px;z-index:9';
+          ctx.ui.appendChild(refuseEl);
+        }
+        refuseEl.textContent = refuseMsg;
+      } else if (refuseEl) { refuseEl.remove(); refuseEl = null; }
 
       if (beats.length) {
         beats[0] -= dt;
