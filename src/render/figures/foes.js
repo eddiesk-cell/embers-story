@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import {
   buildLeg, buildArm, buildTorso, buildHead, buildSword,
   makeRig, assembleFigure, makeAnimator, makeFigure,
-  tint, P, box, part, cyl, cap,
+  tint, P, box, part, cyl, cap, cone,
 } from './kit.js';
 
-function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs } = {}) {
+function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon, shield, visorHex }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs, veiled, kettle } = {}) {
   const root = new THREE.Group();
   const rig = makeRig();
 
@@ -68,10 +68,29 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
     rig.torso.add(robe);
   }
 
-  if (hooded) {
+  if (kettle) {
+    const brim = part(cyl(0.22, 0.22, 0.02), helmHex);
+    brim.position.set(0, 0.14, 0);
+    rig.head.add(brim);
+    const crown = part(cyl(0.14, 0.14, 0.16), helmHex);
+    crown.position.set(0, 0.22, 0);
+    rig.head.add(crown);
+  } else if (hooded) {
     const hood = part(cap(0.16, 0.08), clothHex);
     hood.position.set(0, 0.14, -0.02);
     rig.head.add(hood);
+  }
+
+  if (veiled) {
+    const veil = part(cap(0.18, 0.12), clothHex);
+    veil.position.set(0, 0.12, -0.04);
+    rig.head.add(veil);
+  }
+
+  if (visorHex) {
+    const visor = part(box(0.24, 0.03, 0.02), visorHex);
+    visor.position.set(0, 0.06, 0.12);
+    rig.head.add(visor);
   }
 
   weapon.name = 'weapon';
@@ -81,6 +100,15 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
   weapon.scale.setScalar(1.3);
   root.add(weapon);
 
+  if (shield) {
+    shield.name = 'shield';
+    shield.position.set(-0.22, 0.62, 0);
+    shield.rotation.z = 2.2;
+    shield.rotation.x = 0.7;
+    shield.scale.setScalar(1.0);
+    root.add(shield);
+  }
+
   assembleFigure(rig, {}, root);
   Object.values(rig).forEach((r) => root.add(r));
 
@@ -89,16 +117,14 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
 }
 
 export function buildCompactSoldier({ team } = {}) {
-  const cloth = tint(P.cloth[1], team);
-  const tabard = tint(P.cloth[0], team);
-  const weapon = buildSword(P.ink, P.steel, P.steel);
-  weapon.position.set(0, -0.45, 0.2);
-  weapon.rotation.z = -0.5;
-  weapon.rotation.x = 0.4;
+  const cloth = tint(0x4a4a4a, team);
+  const tabard = tint(0x8a3a3a, team);
+  const weapon = buildSpear(0x6a6a6a, 0x8a8a8a);
+  const shield = buildRoundShield(0x6a6a6a, 0x4a4a4a);
   return buildBase({ team }, {
-    clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.steelD,
-    helmHex: P.steel, weapon,
-  });
+    clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: 0x5a5a5a,
+    helmHex: 0x7a7a7a, weapon, shield,
+  }, { kettle: true });
 }
 
 export function buildCompactCrossbow({ team } = {}) {
@@ -127,18 +153,18 @@ export function buildCinderKnight({ team } = {}) {
   const weapon = buildSword(P.steelD, P.steel, P.steel);
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.steel, beltHex: P.steelD,
-    helmHex: 0x3a2a2a, weapon,
+    helmHex: 0x3a2a2a, weapon, visorHex: 0xff6a00,
   }, { armored: true, hooded: true, tall: true, wideTorso: true, thinLimbs: true });
 }
 
 export function buildSisterIlyra({ team } = {}) {
   const cloth = tint(0x8a5a5a, team);
   const tabard = tint(0x5a3a3a, team);
-  const weapon = buildStaff(0x8a6a4a);
+  const weapon = buildThinStaff(0x8a6a4a, 0x6a5a4a);
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.steelD,
     helmHex: 0x6a4a4a, weapon,
-  }, { robed: true, shorter: true, thinLimbs: true });
+  }, { robed: true, shorter: true, thinLimbs: true, veiled: true });
 }
 
 function buildCrossbow() {
@@ -151,6 +177,41 @@ function buildCrossbow() {
   const string = part(box(0.015, 0.015, 0.34), P.ink, 0);
   string.position.set(0, 0.2, -0.15);
   g.add(stock, bow, string);
+  return g;
+}
+
+function buildSpear(shaftHex, headHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const shaft = part(cyl(0.025, 0.025, 0.50), shaftHex);
+  shaft.position.set(0, 0.25, 0);
+  const head = part(cone(0.04, 0.08, 6), headHex);
+  head.position.set(0, 0.54, 0);
+  g.add(shaft, head);
+  return g;
+}
+
+function buildRoundShield(centerHex, rimHex) {
+  const g = new THREE.Group();
+  g.name = 'shield';
+  const disc = part(cyl(0.18, 0.18, 0.04), centerHex);
+  disc.rotation.x = Math.PI / 2;
+  const rim = part(cyl(0.20, 0.20, 0.02), rimHex);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.z = -0.02;
+  g.add(disc, rim);
+  return g;
+}
+
+function buildThinStaff(gemHex, shaftHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const shaft = part(cyl(0.02, 0.02, 0.48), shaftHex);
+  shaft.position.set(0, 0.24, 0);
+  const ring = part(cyl(0.08, 0.08, 0.02), gemHex);
+  ring.position.set(0, 0.48, 0);
+  ring.rotation.x = Math.PI / 2;
+  g.add(shaft, ring);
   return g;
 }
 
