@@ -64,14 +64,14 @@ export function buildTerrain(map, scene) {
         const variants = terrainTextureVariants(kind, map.id);
         const tex = variants[variant % variants.length];
         if (tex) {
-          mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xb8b8b8 });
+          mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xb8b8b8, side: THREE.DoubleSide });
           matCache.set(key, mat);
           return mat;
         }
       } catch { hasDOM = false; }
     }
     const base = kindColor(kind);
-    mat = new THREE.MeshBasicMaterial({ color: ((base >> 16 & 0xff) * 0.72 << 16) | ((base >> 8 & 0xff) * 0.72 << 8) | (base & 0xff) * 0.72 | 0 });
+    mat = new THREE.MeshBasicMaterial({ color: ((base >> 16 & 0xff) * 0.72 << 16) | ((base >> 8 & 0xff) * 0.72 << 8) | (base & 0xff) * 0.72 | 0, side: THREE.DoubleSide });
     matCache.set(key, mat);
     return mat;
   }
