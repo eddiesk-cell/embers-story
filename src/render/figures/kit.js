@@ -147,6 +147,41 @@ export function buildSword(gripHex, guardHex, bladeHex) {
   return g;
 }
 
+export function buildBow(limbHex, stringHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const limbTop = part(cap(0.015, 0.15), limbHex || P.ink, 0);
+  limbTop.position.set(0, 0.22, 0);
+  limbTop.rotation.z = 0.25;
+  const limbBottom = part(cap(0.015, 0.15), limbHex || P.ink, 0);
+  limbBottom.position.set(0, -0.22, 0);
+  limbBottom.rotation.z = -0.25;
+  const string = part(cyl(0.005, 0.005, 0.4), stringHex || P.goldL, 0);
+  string.position.set(0.08, 0, 0);
+  g.add(limbTop, limbBottom, string);
+  return g;
+}
+
+export function buildStaff(shaftHex, orbHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const shaft = part(cap(0.02, 0.5), shaftHex || P.ink, 0);
+  const orb = part(cap(0.06, 0.06), orbHex || P.gold, 0);
+  orb.position.y = 0.32;
+  g.add(shaft, orb);
+  return g;
+}
+
+export function buildDagger(bladeHex, gripHex) {
+  const g = new THREE.Group();
+  g.name = 'weapon';
+  const grip = part(cap(0.015, 0.05), gripHex || P.ink, 0);
+  const blade = part(box(0.03, 0.18, 0.01), bladeHex || P.steel);
+  blade.position.set(0, 0.12, 0);
+  g.add(grip, blade);
+  return g;
+}
+
 export function makeRig() {
   return {
     torso: new THREE.Group(),
@@ -249,4 +284,4 @@ export function makeFigure(root, animator) {
   };
 }
 
-export { P, mat, part, box, cap, cyl, cone };
+export { P, mat, part, box, cap, cyl, cone, buildSword, buildBow, buildStaff, buildDagger };
