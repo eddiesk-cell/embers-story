@@ -68,6 +68,7 @@ export function create(ctx) {
   const offMouse = bindMenuMouse(canvas, {
     itemsAt: (px, py) => {
       const items = [];
+      const w = window.innerWidth, h = window.innerHeight;
       for (let i = 0; i < NODES.length; i++) {
         const node = NODES[i];
         const x = w * node.x;
