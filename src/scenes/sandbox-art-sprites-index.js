@@ -44,10 +44,12 @@ export async function create(ctx) {
     addPlane(scene, meshes, texFrom(unitSprite(JOBS[i]), 'back'), offsetX + i * spacingX, -spacingY / 2);
   }
 
-  const swap = swapPalette(unitSprite('ashblade'), 'enemy');
-  for (let i = 0; i < 3; i++) {
-    addPlane(scene, meshes, texFrom(swap, 'front', i), (i - 1) * spacingX, -spacingY * 1.5);
-  }
+  const swapEnemy = swapPalette(unitSprite('ashblade'), 'enemy');
+  const swapEmber = swapPalette(unitSprite('ashblade'), 'boss-ember');
+  const swapWater = swapPalette(unitSprite('ashblade'), 'boss-water');
+  addPlane(scene, meshes, texFrom(swapEnemy, 'front', 0), -spacingX, -spacingY * 1.5);
+  addPlane(scene, meshes, texFrom(swapEmber, 'front', 0), 0, -spacingY * 1.5);
+  addPlane(scene, meshes, texFrom(swapWater, 'front', 0), spacingX, -spacingY * 1.5);
 
   const sun = new THREE.DirectionalLight('#ffffff', 2.0);
   sun.position.set(-3, 6, 4);
