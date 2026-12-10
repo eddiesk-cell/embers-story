@@ -135,9 +135,8 @@ export function fromEnemy(id, level, x, y) {
   const src = ENEMIES.find((e) => e.id === id);
   if (!src) return null;
   const listedLv = src.lv[0];
-  const scale = Math.round ? null : null; // no-op; scale inline below
   const s = (v) => Math.round(v * (1 + 0.08 * (level - listedLv)));
-  const [statusLabel, ai] = [src.ai, src.ai.split(':')[0]];
+  const ai = src.ai.split(':')[0];
   const el = src.el;
   const u = {
     id: src.id,
@@ -156,8 +155,8 @@ export function fromEnemy(id, level, x, y) {
     paDef: s(src.pad),
     maDef: s(src.mad),
     speed: s(src.spd),
-    move: s(src.move),
-    jump: s(src.jump),
+    move: src.move,
+    jump: src.jump,
     rngMin: src.rng.min,
     rngMax: src.rng.max,
     resists: el.startsWith('Resist') ? [el.split(' ')[1]] : [],
