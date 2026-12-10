@@ -126,14 +126,12 @@ export function create(ctx) {
 
   function openMenu(u) {
     if (dialogueDispose) return;
-    menuOpenFor = u.id;
     menuState = { mode: 'main', pending: null, cells: [], targets: [], cursor: 0 };
-    if (!menuPromise) {
-      menuPromise = menu.show(b, u).then((a) => {
-        menuPromise = null;
-        if (a && b.waiting && b.active) handleMenuAction(a);
-      });
-    }
+    menuOpenFor = u.id;
+    menuPromise = menu.show(b, u).then((a) => {
+      menuPromise = null;
+      if (a && b.waiting && b.active) handleMenuAction(a);
+    });
     showHighlights();
   }
 
@@ -157,6 +155,7 @@ export function create(ctx) {
     on('unit:damaged', () => beats.push(BEAT)),
     on('ability:cast', () => beats.push(BEAT)),
     on('unit:ko', () => beats.push(BEAT)),
+  on('turn:unit', () => { menuState = null; menuOpenFor = null; }),
   ];
 
   window.__ember = window.__ember || {};
@@ -170,7 +169,7 @@ export function create(ctx) {
     if (a.kind === 'wait') {
       const r = command(b, { kind: 'wait', facing: a.facing });
       if (r.ok) {
-        menuState = null;
+        menuState = null; menuOpenFor = null;
         clearHighlights();
         if (tutorialInstance) tutorialInstance.check('T8');
       }
@@ -215,7 +214,7 @@ export function create(ctx) {
 
   // single key listener: route to menu when main menu is open, otherwise handle tile/target picking
   input.on('key', (e) => {
-    if (!b.waiting || autoplay || menuOpenFor === null) return;
+    if (!b.waiting || autoplay || !menuState) return;
     if (dialogueDispose) return;
     if (menuState.mode === 'main') {
       menu.key(e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' ? 'up'
