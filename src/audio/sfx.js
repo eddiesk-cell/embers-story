@@ -32,6 +32,7 @@ const getSynth = () => { getCtx(); return synth; };
 function makeFilter(c, type, freq, Q) {
   const f = c.createBiquadFilter();
   f.type = type;
+  f.filterType = type;
   f.frequency.value = freq;
   f.Q.value = Q || 1;
   return f;
