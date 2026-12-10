@@ -278,7 +278,8 @@ export function assembleFigure(rig, parts, root) {
 }
 
 export function makeAnimator(rig, root) {
-  let anim = 'idle', t = 0;
+  let anim = 'idle', t = 0, flashT = -1;
+  const FLASH_MS = 0.1;
   const BASE = new Map();
   Object.values(rig).forEach((r) => BASE.set(r, { p: r.position.clone(), r: r.rotation.clone() }));
   const reset = () => BASE.forEach((b, r) => { r.position.copy(b.p); r.rotation.copy(b.r); });
@@ -286,9 +287,17 @@ export function makeAnimator(rig, root) {
   const lerp = (a, b, k) => a + (b - a) * k;
   const ease = (x) => x * x * (3 - 2 * x);
 
+  const applyFlash = (dt) => {
+    if (flashT < 0) return;
+    flashT += dt;
+    if (flashT > 0.1) { flashT = -1; return; }
+    root.traverse((o) => { if (o.isMesh && o.material.color) o.material.color.set('#ffffff'); });
+  };
+
   function pose(dt) {
     t += dt;
     reset();
+    applyFlash(dt);
     const b = Math.sin(t * 2.2);
     if (anim === 'idle') {
       rig.torso.rotation.x = b * 0.02;
@@ -314,7 +323,7 @@ export function makeAnimator(rig, root) {
       rig.head.rotation.x = -0.3 * k;
     } else if (anim === 'ko') {
       const k = ease(Math.min(1, t / 0.6));
-      rig.torso.rotation.x = -1.5 * k;
+      root.rotation.x = -1.5 * k;
       rig.head.rotation.x = -0.3 * k;
       rig.armL.rotation.x = -0.8 * k;
       rig.armR.rotation.x = -0.8 * k;
@@ -329,17 +338,31 @@ export function makeAnimator(rig, root) {
     play(name) { anim = name; t = 0; },
     update(dt) { pose(dt); },
     setFacing(dir) { root.rotation.y = DIRS[dir] ?? 0; },
+    flash() { flashT = 0; },
   };
 }
 
 export function makeFigure(root, animator) {
+  let flashT = -1;
   return {
     group: root,
     play: animator.play,
-    update: animator.update,
+    update: (dt) => {
+      if (flashT >= 0) {
+        flashT += dt;
+        if (flashT < 0.1) {
+          root.traverse((o) => { if (o.isMesh && o.material.color) o.material.color.set('#ffffff'); });
+        } else {
+          flashT = -1;
+          root.traverse((o) => { if (o.isMesh && o.material.color && o.material._origColor) o.material.color.set(o.material._origColor); });
+        }
+      }
+      animator.update(dt);
+    },
     setFacing: animator.setFacing,
     flash() {
-      root.traverse((o) => { if (o.isMesh && o.material.color) { o.material = o.material.clone(); o.material.color.set('#ffffff'); } });
+      flashT = 0;
+      root.traverse((o) => { if (o.isMesh && o.material.color && !o.material._origColor) o.material._origColor = o.material.color.getHex(); });
     },
     dispose() { root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
   };
