@@ -34,7 +34,8 @@ test('ARCHITECTURE §Game state / GDD §4: party unit has the exact unit shape',
   });
   assert.equal(u.secondaryJob, null);
   assert.deepEqual(u.abilities, {
-    learned: [], equipped: { actives: [], reaction: null, support: null },
+    learned: ['cleave-ashblade'], // GDD §5: a newcomer knows its job's cheapest active
+    equipped: { actives: [], reaction: null, support: null },
   });
   assert.deepEqual(u.equipment, { weapon: null, armor: null, helm: null, accessory: null });
   assert.equal(typeof u.hp, 'number');
@@ -53,6 +54,9 @@ test('ARCHITECTURE §Game state / GDD §4: starting party membership and jobs', 
   assert.equal(byId.seryn.job, 'ashblade');
   assert.equal(byId.tomas.job, 'ashblade');
   assert.equal(byId.heslop.job, 'emberwright');
+  assert.deepEqual(byId.seryn.abilities.learned, ['cleave-ashblade']); // job's starter active
+  assert.deepEqual(byId.tomas.abilities.learned, ['cleave-ashblade']);
+  assert.deepEqual(byId.heslop.abilities.learned, ['hearth-flare-emberwright']); // GDD §5
 });
 
 test('ARCHITECTURE §Game state / GDD §10: marks is one shared purse at 500', () => {
