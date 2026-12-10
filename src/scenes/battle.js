@@ -278,7 +278,7 @@ export function create(ctx) {
 
   async function runTutorial() {
     if (autoplay || n !== 1 || getState().flags.tutorialDone) return;
-    const tut = createTutorial(tutorialLayer);
+    const tut = createTutorial(ctx.ui);
     tutorialInstance = tut;
     tut.run();
     if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T1');
