@@ -220,10 +220,6 @@ export function command(b, action) {
     unit.turn.moved = true;
     unit.facing = faceToward(from, action.to);
     emit('unit:moved', { unitId: unit.id, from, to: { x: unit.x, y: unit.y } });
-    endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
-    b.active = null;
-    b.waiting = false;
-    checkVictory(b);
     return { ok: true };
   }
 
