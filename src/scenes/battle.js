@@ -267,10 +267,10 @@ export function create(ctx) {
     const tut = createTutorial(ctx.ui);
     tutorialInstance = tut;
     tut.run();
-    on('unit:moved', () => tut.check('move'));
-    on('unit:damaged', () => tut.check('attack'));
-    on('unit:ko', () => { if (b.phase === 'victory') tut.check('win'); });
-    on('unit:damaged', () => { if (b.active && (b.active.team || b.active.side) === 'player') tut.check('damage'); });
+    on('unit:moved', () => tut.check('T2'));
+    on('unit:damaged', () => tut.check('T4'));
+    on('unit:ko', () => { if (b.phase === 'victory') tut.check('T9'); });
+    on('unit:damaged', () => { if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T7'); });
   }
 
   function playEndMusic() {
@@ -313,12 +313,10 @@ export function create(ctx) {
     battleEnded = true;
 
     playEndMusic();
-    await runEndDialogue();
-
-    // hide UI on battle end
     menu.dispose();
     hud.dispose();
     turnBar.dispose();
+    await runEndDialogue();
 
     if (autoplay) {
       window.__ember.battle.result = b.phase;
@@ -453,8 +451,8 @@ export function create(ctx) {
         }
       }
 
-      // open the player menu when a player unit becomes active
-      if (!autoplay && b.waiting && b.active && (b.active.team || b.active.side) === 'player' && menuOpenFor !== b.active.id) {
+      // open the player menu when a player unit becomes active (not during dialogue)
+      if (!dialogueDispose && !autoplay && b.waiting && b.active && (b.active.team || b.active.side) === 'player' && menuOpenFor !== b.active.id) {
         clearHighlights();
         openMenu(b.active);
       }

@@ -40,7 +40,7 @@ export function createHud(layer) {
     c.style.height = `${cssH}px`;
     c.style.imageRendering = 'pixelated';
     c.style.position = 'absolute';
-    c.style.top = '16px';
+    c.style.top = '68px';
     c.style.left = '16px';
     c.style.pointerEvents = 'none';
     layer.appendChild(c);

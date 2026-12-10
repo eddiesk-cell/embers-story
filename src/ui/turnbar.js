@@ -17,6 +17,8 @@ const UI_SCALE = 2;
 // Ceiling: upgrade to PALETTE import when the browser scene owns the module.
 const INK = '#241c2c';
 const GOLD = '#f0d070';
+const BLUE = '#4aa8ff';
+const RED = '#ff4a3a';
 const PAPER = '#efe6d8';
 
 // shortcut: portrait guarded for Node tests (no DOM).
@@ -72,7 +74,9 @@ export function createTurnBar(layer) {
         chip.style.position = 'relative';
         chip.style.flex = '0 0 auto';
         chip.style.boxSizing = 'border-box';
-        if (i === 0) chip.style.border = `${2 * UI_SCALE}px solid ${GOLD}`;
+        const isPlayer = u.team === 'player' || u.side === 'player';
+        const borderColour = i === 0 ? GOLD : isPlayer ? BLUE : RED;
+        chip.style.border = `${2 * UI_SCALE}px solid ${borderColour}`;
         const cv = document.createElement('canvas');
         cv.width = 16; cv.height = 16;
         const g = cv.getContext('2d');
