@@ -22,14 +22,20 @@ const ENEMIES = new Set([
   'ash-wraith', 'bridge-troll', 'ember-sentinel',
 ]);
 
-const BOSS_TRIO = {
-  'boss-ember': { '#5c2e6e': '#c23c14', '#8a5aa0': '#ffa02e', '#16101c': '#5a1408' },
-  'boss-water': { '#1e2c5a': '#2e6a8a', '#2e4a9a': '#6ab4d0', '#5c82d0': '#1e3a52' },
+// Job cloth trio [dark, mid, light] (same as clothes.js, from PALETTE).
+const JOB_TRIO = {
+  ashblade: [PALETTE['cloth-navy'], PALETTE.blue, PALETTE['blue-light']],
+  longshot: [PALETTE['cloth-green'], PALETTE.teal, PALETTE['teal-light']],
+  hearthkeeper: [PALETTE['gold-light'], PALETTE.holy, PALETTE.paper],
+  emberwright: [PALETTE['cloth-plum'], PALETTE.purple, PALETTE['purple-light']],
+  silkcut: [PALETTE.ink, PALETTE.slate, PALETTE['stone-mid']],
 };
 
-const SWAPS = {
-  enemy: { '#241c2c': '#241c2c', '#3a3444': '#3a3444', '#5c5670': '#5c5670', '#16101c': '#241c2c' },
-  ...BOSS_TRIO,
+// Team cloth trio [dark, mid, light].
+const TEAM_TRIO = {
+  enemy: ['#241c2c', '#3a3444', '#5c5670'],
+  'boss-ember': ['#5a1408', '#c23c14', '#ffa02e'],
+  'boss-water': ['#1e3a52', '#2e6a8a', '#6ab4d0'],
 };
 
 export function unitSprite(job, equip = {}) {
@@ -45,7 +51,10 @@ export function unitSprite(job, equip = {}) {
       c.width = W;
       c.height = H;
       const g = c.getContext('2d');
-      for (const layer of [bodyPart(job, dir, f), clothesPart('armor', job, dir, f), clothesPart('helm', job, dir, f), weaponPart(DEFAULT[job] ?? 'sword', dir, f)]) {
+      const layers = [bodyPart(job, dir, f), clothesPart('armor', job, dir, f), clothesPart('helm', job, dir, f), weaponPart(DEFAULT[job] ?? 'sword', dir, f)];
+      // Back view: weapon under the body. Front: weapon on top.
+      if (dir === 'back') layers.reverse();
+      for (const layer of layers) {
         const t = document.createElement('canvas');
         t.width = W;
         t.height = H;
@@ -55,7 +64,7 @@ export function unitSprite(job, equip = {}) {
       frames[dir].push(c);
     }
   }
-  return { width: W, height: H, ms: MS, frames };
+  return { width: W, height: H, ms: MS, job, frames };
 }
 
 export function frameCount(dir) {
@@ -63,8 +72,14 @@ export function frameCount(dir) {
 }
 
 export function swapPalette(sheet, team) {
-  const map = SWAPS[team];
-  const out = { width: sheet.width, height: sheet.height, ms: sheet.ms, frames: {} };
+  const out = { width: sheet.width, height: sheet.height, ms: sheet.ms, job: sheet.job, frames: {} };
+  const jobTrio = JOB_TRIO[sheet.job];
+  const teamTrio = TEAM_TRIO[team];
+  const map = jobTrio && teamTrio ? {
+    [jobTrio[0]]: teamTrio[0],
+    [jobTrio[1]]: teamTrio[1],
+    [jobTrio[2]]: teamTrio[2],
+  } : null;
   for (const dir of DIRS) {
     out.frames[dir] = (sheet.frames[dir] ?? []).map((src) => {
       if (!map) return src;
