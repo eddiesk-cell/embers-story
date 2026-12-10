@@ -169,22 +169,37 @@ export function create(ctx) {
       // Hills with lit and shaded sides
       const hills = [[0.2, 0.7], [0.6, 0.7], [0.75, 0.65]];
       for (const [hx, hy] of hills) {
-        // Shaded side
+        const x = w * hx;
+        const y = h * hy;
+        
+        // Base shadow
+        mg.fillStyle = 'rgba(0,0,0,0.3)';
+        mg.beginPath();
+        mg.ellipse(x, y + 2, 28, 8, 0, 0, Math.PI * 2);
+        mg.fill();
+        
+        // Shaded side (left half)
         mg.fillStyle = PALETTE['sand-dark'];
         mg.beginPath();
-        mg.arc(w * hx, h * hy, 25, Math.PI, 0);
+        mg.moveTo(x - 25, y);
+        mg.quadraticCurveTo(x, y - 30, x + 25, y);
+        mg.closePath();
         mg.fill();
         
-        // Lit side
+        // Lit side (right half, offset up)
         mg.fillStyle = PALETTE['sand-mid'];
         mg.beginPath();
-        mg.arc(w * hx + 5, h * hy, 20, Math.PI, 0);
+        mg.moveTo(x - 15, y - 5);
+        mg.quadraticCurveTo(x + 10, y - 35, x + 25, y - 5);
+        mg.closePath();
         mg.fill();
         
+        // Outline
         mg.strokeStyle = PALETTE.ink;
         mg.lineWidth = 1;
         mg.beginPath();
-        mg.arc(w * hx, h * hy, 25, Math.PI, 0);
+        mg.moveTo(x - 25, y);
+        mg.quadraticCurveTo(x, y - 30, x + 25, y);
         mg.stroke();
       }
       
