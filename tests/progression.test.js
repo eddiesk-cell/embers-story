@@ -114,22 +114,18 @@ test('GDD §9 job switch: free, resets CT, keeps level/EXP/learned, hp/mp recalc
   assert.equal(u.exp, 140);
   assert.ok(u.abilities.learned.includes('last-rite-hearthkeeper')); // learned abilities persist
 
-  // Stats recalculated from Silkcut base + 2×growth at level 3.
-  // Silkcut Lv1: HP 50, MP 16; growth HP+7, MP+3 per level.
-  // Level 3: HP = 50 + 2*7 = 64, MP = 16 + 2*3 = 22.
-  // Damage taken = 62 - 50 = 12. New hp = maxHP - damage = 64 - 12 = 52 (never below 1).
-  // For MP: maxMP 22, mp taken 12-8=4, new mp = 22 - 4 = 18.
-  const ashbladeMaxHp = 62; // original job base HP
-  const damageTaken = ashbladeMaxHp - 50; // 12
-  const silkcutMaxHp = 50 + 2 * 7; // 64
-  const expectedHp = Math.max(1, silkcutMaxHp - damageTaken); // 52
-  assert.equal(u.hp, expectedHp);
+  // Damage is measured from the Lv3 Ashblade max (62 + 2×9 = 80 HP, 12 + 2×2 = 16 MP).
+  // hp 50 -> 30 damage; Silkcut Lv3 max HP = 50 + 2×7 = 64; new hp = 64 − 30 = 34.
+  // mp 8 -> 8 used; Silkcut Lv3 max MP = 16 + 2×3 = 22; new mp = 22 − 8 = 14.
+  const ashbladeLv3MaxHp = 62 + 2 * 9; // 80
+  const damageTaken = ashbladeLv3MaxHp - 50; // 30
+  const silkcutLv3MaxHp = 50 + 2 * 7; // 64
+  assert.equal(u.hp, Math.max(1, silkcutLv3MaxHp - damageTaken)); // 34
 
-  const ashbladeMaxMp = 12;
-  const mpTaken = ashbladeMaxMp - 8; // 4
-  const silkcutMaxMp = 16 + 2 * 3; // 22
-  const expectedMp = Math.max(0, silkcutMaxMp - mpTaken); // 18
-  assert.equal(u.mp, expectedMp);
+  const ashbladeLv3MaxMp = 12 + 2 * 2; // 16
+  const mpUsed = ashbladeLv3MaxMp - 8; // 8
+  const silkcutLv3MaxMp = 16 + 2 * 3; // 22
+  assert.equal(u.mp, Math.max(0, silkcutLv3MaxMp - mpUsed)); // 14
 });
 
 test('GDD §9 job switch: unknown job returns false and leaves the unit alone', () => {
