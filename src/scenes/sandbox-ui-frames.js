@@ -40,6 +40,7 @@ function panelCanvas(w, h, title, style) {
   }
   
   const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = t.minFilter = THREE.NearestFilter;
   return { tex: t, w: w * 2 * DISPLAY, h: h * 2 * DISPLAY };
 }
