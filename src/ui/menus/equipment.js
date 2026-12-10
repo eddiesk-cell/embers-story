@@ -17,6 +17,7 @@ const PAD = 8;
 const CURSOR_W = 16;
 const TITLE_H = 16;
 const HEADER_H = 12;
+const SLOT_LABEL_W = 64;
 
 function jobName(job) {
   const key = job.charAt(0).toUpperCase() + job.slice(1);
@@ -51,9 +52,9 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
   const member = party[memberIdx];
   const slots = ['weapon', 'armor', 'helm', 'accessory'];
   
-  const PANEL_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
-  const LEFT_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
-  const RIGHT_W = CURSOR_W + PAD * 2 + NAME_W + STAT_W;
+  const PANEL_W = SLOT_LABEL_W + PAD * 2 + NAME_W + STAT_W;
+  const LEFT_W = SLOT_LABEL_W + PAD * 2 + NAME_W + STAT_W;
+  const RIGHT_W = SLOT_LABEL_W + PAD * 2 + NAME_W + STAT_W;
   const GAP = 16;
   const W = LEFT_W + GAP + RIGHT_W;
   const H = Math.max(TITLE_H + HEADER_H + PAD + ROW_H * 4 + PAD, TITLE_H + HEADER_H + PAD + ROW_H * 5 + PAD);
@@ -78,7 +79,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
     
     const equipped = member.equipment[slot];
     const label = equipped ? ITEMS.find(it => it.id === equipped)?.name || '—' : '—';
-    drawText(g, label, (CURSOR_W + PAD + NAME_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
+    drawText(g, label, (CURSOR_W + PAD + SLOT_LABEL_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
   }
 
   frame(g, LEFT_W + GAP, 0, RIGHT_W, H, panel ? 'Choose' : '—', 'panel');
