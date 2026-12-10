@@ -8,19 +8,19 @@ import { createPostfx } from '../render/postfx.js';
 import { unitView } from '../render/units.js';
 import { attachVfx } from '../render/vfx.js';
 import { on } from '../core/events.js';
-import { nextScene } from '../core/flow.js';
 
 // part B: player commands
 
 export function create(ctx) {
   const { THREE, renderer, params } = ctx;
-  const n = Math.max(1, +params.battle || 1);
+  const n = Math.max(1, +params.get('battle') || 1);
   const mapId = 'b' + n;
-  const seed = +(params.seed || 1);
-  const autoplay = params.autoplay === '1';
+  const seed = +(params.get('seed') || 1);
+  const autoplay = params.get('autoplay') === '1';
 
   const b = startBattle(mapId, getState().party, { seed });
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#101828');
   buildTerrain(b.map, scene);
   const lights = lightRig(scene, mapId);
 
@@ -52,7 +52,6 @@ export function create(ctx) {
     on('unit:ko', () => beats.push(BEAT)),
   ];
 
-  let ended = false;
   window.__ember = window.__ember || {};
   window.__ember.battle = { turn: b.turnCount, result: b.phase, map: mapId };
 
@@ -66,14 +65,9 @@ export function create(ctx) {
       } else if (b.phase === 'playing') {
         if (b.waiting && autoplay) {
           const a = chooseAction(b, b.active);
-          if (!command(b, a)) command(b, { kind: 'wait', facing: 'S' });
+          if (!command(b, a).ok) command(b, { kind: 'wait', facing: 'S' });
         } else if (!b.waiting) {
           battleUpdate(b, dt);
-        }
-        if (b.phase !== 'playing' && !ended) {
-          ended = true;
-          const nxt = nextScene(getState());
-          ctx.goto(nxt.name, nxt.params);
         }
       }
       for (const u of b.units) {
