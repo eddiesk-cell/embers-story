@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createHud } from '../ui/hud.js';
 import { PALETTE } from '../art/palette.js';
+import { fromMember, fromEnemy } from '../battle/units.js';
 
 export async function create(ctx) {
   const scene = new THREE.Scene();
@@ -17,22 +18,25 @@ export async function create(ctx) {
 
   const hud = createHud(layer);
 
-  // Sample battle state: B1 party + enemies (units.js shapes).
+  // Build units from data shapes per the spec.
+  const seryn = fromMember({ id: 'seryn', name: 'Seryn', job: 'ashblade', hp: 40, mp: 12, stats: { HP: 62, MP: 12 } }, 1, 6);
+  seryn.level = 1;
+  const tomas = fromMember({ id: 'tomas', name: 'Tomas', job: 'ashblade', hp: 62, mp: 12, stats: { HP: 62, MP: 12 } }, 1, 7);
+  tomas.level = 1;
+  const heslop = fromMember({ id: 'heslop', name: 'Heslop', job: 'emberwright', hp: 10, mp: 20, stats: { HP: 44, MP: 44 } }, 0, 6);
+  heslop.level = 1;
+
+  const e1 = fromEnemy('compact-soldier', 1, 8, 4);
+  const e2 = fromEnemy('compact-soldier', 1, 9, 6);
+  const e3 = fromEnemy('compact-soldier', 1, 7, 9);
+
   const b = {
     mapId: 'b1', mapSize: 12, phase: 'playing',
-    units: [
-      { id: 'seryn', name: 'Seryn', job: 'Ashblade', team: 'player', x: 1, y: 6, hp: 20, maxHp: 62, mp: 8, maxMp: 12 },
-      { id: 'tomas', name: 'Tomas', job: 'Ashblade', team: 'player', x: 1, y: 7, hp: 62, maxHp: 62, mp: 12, maxMp: 12 },
-      { id: 'heslop', name: 'Heslop', job: 'Emberwright', team: 'player', x: 0, y: 6, hp: 10, maxHp: 44, mp: 20, maxMp: 44 },
-      { id: 'e1', name: 'Soldier', job: 'Enemy', team: 'enemy', x: 8, y: 4, hp: 20, maxHp: 24, mp: 4, maxMp: 4 },
-      { id: 'e2', name: 'Soldier', job: 'Enemy', team: 'enemy', x: 9, y: 6, hp: 6, maxHp: 24, mp: 0, maxMp: 4 },
-    ],
+    active: seryn,
+    units: [seryn, tomas, heslop, e1, e2, e3],
   };
-  hud.update(b);
 
-  // Show the HUD big: scale the HUD's own canvas up so pixels stay crisp.
-  const cv = layer.querySelector('canvas');
-  if (cv) { cv.style.width = '384px'; cv.style.height = 'auto'; }
+  hud.update(b);
 
   window.__ember.ready = true;
 
