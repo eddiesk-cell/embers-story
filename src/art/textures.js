@@ -467,11 +467,11 @@ function drawProp(kind) {
     for (let i = 0; i < 3; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
     // 5 clearly separate bare branches: 2px thick, spread both sides, with forks
     const branches = [
-      { x: 16, y: 24, len: 8, angle: -0.8, fork: 0.6 },
-      { x: 14, y: 28, len: 9, angle: -1.2, fork: 0.7 },
-      { x: 18, y: 30, len: 8, angle: 0.8, fork: 0.5 },
-      { x: 17, y: 34, len: 10, angle: 1.1, fork: 0.6 },
-      { x: 15, y: 38, len: 7, angle: -0.5, fork: 0.4 },
+      { x: 14, y: 26, len: 8, angle: 2.4, fork: 0.6 },   // left-up
+      { x: 13, y: 30, len: 7, angle: 2.8, fork: 0.7 },   // left-down
+      { x: 18, y: 32, len: 8, angle: 0.8, fork: 0.5 },   // right-up
+      { x: 18, y: 36, len: 9, angle: 0.4, fork: 0.6 },   // right-down
+      { x: 16, y: 38, len: 7, angle: 1.4, fork: 0.4 },   // right-middle
     ];
     for (const b of branches) {
       let bx = b.x, by = b.y;

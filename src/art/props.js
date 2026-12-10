@@ -106,14 +106,21 @@ function rockBlock(seed) {
   const tex = rockTexture(seed);
   const r = rng(seed);
   const group = new THREE.Group();
-  // Irregular stone: squashed box with uneven scaling
-  const scaleX = 0.6 + r.next() * 0.2;
-  const scaleY = 0.2 + r.next() * 0.1;
-  const scaleZ = 0.5 + r.next() * 0.3;
-  const geo = new THREE.BoxGeometry(scaleX, scaleY, scaleZ);
+  // Low-corner rounded solid: irregular outline by displacing corners
+  const geo = new THREE.IcosahedronGeometry(0.3, 0);
+  const positions = geo.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const z = positions.getZ(i);
+    const noise = 0.1 + r.next() * 0.1;
+    positions.setXYZ(i, x * (1 + noise), y * 0.5, z * (1 + noise));
+  }
+  positions.needsUpdate = true;
+  geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ map: tex });
   const m = new THREE.Mesh(geo, mat);
-  m.position.y = scaleY / 2;
+  m.position.y = 0.15;
   m.rotation.y = r.next() * Math.PI * 0.5;
   m.castShadow = true;
   group.add(m);
@@ -316,24 +323,16 @@ function houseBlock(mapId, x, z) {
   wall.castShadow = true;
   group.add(wall);
 
-  // Sloped roof: two angled planes meeting at ridge
+  // Closed pyramid roof: 4-sided cone, slightly wider than walls
   const roofMat = new THREE.MeshStandardMaterial({
     color: roofCol,
     roughness: 0.8,
     metalness: 0.1,
   });
-  const roofGeo = new THREE.BufferGeometry();
-  const vertices = new Float32Array([
-    // Left slope
-    -0.45, 0.5, 0.45,   -0.45, 0.5, -0.45,   0, 0.75, 0,
-    -0.45, 0.5, 0.45,   0, 0.75, 0,   0, 0.75, 0,
-    // Right slope
-    0.45, 0.5, 0.45,   0.45, 0.5, -0.45,   0, 0.75, 0,
-    0.45, 0.5, 0.45,   0, 0.75, 0,   0, 0.75, 0,
-  ]);
-  roofGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-  roofGeo.computeVertexNormals();
+  const roofGeo = new THREE.ConeGeometry(0.5, 0.3, 4, 1, false);
   const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.position.y = 0.65;
+  roof.rotation.y = Math.PI / 4;
   roof.castShadow = true;
   group.add(roof);
 
