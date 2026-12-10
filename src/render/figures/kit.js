@@ -345,20 +345,25 @@ export function makeAnimator(rig, root) {
 export function makeFigure(root, animator) {
   let flashT = -1;
   const savedMats = [];
+  let saved = false;
   const flash = () => {
+    if (!saved) {
+      saved = true;
+      savedMats.length = 0;
+      root.traverse((o) => {
+        if (o.isMesh && o.material.color) {
+          savedMats.push({ mesh: o, mat: o.material });
+          o.material = o.material.clone();
+        }
+      });
+    }
     flashT = 0;
-    savedMats.length = 0;
-    root.traverse((o) => {
-      if (o.isMesh && o.material.color) {
-        savedMats.push({ mesh: o, mat: o.material });
-        o.material = o.material.clone();
-        o.material.color.set('#ffffff');
-      }
-    });
+    root.traverse((o) => { if (o.isMesh && o.material.color) o.material.color.set('#ffffff'); });
   };
   const restore = () => {
     savedMats.forEach(({ mesh, mat }) => { mesh.material = mat; });
     savedMats.length = 0;
+    saved = false;
   };
   return {
     group: root,
