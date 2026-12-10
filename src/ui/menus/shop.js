@@ -105,13 +105,15 @@ export function open(ctx) {
   ctx.scene.add(mesh);
 
   function redraw() {
-    const { canvas: c } = renderShopMenu(state, tab, cursorIdx);
+    const { canvas: c, w: nw, h: nh } = renderShopMenu(state, tab, cursorIdx);
     tex.dispose();
     tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = tex.minFilter = THREE.NearestFilter;
     mat.map = tex;
     mat.needsUpdate = true;
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.PlaneGeometry(nw * DISPLAY, nh * DISPLAY);
   }
 
   function clampCursor() {
