@@ -46,8 +46,8 @@ export function createTutorial(layer) {
     box.innerHTML = '';
     const c = document.createElement('canvas');
     c.width = W * S; c.height = H * S;
-    c.style.width = `${W}px`;
-    c.style.height = `${H}px`;
+    c.style.width = `${W * S}px`;
+    c.style.height = `${H * S}px`;
     c.style.imageRendering = 'pixelated';
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
@@ -72,7 +72,7 @@ export function createTutorial(layer) {
       g.fillRect((8 + i * 8) * S, dotsY, 4 * S, 4 * S);
     });
     box.appendChild(c);
-    box.style.left = `${Math.round((window.innerWidth - W) / 2)}px`;
+    box.style.left = `${Math.round((window.innerWidth - W * S) / 2)}px`;
     box.style.top = `${Math.round(window.innerHeight * 0.72)}px`;
   }
 
