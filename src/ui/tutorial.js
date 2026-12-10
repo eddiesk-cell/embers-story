@@ -1,0 +1,114 @@
+// m-ui-tutorial — Tutorial overlay: dim-out, instruction box, step tracking (GDD §11).
+// createTutorial(layer) -> {run(steps), check(stepId)}.
+// GDD §11: the UI dims everything outside the highlighted tile(s); the instruction
+// box is not dismissable; steps run in order, a step cannot be skipped.
+import { frame } from './frames.js';
+import { TUTORIAL } from '../data/story/tutorial.js';
+import { PALETTE } from '../art/palette.js';
+
+const S = 2;
+
+export function createTutorial(layer) {
+  let steps = [];
+  let index = -1;
+  let dim = null;
+  let box = null;
+
+  function ensure() {
+    if (dim) return;
+    const c = document.createElement('canvas');
+    c.style.position = 'absolute';
+    c.style.pointerEvents = 'none';
+    layer.appendChild(c);
+    dim = c;
+    box = document.createElement('div');
+    box.style.position = 'absolute';
+    box.style.pointerEvents = 'none';
+    layer.appendChild(box);
+  }
+
+  function drawDim() {
+    if (!dim) return;
+    dim.width = window.innerWidth;
+    dim.height = window.innerHeight;
+    const g = dim.getContext('2d');
+    g.fillStyle = 'rgba(22, 16, 28, 0.7)'; // PALETTE.black at 70%
+    g.fillRect(0, 0, dim.width, dim.height);
+    // GDD §11: highlight the tile(s) the current step points at. The overlay itself
+    // has no map knowledge; it leaves the current step's tile untouched. The caller
+    // (battle scene) re-draws its own highlight on top.
+  }
+
+  function drawBox(step) {
+    if (!box || !step) return;
+    const W = 200, H = 56;
+    box.innerHTML = '';
+    const c = document.createElement('canvas');
+    c.width = W * S; c.height = H * S;
+    c.style.width = `${W}px`;
+    c.style.height = `${H}px`;
+    c.style.imageRendering = 'pixelated';
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    frame(g, 0, 0, W, H, `STEP ${step.id}`, 'panel');
+    // Instruction text, wrapped into the box below the title.
+    const words = String(step.instruction || '').split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const next = cur ? cur + ' ' + w : w;
+      if (next.length > 30) { lines.push(cur); cur = w; }
+      else cur = next;
+    }
+    if (cur) lines.push(cur);
+    lines.slice(0, 2).forEach((line, i) => {
+      g.fillStyle = PALETTE.paper;
+      g.font = `${8 * S}px monospace`;
+      g.fillText(line, 8 * S, (20 + i * 10) * S);
+    });
+    // Step tracking: a row of dots, one per step, filled up to the current one.
+    const dotsY = (H - 8) * S;
+    steps.forEach((s, i) => {
+      g.fillStyle = i <= index ? PALETTE.gold : PALETTE.slate;
+      g.fillRect((8 + i * 8) * S, dotsY, 4 * S, 4 * S);
+    });
+    box.appendChild(c);
+    box.style.left = `${Math.round((window.innerWidth - W) / 2)}px`;
+    box.style.top = `${Math.round(window.innerHeight * 0.72)}px`;
+  }
+
+  function show() {
+    ensure();
+    drawDim();
+    drawBox(steps[index]);
+  }
+
+  function run(stepsArg) {
+    steps = Array.isArray(stepsArg) ? stepsArg.slice() : TUTORIAL.slice();
+    index = 0;
+    show();
+  }
+
+  // check(stepId): marks the step complete and advances. Returns the next step or
+  // null when all steps are done. GDD §11: a step cannot be skipped.
+  function check(stepId) {
+    const cur = steps[index];
+    if (!cur || cur.id !== stepId) return null; // wrong id: does not advance
+    index += 1;
+    if (index >= steps.length) {
+      if (dim) dim.style.display = 'none';
+      if (box) box.style.display = 'none';
+      return null;
+    }
+    show();
+    return steps[index];
+  }
+
+  function dispose() {
+    if (dim) dim.remove();
+    if (box) box.remove();
+    dim = null; box = null; steps = []; index = -1;
+  }
+
+  return { run, check, dispose };
+}
