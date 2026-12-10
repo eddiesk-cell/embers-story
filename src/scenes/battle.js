@@ -296,8 +296,13 @@ export function create(ctx) {
       if (!member) continue;
       member.level = u.level ?? member.level;
       member.exp = u.exp ?? member.exp;
-      member.jp = u.jp ?? member.jp;
       member.hp = u.hp;
+      // JP: copy each job key from battle unit to party member (same keys)
+      if (u.jp && member.jp) {
+        for (const jobKey of Object.keys(member.jp)) {
+          member.jp[jobKey] = u.jp[jobKey] ?? member.jp[jobKey] ?? 0;
+        }
+      }
     }
   }
 
@@ -307,6 +312,11 @@ export function create(ctx) {
 
     playEndMusic();
     await runEndDialogue();
+
+    // hide UI on battle end
+    menu.dispose();
+    hud.dispose();
+    turnBar.dispose();
 
     if (autoplay) {
       window.__ember.battle.result = b.phase;
@@ -341,9 +351,10 @@ export function create(ctx) {
 
   function showDefeatChoice() {
     return new Promise((resolve) => {
+      let cursor = 0;
       const panel = document.createElement('div');
       panel.style.cssText = `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-        background:#1a1a2e;border:2px solid #d4af37;padding:24px;color:#d4af37;font-family:monospace;text-align:center;z-index:100`;
+        background:#1a1a2e;border:2px solid #d4af37;padding:24px;color:#d4af37;font-family:monospace;text-align:center;z-index:100;pointer-events:auto`;
       panel.innerHTML = `
         <div style="font-size:18px;margin-bottom:16px">DEFEAT</div>
         <div style="display:flex;gap:12px;justify-content:center">
@@ -351,10 +362,42 @@ export function create(ctx) {
           <button data-choice="title" style="padding:8px 16px;background:#2a2a3e;border:1px solid #d4af37;color:#d4af37;cursor:pointer">Title</button>
         </div>`;
       ctx.ui.appendChild(panel);
+      
+      const buttons = panel.querySelectorAll('button');
+      
+      const highlight = (idx) => {
+        cursor = idx;
+        buttons.forEach((btn, i) => {
+          btn.style.background = i === cursor ? '#3a3a4e' : '#2a2a3e';
+        });
+      };
+      
+      const select = (choice) => {
+        panel.remove();
+        resolve(choice);
+      };
+      
       panel.addEventListener('click', (e) => {
         const choice = e.target.dataset?.choice;
-        if (choice) { panel.remove(); resolve(choice); }
+        if (choice) select(choice);
       });
+      
+      const keyHandler = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          highlight(Math.max(0, cursor - 1));
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          highlight(Math.min(1, cursor + 1));
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          select(buttons[cursor].dataset.choice);
+        }
+      };
+      
+      document.addEventListener('keydown', keyHandler);
+      highlight(0);
+      
+      // cleanup on resolve
+      const cleanup = () => document.removeEventListener('keydown', keyHandler);
+      panel.addEventListener('click', cleanup);
     });
   }
 
