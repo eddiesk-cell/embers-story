@@ -90,14 +90,35 @@ function houseTexture(mapId, x, z) {
   const roofCol = useBlue ? PALETTE.blue : PALETTE.red;
   const roofLite = useBlue ? PALETTE['blue-light'] : PALETTE['red-light'];
   g.fillStyle = PALETTE.paper;
-  g.fillRect(0, 12, 32, 20);
+  g.fillRect(0, 16, 32, 16);
   g.fillStyle = PALETTE['wood-dark'];
-  g.fillRect(8, 12, 1, 20); g.fillRect(23, 12, 1, 20);
+  g.fillRect(8, 16, 1, 16); g.fillRect(23, 16, 1, 16);
   g.fillRect(0, 22, 32, 1);
+  // Sloped roof: triangle from top center down to sides
   g.fillStyle = roofCol;
-  g.fillRect(0, 6, 32, 6);
+  for (let row = 0; row < 12; row++) {
+    const y = 15 - row;
+    const halfWidth = Math.floor((11 - row) * 32 / 24);
+    g.fillRect(16 - halfWidth, y, halfWidth * 2, 1);
+  }
+  // Roof tile rows: horizontal bands of scallop tiles
+  for (let row = 0; row < 12; row += 3) {
+    const y = 15 - row;
+    const halfWidth = Math.floor((11 - row) * 32 / 24);
+    const left = 16 - halfWidth;
+    for (let sx = left; sx < left + halfWidth * 2; sx += 4) {
+      g.fillStyle = roofCol;
+      g.fillRect(sx, y, 2, 2);
+      g.fillStyle = roofLite;
+      px(g, roofLite, sx + 1, y + 1);
+      g.fillStyle = roofCol;
+    }
+  }
+  // Ridge highlight at top
   g.fillStyle = roofLite;
-  for (let x2 = 0; x2 < 32; x2 += 2) g.fillRect(x2, 6, 2, 1);
+  g.globalAlpha = 0.6;
+  g.fillRect(14, 3, 4, 1);
+  g.globalAlpha = 1;
   g.fillStyle = PALETTE['wood-dark'];
   g.fillRect(13, 24, 6, 8);
   px(g, PALETTE.gold, 18, 28);
@@ -108,7 +129,7 @@ function houseTexture(mapId, x, z) {
   g.fillRect(5, 26, 6, 1);
   g.fillStyle = PALETTE.ink;
   g.globalAlpha = 0.25;
-  g.fillRect(0, 12, 32, 2);
+  g.fillRect(0, 16, 32, 2);
   g.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
