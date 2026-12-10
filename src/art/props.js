@@ -104,12 +104,18 @@ function rockTexture(seed) {
 
 function rockBlock(seed) {
   const tex = rockTexture(seed);
-  const mat = new THREE.MeshStandardMaterial({ map: tex });
-  const geo = new THREE.BoxGeometry(0.5, 0.25, 0.5);
-  const m = new THREE.Mesh(geo, mat);
-  m.position.y = 0.125;
-  m.castShadow = true;
+  const r = rng(seed);
   const group = new THREE.Group();
+  // Irregular stone: squashed box with uneven scaling
+  const scaleX = 0.6 + r.next() * 0.2;
+  const scaleY = 0.2 + r.next() * 0.1;
+  const scaleZ = 0.5 + r.next() * 0.3;
+  const geo = new THREE.BoxGeometry(scaleX, scaleY, scaleZ);
+  const mat = new THREE.MeshStandardMaterial({ map: tex });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.y = scaleY / 2;
+  m.rotation.y = r.next() * Math.PI * 0.5;
+  m.castShadow = true;
   group.add(m);
   return group;
 }
@@ -130,6 +136,21 @@ function pillarTexture(seed) {
     g.fillRect(0, y + 3, 16, 1);
     g.globalAlpha = 1;
   }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function wallTexture(seed) {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 32;
+  const g = c.getContext('2d');
+  g.fillStyle = PALETTE.paper;
+  g.fillRect(0, 0, 32, 32);
+  g.fillStyle = PALETTE['wood-dark'];
+  g.fillRect(8, 0, 1, 32); g.fillRect(23, 0, 1, 32);
+  g.fillRect(0, 16, 32, 1);
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -273,16 +294,49 @@ function pillarBlock(seed) {
 
 function houseBlock(mapId, x, z) {
   const tex = houseTexture(mapId, x, z);
+  const wallTex = wallTexture(hashStr(`${mapId}:${x}:${z}`));
   const group = new THREE.Group();
-  const levels = 2 + (hashStr(`${mapId}:${x}:${z}`) % 2);
-  const wallMat = new THREE.MeshStandardMaterial({ map: tex });
-  for (let i = 0; i < levels; i++) {
-    const geo = new THREE.BoxGeometry(1, 0.5, 1);
-    const m = new THREE.Mesh(geo, wallMat);
-    m.position.y = 0.25 + i * 0.5;
-    m.castShadow = true;
-    group.add(m);
-  }
+  const r = rng(hashStr(`${mapId}:${x}:${z}`));
+  const useBlue = r.next() < 0.5;
+  const roofCol = useBlue ? PALETTE.blue : PALETTE.red;
+  const roofLite = useBlue ? PALETTE['blue-light'] : PALETTE['red-light'];
+
+  // Wall box: plain sides, door texture on front face only
+  const materials = [
+    new THREE.MeshStandardMaterial({ map: wallTex }),
+    new THREE.MeshStandardMaterial({ map: wallTex }),
+    new THREE.MeshStandardMaterial({ map: wallTex }),
+    new THREE.MeshStandardMaterial({ map: wallTex }),
+    new THREE.MeshStandardMaterial({ map: tex }),
+    new THREE.MeshStandardMaterial({ map: wallTex }),
+  ];
+  const wallGeo = new THREE.BoxGeometry(0.8, 0.5, 0.8);
+  const wall = new THREE.Mesh(wallGeo, materials);
+  wall.position.y = 0.25;
+  wall.castShadow = true;
+  group.add(wall);
+
+  // Sloped roof: two angled planes meeting at ridge
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: roofCol,
+    roughness: 0.8,
+    metalness: 0.1,
+  });
+  const roofGeo = new THREE.BufferGeometry();
+  const vertices = new Float32Array([
+    // Left slope
+    -0.45, 0.5, 0.45,   -0.45, 0.5, -0.45,   0, 0.75, 0,
+    -0.45, 0.5, 0.45,   0, 0.75, 0,   0, 0.75, 0,
+    // Right slope
+    0.45, 0.5, 0.45,   0.45, 0.5, -0.45,   0, 0.75, 0,
+    0.45, 0.5, 0.45,   0, 0.75, 0,   0, 0.75, 0,
+  ]);
+  roofGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  roofGeo.computeVertexNormals();
+  const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.castShadow = true;
+  group.add(roof);
+
   return group;
 }
 
