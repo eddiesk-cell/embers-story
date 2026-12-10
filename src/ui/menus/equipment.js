@@ -120,7 +120,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
 
 export function open(ctx) {
   const state = getState();
-  let memberIdx = 0;
+  let memberIdx = ctx.memberIdx ?? 0;
   let panel = null;
   let cursorIdx = 0;
 

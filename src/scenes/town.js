@@ -126,14 +126,7 @@ export async function create(ctx) {
 
   const keyHandler = async (e) => {
     if (inTavern) return tavernHandler(e);
-    if (busy) {
-      if (e.key === 'Escape') {
-        busy = false;
-        canvas.style.display = '';
-        drawHub();
-      }
-      return;
-    }
+    if (busy) return;
 
     if (e.key === 'ArrowUp') {
       selected = (selected - 1 + ITEMS.length) % ITEMS.length;

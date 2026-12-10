@@ -5,6 +5,7 @@ import { sfx } from '../../audio/sfx.js';
 import { open as openParty } from './party.js';
 import { open as openJobs } from './jobs.js';
 import { open as openEquipment } from './equipment.js';
+import { open as openLearn } from './learn.js';
 import { open as openItems } from './items.js';
 import { open as openShop } from './shop.js';
 
@@ -12,7 +13,7 @@ import { open as openShop } from './shop.js';
 const FACING_KEY = { N: 'up', S: 'down', W: 'left', E: 'right' };
 
 export function openMenu(kind, ctx) {
-  const menu = { party: openParty, jobs: openJobs, equipment: openEquipment, items: openItems, shop: openShop }[kind]({ scene: ctx.scene });
+  const menu = { party: openParty, jobs: openJobs, equipment: openEquipment, learn: openLearn, items: openItems, shop: openShop }[kind]({ scene: ctx.scene, input: ctx.input, memberIdx: ctx.memberIdx });
   let closed = false;
   let resolveDone;
   const done = new Promise((res) => { resolveDone = res; });

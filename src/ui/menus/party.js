@@ -6,6 +6,7 @@ import { getState } from '../../core/state.js';
 import { drawText } from '../../art/font.js';
 import { PALETTE } from '../../art/palette.js';
 import { JOBS } from '../../data/jobs.js';
+import { openMenu } from './index.js';
 
 const S = 2;
 const DISPLAY = 0.09;
@@ -45,45 +46,60 @@ function drawCursor(g, x, y) {
   g.fillRect(x + 12, y + 7, 2, 2);
 }
 
-export function renderPartyMenu(state, cursorIdx, pickedIdx) {
+const ACTIONS = ['Job', 'Equip', 'Learn', 'Move'];
+const ACTION_W = 30;
+
+export function renderPartyMenu(state, cursorIdx, pickedIdx, actionIdx = null, moving = false) {
   const party = state.party;
-  const W = CURSOR_W + PAD * 2 + NAME_W + JOB_W + LV_W + COL_W * STAT_KEYS.length;
-  const H = TITLE_H + HEADER_H + PAD + ROW_H * party.length + PAD;
+  const picked = pickedIdx !== null ? party[pickedIdx] : null;
+  const showList = !picked || moving;
+  const W = showList
+    ? CURSOR_W + PAD * 2 + NAME_W + JOB_W + LV_W + COL_W * STAT_KEYS.length
+    : CURSOR_W + PAD * 2 + ACTION_W;
+  const H = TITLE_H + HEADER_H + PAD + ROW_H * (showList ? party.length : ACTIONS.length) + PAD;
 
   const c = document.createElement('canvas');
   c.width = W * S; c.height = H * S;
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
 
-  frame(g, 0, 0, W, H, 'PARTY', 'panel');
+  frame(g, 0, 0, W, H, picked ? `${jobName(picked.job)} ${picked.name}` : 'PARTY', 'panel');
 
-  const headerY = (TITLE_H + HEADER_H - 2) * S;
   const COL_X = CURSOR_W + PAD;
-  drawText(g, 'Name', COL_X * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
-  drawText(g, 'Job', (COL_X + NAME_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
-  drawText(g, 'Lv', (COL_X + NAME_W + JOB_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
-  STAT_KEYS.forEach((k, i) => {
-    drawText(g, k, (COL_X + NAME_W + JOB_W + LV_W + i * COL_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
-  });
+  const bodyY = TITLE_H + HEADER_H + PAD;
 
-  party.forEach((unit, idx) => {
-    const stats = computeStats(unit);
-    const rowY = (TITLE_H + HEADER_H + PAD + idx * ROW_H) * S;
-
-    if (idx === cursorIdx) drawCursor(g, PAD * S, rowY - 2);
-
-    const nameColour = idx === pickedIdx ? PALETTE.gold : PALETTE['gold-light'];
-    drawText(g, unit.name, COL_X * S, rowY, { colour: nameColour, scale: 1, shadow: false });
-
-    const jn = jobName(unit.job);
-    drawText(g, jn, (COL_X + NAME_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
-
-    drawText(g, String(unit.level), (COL_X + NAME_W + JOB_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
-
-    STAT_KEYS.forEach((k, i) => {
-      drawText(g, String(stats[k]), (COL_X + NAME_W + JOB_W + LV_W + i * COL_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+  if (!showList) {
+    ACTIONS.forEach((label, idx) => {
+      const rowY = (bodyY + idx * ROW_H) * S;
+      if (idx === actionIdx) drawCursor(g, PAD * S, rowY - 2);
+      drawText(g, label, COL_X * S, rowY, { colour: idx === actionIdx ? PALETTE.gold : PALETTE.paper, scale: 1, shadow: false });
     });
-  });
+  } else {
+    const headerY = (TITLE_H + HEADER_H - 2) * S;
+    drawText(g, 'Name', COL_X * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+    drawText(g, 'Job', (COL_X + NAME_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+    drawText(g, 'Lv', (COL_X + NAME_W + JOB_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+    STAT_KEYS.forEach((k, i) => {
+      drawText(g, k, (COL_X + NAME_W + JOB_W + LV_W + i * COL_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+    });
+
+    party.forEach((unit, idx) => {
+      const stats = computeStats(unit);
+      const rowY = (bodyY + idx * ROW_H) * S;
+
+      if (idx === cursorIdx) drawCursor(g, PAD * S, rowY - 2);
+
+      const nameColour = idx === pickedIdx ? PALETTE.gold : PALETTE['gold-light'];
+      drawText(g, unit.name, COL_X * S, rowY, { colour: nameColour, scale: 1, shadow: false });
+
+      drawText(g, jobName(unit.job), (COL_X + NAME_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+      drawText(g, String(unit.level), (COL_X + NAME_W + JOB_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+
+      STAT_KEYS.forEach((k, i) => {
+        drawText(g, String(stats[k]), (COL_X + NAME_W + JOB_W + LV_W + i * COL_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+      });
+    });
+  }
 
   return { canvas: c, w: c.width, h: c.height };
 }
@@ -92,8 +108,10 @@ export function open(ctx) {
   const state = getState();
   let cursorIdx = 0;
   let pickedIdx = null;
+  let actionIdx = 0;
+  let hidden = false;
 
-  const { canvas, w, h } = renderPartyMenu(state, cursorIdx, pickedIdx);
+  const { canvas, w, h } = renderPartyMenu(state, cursorIdx, pickedIdx, actionIdx, pickedIdx !== null && actionIdx === 3);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = tex.minFilter = THREE.NearestFilter;
@@ -104,34 +122,63 @@ export function open(ctx) {
   ctx.scene.add(mesh);
 
   function redraw() {
-    const { canvas: c } = renderPartyMenu(state, cursorIdx, pickedIdx);
+    const { canvas: c, w: cw, h: ch } = renderPartyMenu(state, cursorIdx, pickedIdx, actionIdx, pickedIdx !== null && actionIdx === 3);
     tex.image = c;
     tex.needsUpdate = true;
+    // The panel changes size between the party list and the action list; the plane
+    // has to follow or the new rows render outside the old geometry.
+    geo.dispose();
+    mesh.geometry = new THREE.PlaneGeometry(cw * DISPLAY, ch * DISPLAY);
+  }
+
+  function choose(idx) {
+    if (idx === 3) {
+      // Move: the old reorder — pick the member to swap the cursor row into.
+      pickedIdx = cursorIdx;
+      return null;
+    }
+    hidden = true;
+    const m = openMenu({ 0: 'jobs', 1: 'equipment', 2: 'learn' }[idx], { scene: ctx.scene, input: ctx.input, memberIdx: pickedIdx });
+    m.done.then(() => { hidden = false; ctx.scene.add(mesh); redraw(); });
+    return 'hidden';
   }
 
   function key(name) {
     const party = state.party;
-    if (name === 'up') {
+    if (hidden) return null;
+    if (pickedIdx !== null && actionIdx === 3) {
+      // Reorder: confirm on a different row swaps; confirm on the picked row exits.
+      if (name === 'up') cursorIdx = Math.max(0, cursorIdx - 1);
+      else if (name === 'down') cursorIdx = Math.min(party.length - 1, cursorIdx + 1);
+      else if (name === 'confirm') {
+        if (cursorIdx === pickedIdx) { pickedIdx = null; }
+        else {
+          const tmp = party[pickedIdx];
+          party[pickedIdx] = party[cursorIdx];
+          party[cursorIdx] = tmp;
+          pickedIdx = cursorIdx;
+        }
+      } else if (name === 'cancel') { pickedIdx = null; actionIdx = 0; }
+    } else if (pickedIdx !== null) {
+      if (name === 'up') {
+        actionIdx = Math.max(0, actionIdx - 1);
+      } else if (name === 'down') {
+        actionIdx = Math.min(ACTIONS.length - 1, actionIdx + 1);
+      } else if (name === 'confirm') {
+        return choose(actionIdx);
+      } else if (name === 'cancel') {
+        pickedIdx = null;
+        actionIdx = 0;
+      }
+    } else if (name === 'up') {
       cursorIdx = Math.max(0, cursorIdx - 1);
     } else if (name === 'down') {
       cursorIdx = Math.min(party.length - 1, cursorIdx + 1);
     } else if (name === 'confirm') {
-      if (pickedIdx === null) {
-        pickedIdx = cursorIdx;
-      } else if (pickedIdx !== cursorIdx) {
-        const tmp = party[pickedIdx];
-        party[pickedIdx] = party[cursorIdx];
-        party[cursorIdx] = tmp;
-        pickedIdx = null;
-      } else {
-        pickedIdx = null;
-      }
+      pickedIdx = cursorIdx;
+      actionIdx = 0;
     } else if (name === 'cancel') {
-      if (pickedIdx !== null) {
-        pickedIdx = null;
-      } else {
-        return 'close';
-      }
+      return 'close';
     }
     redraw();
     return null;

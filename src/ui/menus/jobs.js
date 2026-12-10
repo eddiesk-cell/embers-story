@@ -77,7 +77,7 @@ function renderMenu(state, memberIdx, cursorIdx) {
 
 export function open(ctx) {
   const state = getState();
-  let memberIdx = 0;
+  let memberIdx = ctx.memberIdx ?? 0;
   let cursorIdx = 0;
 
   const { canvas, w, h } = renderMenu(state, memberIdx, cursorIdx);
