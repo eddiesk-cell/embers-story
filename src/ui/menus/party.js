@@ -37,9 +37,10 @@ function computeStats(unit) {
 
 function drawCursor(g, x, y) {
   g.fillStyle = PALETTE.paper;
-  g.fillRect(x, y, 16, 16);
-  g.fillStyle = PALETTE.ink;
   g.beginPath(); g.moveTo(x + 3, y + 2); g.lineTo(x + 13, y + 8); g.lineTo(x + 3, y + 14); g.closePath(); g.fill();
+  g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 1;
+  g.stroke();
   g.fillStyle = PALETTE['gold-light'];
   g.fillRect(x + 12, y + 7, 2, 2);
 }

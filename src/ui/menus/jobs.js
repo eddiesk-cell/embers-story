@@ -108,7 +108,7 @@ export function open(ctx) {
       memberIdx = (memberIdx + 1) % state.party.length;
       cursorIdx = 0;
     } else if (name === 'confirm') {
-      switchJob(state.party[memberIdx], jobs[cursorIdx]);
+      switchJob(state.party[memberIdx], jobs[cursorIdx].toLowerCase());
     } else if (name === 'cancel') {
       return 'close';
     }
