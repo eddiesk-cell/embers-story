@@ -8,9 +8,9 @@ import { get } from '../data/maps/index.js';
 const RIGS = {
   b1: { sun: [-0.5, 0.6, 0.4], color: '#ffd0a0', intensity: 2.6, hemi: ['#9ab8e8', '#6a5038', 0.9], points: [] },
   b2: { sun: [0.2, 0.95, 0.2], color: '#fff2d0', intensity: 3.0, hemi: ['#cfe0e8', '#3a4a34', 0.9], points: [] }, // p5-light2: lifted to fix crushed blacks
-  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 5.2, hemi: ['#9a8ab0', '#6a5454', 2.6], points: [] }, // p5-night-light: dusk orange, lifted to 55% of b1
-  b4: { sun: [-0.3, 0.8, 0.3], color: '#7a8acc', intensity: 3.6, hemi: ['#7a8aac', '#5a5064', 2.6], points: [] }, // p5-night-light: night blue, lifted for tile-edge readability
-  b5: { sun: [0.4, 0.7, -0.3], color: '#ff6a30', intensity: 2.2, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 1.2], points: [] }, // p5-night-light: lava red, lifted off black
+  b3: { sun: [0.7, 0.35, -0.5], color: '#ff8a50', intensity: 6.5, hemi: ['#a898c0', '#7a6060', 3.4], points: [] }, // p5-night-light: dusk orange, lifted to 55% of b1
+  b4: { sun: [-0.3, 0.8, 0.3], color: '#8a9adc', intensity: 5.0, hemi: ['#8a9abc', '#6a6074', 3.4], points: [] }, // p5-night-light: night blue, lifted for tile-edge readability
+  b5: { sun: [0.4, 0.7, -0.3], color: '#ff8a50', intensity: 4.4, hemi: [PALETTE['hemi-fire-sky'], PALETTE['ground-fire'], 2.4], points: [] }, // p5-night-light: lava red, lifted off black
   town: { sun: [-0.4, 0.7, 0.5], color: '#ffd8a0', intensity: 1.7, hemi: [PALETTE['hemi-town-sky'], PALETTE['ground-town'], 0.55], points: [
     { color: '#ffd766', range: 5, intensity: 25, pos: [-2, 2, 0] },
     { color: '#ffd766', range: 5, intensity: 25, pos: [2, 2, 0] },
