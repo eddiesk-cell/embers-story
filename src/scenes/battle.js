@@ -268,14 +268,14 @@ export function create(ctx) {
     const tut = createTutorial(ctx.ui);
     tutorialInstance = tut;
     tut.run();
-    on('turn:unit', () => tut.check('T1'));
+    if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T1');
     on('unit:moved', () => tut.check('T2'));
     on('unit:moved', () => tut.check('T3'));
     on('unit:damaged', () => tut.check('T4'));
     on('unit:damaged', () => { if (b.active && (b.active.team || b.active.side) === 'player') tut.check('T5'); });
     on('turn:unit', () => tut.check('T6'));
     on('ability:cast', () => tut.check('T7'));
-    on('unit:damaged', () => tut.check('T8'));
+    on('unit:damaged', () => { if (b.active && b.active.turn?.acted && !b.active.turn?.moved) tut.check('T8'); });
     on('unit:ko', () => { if (b.phase === 'victory') tut.check('T9'); });
   }
 
