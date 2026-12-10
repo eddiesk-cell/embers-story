@@ -53,6 +53,8 @@ export async function create(ctx) {
   cam.position.set(0, 9, 16);
   cam.lookAt(0, 0.75, 0);
 
+  window.__emberProps = { scene, cam, prop };
+
   return {
     scene,
     camera: cam,
