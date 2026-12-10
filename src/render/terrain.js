@@ -171,6 +171,7 @@ export function buildTerrain(map, scene) {
       const mesh = new THREE.Mesh(geo, [topMat, sideMat]);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
+      mesh.userData.tile = { x, y, h: hv };
       group.add(mesh);
       blocks.push({ mesh, x, y, kind, geometry: geo });
     }

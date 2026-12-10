@@ -95,11 +95,11 @@ export function create(ctx) {
     cursorSprite.visible = false;
   }
 
-  function tileMesh(x, y, colour, opacity) {
+  function tileMesh(x, y, color, opacity) {
     const h = tileTop(x, y);
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(0.9, 0.9),
-      new THREE.MeshBasicMaterial({ colour, transparent: true, opacity, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
     );
     m.rotation.x = -Math.PI / 2;
     m.position.set(x + 0.5, h + 0.02, y + 0.5);
