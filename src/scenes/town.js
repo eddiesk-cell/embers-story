@@ -83,7 +83,8 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 310, 220, 240, '', 'panel');
+    // frame(): x/y in canvas px, w/h in design px drawn at S=2 — pass half the intended size.
+    frame(g, 40, height - 270, 240, 113, '', 'panel');
 
     drawText(g, 'REDWELLS', 60, height - 240, {
       colour: PALETTE['gold-light'],
@@ -92,7 +93,7 @@ export async function create(ctx) {
     });
 
     for (let i = 0; i < ITEMS.length; i++) {
-      const y = height - 190 + i * 36;
+      const y = height - 190 + i * 26;
       const isSel = i === selected;
       const colour = isSel ? PALETTE['gold-light'] : PALETTE.paper;
 
@@ -186,7 +187,7 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 280, 300, 240, '', 'panel');
+    frame(g, 40, height - 280, 300, 120, '', 'panel');
 
     drawText(g, 'TAVERN', 60, height - 260, {
       colour: PALETTE['gold-light'],
