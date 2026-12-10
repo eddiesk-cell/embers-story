@@ -179,10 +179,10 @@ function buildCrossbow() {
 function buildSpear(shaftHex, headHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const shaft = part(cyl(0.025, 0.025, 0.50), shaftHex);
-  shaft.position.set(0, 0.25, 0);
-  const head = part(cone(0.04, 0.08, 6), headHex);
-  head.position.set(0, 0.54, 0);
+  const shaft = part(cyl(0.025, 0.025, 0.70), shaftHex);
+  shaft.position.set(0, 0.35, 0);
+  const head = part(cone(0.04, 0.10, 6), headHex);
+  head.position.set(0, 0.75, 0);
   g.add(shaft, head);
   return g;
 }
