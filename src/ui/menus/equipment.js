@@ -82,7 +82,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
     drawText(g, label, (CURSOR_W + PAD + SLOT_LABEL_W) * S, rowY, { colour: PALETTE['stone-light'], scale: 1, shadow: false });
   }
 
-  frame(g, LEFT_W + GAP, 0, RIGHT_W, H, panel ? 'Choose' : '—', 'panel');
+  frame(g, (LEFT_W + GAP) * S, 0, RIGHT_W, H, panel ? 'Choose' : '—', 'panel');
   
   if (panel) {
     const items = ITEMS.filter(it => {
@@ -93,7 +93,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
     });
     
     if (items.length === 0) {
-      drawText(g, 'No items', (LEFT_W + GAP + CURSOR_W + PAD) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
+      drawText(g, 'No items', ((LEFT_W + GAP + CURSOR_W + PAD)) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
     } else {
       items.push({ id: '__remove__', name: '(remove)' });
       
@@ -112,7 +112,7 @@ export function renderEquipmentMenu(state, memberIdx, panel, cursorIdx) {
       }
     }
   } else {
-    drawText(g, '—', (LEFT_W + GAP + CURSOR_W + PAD) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
+    drawText(g, '—', ((LEFT_W + GAP + CURSOR_W + PAD)) * S, (TITLE_H + HEADER_H + PAD) * S, { colour: PALETTE['stone-mid'], scale: 1, shadow: false });
   }
 
   return { canvas: c, w: c.width, h: c.height };
