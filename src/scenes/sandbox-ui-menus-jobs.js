@@ -16,14 +16,10 @@ export async function create(ctx) {
   menu.key('down');
   menu.key('confirm');
 
-  const dispW = menu.mesh.geometry.parameters.width;
-  const dispH = menu.mesh.geometry.parameters.height;
-
-  const aspect = window.innerWidth / window.innerHeight;
-  const viewSize = Math.max(dispH * 2, 8);
+  menu.mesh.scale.setScalar(1 / DISPLAY);
   const cam = new THREE.OrthographicCamera(
-    -viewSize * aspect, viewSize * aspect,
-    viewSize, -viewSize,
+    -window.innerWidth / 2, window.innerWidth / 2,
+    window.innerHeight / 2, -window.innerHeight / 2,
     0.1, 100
   );
   cam.position.set(0, 0, 10);
