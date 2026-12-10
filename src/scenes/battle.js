@@ -54,7 +54,7 @@ export function create(ctx) {
     views.set(u.id, unitView(u, scene, b.map.heights));
     vfxUnits.set(u.id, { pos: { x: u.x, y: u.y } });
   }
-  const vfx = attachVfx(scene, { units: vfxUnits });
+  const vfx = attachVfx(scene, { units: vfxUnits, heights: b.map.heights });
 
   const mid = b.map.size ? (b.map.size[0] - 1) / 2 : 0;
   cam.frame({ x: mid, y: 0, z: mid });
@@ -495,6 +495,8 @@ export function create(ctx) {
       for (const u of b.units) {
         const v = views.get(u.id);
         if (v) v.sync(b, dt);
+        const vu = vfxUnits.get(u.id);
+        if (vu) { vu.pos.x = u.x; vu.pos.y = u.y; }
       }
       vfx.update(dt);
       lights.update(dt);

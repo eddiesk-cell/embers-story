@@ -144,12 +144,13 @@ function processResults(b, unit, results) {
         const killed = r.target.hp <= 0;
         emit('unit:damaged', { unitId: r.target.id, amount: Math.abs(dmg), source: unit.id, killed });
         if (killed) emit('unit:ko', { unitId: r.target.id });
-        if (r.kind === 'ability') emit('ability:cast', { unitId: unit.id, abilityId: unit.id });
+        if (r.kind === 'ability' && r.ability) emit('ability:cast', { unitId: unit.id, abilityId: r.ability.id, targetId: r.target.id });
       }
-    } else if (r.kind === 'heal' && r.target) {
-      const amount = r.heal ?? 0;
-      if (amount > 0) emit('unit:healed', { unitId: r.target.id, amount, source: unit.id });
-    } else if (r.kind === 'cast' && r.pending) {
+      } else if (r.kind === 'heal' && r.target) {
+        const amount = r.heal ?? 0;
+        if (amount > 0) emit('unit:healed', { unitId: r.target.id, amount, source: unit.id });
+        if (r.ability) emit('ability:cast', { unitId: unit.id, abilityId: r.ability.id, targetId: r.target.id });
+      } else if (r.kind === 'cast' && r.pending) {
       b.casts.push(r.cast);
     }
   }

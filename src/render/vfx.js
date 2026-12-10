@@ -30,9 +30,12 @@ const ABILITY_KIND = {
   lightning: 'hit', bolt: 'hit', thunder: 'hit',
 };
 
-function tilePos(unitId, units) {
+function tilePos(unitId, units, heights) {
   const u = units.get(unitId);
-  if (u) return new THREE.Vector3(u.pos.x * TILE, u.pos.y * TILE + 1, u.pos.y * TILE);
+  if (u) {
+    const h = heights ? heights[u.pos.y]?.[u.pos.x] ?? 0 : 0;
+    return new THREE.Vector3((u.pos.x + 0.5) * TILE, h + 1, (u.pos.y + 0.5) * TILE);
+  }
   return new THREE.Vector3(0, 1, 0);
 }
 
@@ -54,6 +57,7 @@ function makeNumber(amount, crit) {
 
 export function attachVfx(scene, opts = {}) {
   const units = opts.units || new Map();
+  const heights = opts.heights || null;
   const bursts = [];   // active particle bursts
   const numbers = [];  // active damage numbers
   const flashes = [];  // 1-frame flash quads
@@ -122,24 +126,24 @@ export function attachVfx(scene, opts = {}) {
 
   const offs = [
     on('unit:damaged', (p) => {
-      const pos = tilePos(p.unitId, units);
+      const pos = tilePos(p.unitId, units, heights);
       if (p.killed) burst('ko', pos);
       else burst('hit', pos);
       number(pos, p.amount, p.crit);
     }),
     on('unit:healed', (p) => {
-      const pos = tilePos(p.unitId, units);
+      const pos = tilePos(p.unitId, units, heights);
       burst('heal', pos);
       number(pos, p.amount, false);
     }),
-    on('unit:ko', (p) => burst('ko', tilePos(p.unitId, units))),
+    on('unit:ko', (p) => burst('ko', tilePos(p.unitId, units, heights))),
     on('ability:cast', (p) => {
-      const pos = tilePos(p.targetId ?? p.unitId, units);
+      const pos = tilePos(p.targetId ?? p.unitId, units, heights);
       const kind = ABILITY_KIND[p.abilityId] || 'hit';
       burst(kind, pos);
     }),
     on('level:up', (p) => {
-      const pos = tilePos(p.unitId, units);
+      const pos = tilePos(p.unitId, units, heights);
       burst('levelup', pos);
       flashAt(pos);
     }),
