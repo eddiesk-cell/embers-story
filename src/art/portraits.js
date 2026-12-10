@@ -63,14 +63,12 @@ function drawFace(g, spec) {
   rows.forEach(([x, w], r) => rect(g, spec.skin, x, HEAD_Y + r, w, 1));
 
   // Shading: right 3 px of each row skin-dark; forehead rows 3-6 skin-light
-  // (light from top-left); nose x 31..32 y 21..23 skin-light; under the hair
-  // line (row 8) 1 px skin-dark.
+  // (light from top-left). No full-width under-hair bar — it read as a band.
   rows.forEach(([x, w], r) => {
     if (w > 0) rect(g, dark, x + w - 3, HEAD_Y + r, Math.min(3, w), 1);
     if (r >= 3 && r <= 6) rect(g, light, x, HEAD_Y + r, Math.ceil(w / 2), 1);
   });
   rect(g, light, 31, 21, 2, 3);            // nose
-  rect(g, dark, HEAD_X + 1, HEAD_Y, HEAD_W - 2, 1); // under the hair line
 }
 
 function drawNeck(g, spec) {
@@ -103,9 +101,9 @@ function drawOutfit(g, spec) {
 }
 
 function drawEyes(g, spec, expr) {
-  // ART §5: 6x4 each, 3 px gap, row 12 (y 20). paper sclera, 3x3 iris, 1 px pupil,
-  // 1 px white glint top-left of iris, 1 px ink lash above. Keep from pass 1.
-  const ew = 6, eh = 4, gap = 3;
+  // Eyes 5x4 each, 5 px gap, row 12 (y 20): lid line over a white sliver, no box,
+  // so skin shows between them (no spectacle bridge).
+  const ew = 5, eh = 4, gap = 5;
   const left = HEAD_X + (HEAD_W - (ew * 2 + gap)) / 2;
   const y = HEAD_Y + 12;
   for (let i = 0; i < 2; i++) {
@@ -113,10 +111,11 @@ function drawEyes(g, spec, expr) {
     if (expr === 'hurt') { rect(g, PALETTE.ink, x, y + 1, ew, 1); continue; }
     const h = expr === 'surprise' ? eh + 2 : eh;
     const yy = expr === 'surprise' ? y - 2 : y;
-    rect(g, PALETTE.ink, x, yy, ew, 1);                    // lash line
-    rect(g, PALETTE.paper, x, yy + 1, ew, h - 1);          // sclera
-    const iw = expr === 'surprise' ? 4 : 3;
-    const ix = x + ((ew - iw) / 2) | 0, iy = yy + 1 + (((h - 1) - iw) / 2) | 0;
+    rect(g, PALETTE.ink, x, yy, ew, 1);                    // upper lid line
+    rect(g, PALETTE.paper, x, yy + 1, ew - 1, h - 2);      // sclera sliver
+    rect(g, PALETTE.ink, x, yy + h - 1, ew - 1, 1);        // lower lid line
+    const iw = expr === 'surprise' ? 3 : 2;
+    const ix = x + 1 + ((ew - 1 - iw) / 2) | 0, iy = yy + 1 + (((h - 2) - iw) / 2) | 0;
     rect(g, spec.eye, ix, iy, iw, iw);                     // iris
     rect(g, PALETTE.ink, ix + (iw >> 1), iy + (iw >> 1), 1, 1);  // pupil
     rect(g, PALETTE.white, ix, iy, 1, 1);                  // glint top-left
@@ -192,10 +191,10 @@ function drawHair(g, spec) {
   rect(g, hair, HEAD_X + HEAD_W - 2, hy, 3, 14);
 
   // Fringe: three strands at head x +5, +11, +16, 2 px wide from row 7 tapering
-  // to 1 px at row 10. No ink outline inside the face (mass ink above only).
+  // to 1 px at row 10, stopping above the brow line. No ink inside the face.
   [5, 11, 16].forEach((dx) => {
     rect(g, hair, HEAD_X + dx, hy + 7, 2, 2);
-    rect(g, hair, HEAD_X + dx, hy + 9, 1, 2);
+    rect(g, hair, HEAD_X + dx, hy + 9, 1, 1);
   });
 
   // 3 darker 2 px diagonal strokes inside the mass.
@@ -204,9 +203,11 @@ function drawHair(g, spec) {
   rect(g, darker, HEAD_X + 9, hy + 3, 2, 2);
   rect(g, darker, HEAD_X + 14, hy + 2, 2, 2);
 
-  // One 2 px highlight strand along row 2 from x +6 to +14 (70% hair + 30% white),
-  // so it never reads as a grey band on dark hair.
-  rect(g, hi, HEAD_X + 6, hy + 2, 9, 2);
+  // Highlight: three short strokes of different lengths, off-centre, stepping
+  // with the head curve (70% hair + 30% white).
+  rect(g, hi, HEAD_X + 5, hy + 3, 4, 1);
+  rect(g, hi, HEAD_X + 12, hy + 2, 6, 1);
+  rect(g, hi, HEAD_X + 17, hy + 4, 3, 1);
 
   // Character extras.
   if (spec.braid) { rect(g, PALETTE.ink, HEAD_X + HEAD_W, hy + 6, 5, 12); rect(g, hair, HEAD_X + HEAD_W + 1, hy + 7, 3, 10); rect(g, hi, HEAD_X + HEAD_W + 1, hy + 9, 1, 4); }
