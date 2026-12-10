@@ -185,8 +185,9 @@ export function create(ctx) {
     const rng = a.kind === 'attack'
       ? { min: b.active.rngMin ?? 1, max: b.active.rngMax ?? 1 }
       : { min: a.ability?.rngMin ?? 0, max: a.ability?.rngMax ?? 99 };
-    menuState.targets = [...(a.kind === 'ability' && a.ability?.target === 'ally' ? allies : foes),
-      ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)]
+    menuState.targets = a.kind === 'attack' ? foes
+      : [...(a.kind === 'ability' && a.ability?.target === 'ally' ? allies : foes),
+         ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)]
       .filter((u) => {
         const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
         return d >= rng.min && d <= rng.max;
@@ -448,7 +449,21 @@ export function create(ctx) {
 
   // sfx on battle events
   const sfxHandlers = [
-    on('unit:damaged', () => sfx('Sword hit')),
+    on('unit:damaged', (e) => {
+      const target = views.get(e.unitId);
+      const attacker = views.get(e.source);
+      if (target && target.hit) target.hit();
+      if (attacker && attacker.lunge) {
+        const tu = b.units.find((u) => u.id === e.unitId);
+        const au = b.units.find((u) => u.id === e.source);
+        if (tu && au) {
+          const dx = Math.sign(tu.x - au.x);
+          const dz = Math.sign(tu.y - au.y);
+          attacker.lunge(dx, dz);
+        }
+      }
+      sfx('Sword hit');
+    }),
     on('unit:ko', () => sfx('KO')),
     on('ability:cast', () => sfx('Fire')),
     on('unit:healed', () => sfx('Heal')),

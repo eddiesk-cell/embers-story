@@ -50,8 +50,23 @@ export function unitView(unit, scene, heights) {
   let facing = unit.facing ?? 'S';
   let animT = 0;
   let moving = false;
+  let lunging = false, lungeT = 0, lungeDir = { x: 0, z: 0 };
+  let flashing = false, flashT = 0, shaking = false, shakeT = 0;
   const from = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
   let to = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
+
+  function lunge(dx, dz) {
+    lungeDir = { x: dx, z: dz };
+    lunging = true;
+    lungeT = 0;
+  }
+
+  function hit() {
+    flashing = true;
+    flashT = 0;
+    shaking = true;
+    shakeT = 0;
+  }
 
   // sync(b, dt): live battle units keep tile in u.x/u.y (battle/units.js); walk tile -> tile.
   // dt in seconds (default 1/60) so a step lasts WALK.frames * WALK.ms / 1000 s.
@@ -82,16 +97,50 @@ export function unitView(unit, scene, heights) {
       mat.map = texture(FACE[facing][0], wf, FACE[facing][1]);
       mat.needsUpdate = true;
       if (f >= 1) { moving = false; animT = 0; }
+    } else if (lunging) {
+      lungeT += dt;
+      const lungeS = 0.3;
+      const lf = Math.min(lungeT / lungeS, 1);
+      const ease = Math.sin(lf * Math.PI) * 0.3;
+      mesh.position.x = to.x + lungeDir.x * ease;
+      mesh.position.z = to.z + lungeDir.z * ease;
+      const f = Math.floor((lungeT / IDLE.ms) * IDLE.frames) % IDLE.frames;
+      mat.map = texture(FACE[facing][0], f, FACE[facing][1]);
+      mat.needsUpdate = true;
+      if (lf >= 1) { lunging = false; lungeT = 0; }
     } else {
       animT += dt;
       const f = Math.floor((animT / IDLE.ms) * IDLE.frames) % IDLE.frames;
       mat.map = texture(FACE[facing][0], f, FACE[facing][1]);
       mat.needsUpdate = true;
     }
+
+    if (flashing) {
+      flashT += dt;
+      if (flashT < 0.1) {
+        mat.color.setHex(0xffffff);
+        if (flashT >= 0.1) { flashing = false; mat.color.setHex(0xffffff); }
+      }
+    }
+
+    if (shaking) {
+      shakeT += dt;
+      const shakeS = 0.15;
+      const sf = Math.min(shakeT / shakeS, 1);
+      if (sf < 1) {
+        const intensity = (1 - sf) * 0.05;
+        mesh.position.x += Math.sin(shakeT * 30) * intensity;
+      } else {
+        shaking = false;
+        shakeT = 0;
+      }
+    }
   }
 
   return {
     sync,
+    lunge,
+    hit,
     mesh,
     facing() { return facing; },
     facingBonusVs(def) { return facingBonus({ facing }, def); },

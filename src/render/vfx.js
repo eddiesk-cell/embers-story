@@ -41,15 +41,15 @@ function tilePos(unitId, units, heights) {
 
 function makeNumber(amount, crit) {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 48;
+  c.width = 256; c.height = 96;
   const g = c.getContext('2d');
-  g.font = `bold ${crit ? 40 : 34}px monospace`;
+  g.font = `bold ${crit ? 72 : 56}px monospace`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 6; g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 10; g.strokeStyle = PALETTE.ink;
   const txt = crit ? `${amount}!` : String(amount);
-  g.strokeText(txt, 64, 24);
+  g.strokeText(txt, 128, 48);
   g.fillStyle = crit ? PALETTE['ui-amber'] : PALETTE['ui-red'];
-  g.fillText(txt, 64, 24);
+  g.fillText(txt, 128, 48);
   const tex = new THREE.CanvasTexture(c);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   return tex;
@@ -115,7 +115,7 @@ export function attachVfx(scene, opts = {}) {
 
   function number(pos, amount, crit) {
     const tex = makeNumber(amount, crit);
-    const geo = new THREE.PlaneGeometry(1, 0.375);
+    const geo = new THREE.PlaneGeometry(2, 0.75);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.copy(pos).add(new THREE.Vector3(0, 0.6, 0));
