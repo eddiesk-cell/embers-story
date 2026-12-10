@@ -5,7 +5,7 @@ import { PALETTE } from '../art/palette.js';
 import { gainExp, gainJp } from '../core/progression.js';
 
 const S = 2;
-const W = 256, H = 160;
+const W = 256;
 
 function unitLine(unit) {
   const alive = unit.hp > 0;
@@ -17,11 +17,13 @@ export async function showResults(b, layer) {
   const victory = b.phase === 'victory';
   const reward = b.map?.reward || { marks: 0, exp: 0, jp: 0 };
   const players = b.units.filter((u) => u.team === 'player');
+  const H = 40 + 14 * (players.length * 2 + 6);
 
   const canvas = document.createElement('canvas');
   canvas.style.position = 'absolute';
-  canvas.style.top = '0';
-  canvas.style.left = '0';
+  canvas.style.left = '50%';
+  canvas.style.top = '50%';
+  canvas.style.transform = 'translate(-50%, -50%)';
   canvas.style.imageRendering = 'pixelated';
   layer.appendChild(canvas);
 
@@ -33,7 +35,7 @@ export async function showResults(b, layer) {
   const g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
 
-  frame(g, 0, 0, W, H, victory ? 'VICTORY' : 'DEFEAT', 'panel');
+  frame(g, 0, 0, W, H, '', 'panel');
 
   const titleY = 12 * S;
   drawText(g, victory ? 'VICTORY' : 'DEFEAT', 16 * S, titleY, { colour: victory ? PALETTE['gold-light'] : PALETTE['ui-red'], scale: S, shadow: true });
