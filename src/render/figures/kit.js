@@ -12,9 +12,8 @@ const P = {
 let _grad;
 function grad() {
   if (_grad) return _grad;
-  const d = new Uint8Array(4 * 3);
-  [120, 180, 235, 255].forEach((v, i) => { d[i * 3] = v; d[i * 3 + 1] = v; d[i * 3 + 2] = v; });
-  _grad = new THREE.DataTexture(d, 4, 1, THREE.RGBFormat);
+  const d = new Uint8Array([120, 180, 235, 255]);
+  _grad = new THREE.DataTexture(d, 4, 1, THREE.RedFormat);
   _grad.magFilter = _grad.minFilter = THREE.NearestFilter;
   _grad.needsUpdate = true;
   return _grad;
@@ -44,6 +43,7 @@ function part(geo, hex, outline = 1.06) {
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 8);
 const cyl = (rt, rb, h) => new THREE.CylinderGeometry(rt, rb, h, 10);
+const cone = (r, h) => new THREE.ConeGeometry(r, h, 8);
 
 export function tint(hex, team) {
   if (team !== 'enemy') return hex;
@@ -54,72 +54,93 @@ export function tint(hex, team) {
 
 export function buildLeg(side, clothHex, bootHex) {
   const g = new THREE.Group();
-  const leg = part(cap(0.055, 0.16), clothHex);
+  const leg = part(cap(0.06, 0.18), clothHex);
   leg.position.y = -0.14;
-  const boot = part(box(0.14, 0.1, 0.22), bootHex || P.ink);
-  boot.position.y = -0.3;
-  g.add(leg, boot);
+  const boot = part(cyl(0.08, 0.08, 0.12), bootHex || P.ink);
+  boot.position.y = -0.32;
+  const cuff = part(cyl(0.09, 0.09, 0.04), P.goldL, 0);
+  cuff.position.y = -0.26;
+  g.add(leg, boot, cuff);
   return { group: g, boot };
 }
 
 export function buildArm(side, clothHex, handHex) {
   const g = new THREE.Group();
-  const upper = part(cap(0.05, 0.12), clothHex);
-  upper.position.y = -0.12;
-  const hand = part(box(0.08, 0.08, 0.08), handHex || P.skin);
-  hand.position.y = -0.26;
-  g.add(upper, hand);
+  const shoulder = part(cap(0.07, 0.06), clothHex);
+  shoulder.position.set(0, -0.08, 0);
+  const upper = part(cap(0.055, 0.1), clothHex);
+  upper.position.y = -0.18;
+  const hand = part(cap(0.06, 0.02), handHex || P.skin);
+  hand.position.y = -0.28;
+  g.add(shoulder, upper, hand);
   return { group: g, hand };
 }
 
 export function buildTorso(clothHex, beltHex, tabardHex, capeHex) {
   const g = new THREE.Group();
   g.name = 'torso';
-  const body = part(box(0.32, 0.38, 0.26), clothHex);
-  body.position.y = 0.19;
-  const belt = part(box(0.34, 0.06, 0.28), beltHex || P.gold, 0);
-  belt.position.y = 0.04;
+  const body = part(cap(0.16, 0.22), clothHex);
+  body.position.y = 0.18;
+  const belt = part(box(0.32, 0.05, 0.26), beltHex || P.gold, 0);
+  belt.position.y = 0.02;
+  const buckle = part(box(0.08, 0.08, 0.04), P.goldL, 0);
+  buckle.position.set(0, 0.02, 0.15);
+  const shoulderL = part(cap(0.08, 0.03), clothHex);
+  shoulderL.position.set(-0.18, 0.34, 0);
+  const shoulderR = part(cap(0.08, 0.03), clothHex);
+  shoulderR.position.set(0.18, 0.34, 0);
   if (tabardHex) {
-    const tabard = part(box(0.22, 0.28, 0.02), tabardHex, 0);
-    tabard.position.set(0, 0.18, 0.14);
-    g.add(tabard);
+    const tabard = part(box(0.2, 0.24, 0.02), tabardHex, 0);
+    tabard.position.set(0, 0.16, 0.13);
+    const trim = part(box(0.22, 0.02, 0.02), P.goldL, 0);
+    trim.position.set(0, 0.28, 0.13);
+    const emblem = part(cap(0.04, 0.02), P.gold, 0);
+    emblem.position.set(0, 0.18, 0.14);
+    emblem.rotation.x = Math.PI / 2;
+    g.add(tabard, trim, emblem);
   }
   if (capeHex) {
-    const cape = part(box(0.34, 0.36, 0.02), capeHex, 0);
-    cape.position.set(0, 0.2, -0.14);
+    const cape = part(cap(0.16, 0.28), capeHex, 0);
+    cape.position.set(0, 0.16, -0.13);
     g.add(cape);
   }
-  g.add(body, belt);
+  g.add(body, belt, buckle, shoulderL, shoulderR);
   return g;
 }
 
 export function buildHead(helmHex, faceHex) {
   const g = new THREE.Group();
   g.name = 'head';
-  const helm = part(box(0.28, 0.34, 0.28), helmHex);
-  helm.position.y = 0.17;
-  const face = part(box(0.2, 0.14, 0.05), faceHex || P.skin, 0);
-  face.position.set(0, 0.08, 0.14);
-  const eyeL = part(box(0.04, 0.04, 0.02), P.ink, 0);
-  eyeL.position.set(-0.06, 0.1, 0.165);
-  const eyeR = part(box(0.04, 0.04, 0.02), P.ink, 0);
-  eyeR.position.set(0.06, 0.1, 0.165);
-  const neck = part(cyl(0.05, 0.05, 0.05), P.skinD, 0);
+  const helm = part(cap(0.14, 0.2), helmHex);
+  helm.position.y = 0.14;
+  const brim = part(cyl(0.15, 0.15, 0.04), helmHex, 0);
+  brim.position.y = 0.04;
+  const visor = part(box(0.12, 0.06, 0.03), P.ink, 0);
+  visor.position.set(0, 0.12, 0.12);
+  const face = part(box(0.18, 0.1, 0.05), faceHex || P.skin, 0);
+  face.position.set(0, 0.06, 0.12);
+  const eyeL = part(box(0.03, 0.03, 0.02), P.ink, 0);
+  eyeL.position.set(-0.05, 0.08, 0.145);
+  const eyeR = part(box(0.03, 0.03, 0.02), P.ink, 0);
+  eyeR.position.set(0.05, 0.08, 0.145);
+  const neck = part(cyl(0.05, 0.05, 0.04), P.skinD, 0);
   neck.position.y = -0.02;
-  g.add(helm, face, eyeL, eyeR, neck);
+  g.add(helm, brim, visor, face, eyeL, eyeR, neck);
   return g;
 }
 
 export function buildSword(gripHex, guardHex, bladeHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const grip = part(cyl(0.015, 0.015, 0.06), gripHex || P.ink, 0);
+  const grip = part(cap(0.02, 0.04), gripHex || P.ink, 0);
   grip.rotation.x = Math.PI / 2;
-  const guard = part(box(0.1, 0.025, 0.025), guardHex || P.gold, 0);
-  guard.position.set(0, 0.02, 0);
-  const blade = part(box(0.04, 0.34, 0.012), bladeHex || P.steel);
-  blade.position.set(0, 0.2, 0);
-  g.add(grip, guard, blade);
+  const guard = part(cap(0.06, 0.015), guardHex || P.gold, 0);
+  guard.rotation.x = Math.PI / 2;
+  const blade = part(box(0.06, 0.32, 0.014), bladeHex || P.steel);
+  blade.position.set(0, 0.18, 0);
+  const point = part(cone(0.03, 0.08), bladeHex || P.steel, 0);
+  point.position.set(0, 0.34, 0);
+  g.add(grip, guard, blade, point);
   return g;
 }
 
