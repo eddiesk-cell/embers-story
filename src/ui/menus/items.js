@@ -1,0 +1,117 @@
+// m-ui-menus-items — consumable use menu (GDD §7).
+// MenuHandle contract: open(ctx) -> { mesh, key(name), dispose() }.
+import * as THREE from 'three';
+import { frame } from '../frames.js';
+import { ITEMS } from '../../data/items.js';
+import { getState } from '../../core/state.js';
+import { drawText } from '../../art/font.js';
+import { PALETTE } from '../../art/palette.js';
+
+const S = 2;
+const DISPLAY = 0.09;
+const NAME_W = 40;
+const COL_W = 30;
+const ROW_H = 12;
+const PAD = 8;
+const TITLE_H = 16;
+const HEADER_H = 10;
+const CURSOR_W = 16;
+
+const consumables = ITEMS.filter(i => i.kind === 'consumable');
+
+function drawCursor(g, x, y) {
+  g.fillStyle = PALETTE.paper;
+  g.beginPath(); g.moveTo(x + 3, y + 2); g.lineTo(x + 13, y + 8); g.lineTo(x + 3, y + 14); g.closePath(); g.fill();
+  g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 1;
+  g.stroke();
+  g.fillStyle = PALETTE['gold-light'];
+  g.fillRect(x + 12, y + 7, 2, 2);
+}
+
+function itemEffect(item) {
+  if (item.heal) return `+${item.heal} HP`;
+  if (item.mp) return `+${item.mp} MP`;
+  if (item.removes) return `Rem ${item.removes}`;
+  if (item.reviveHpPct) return `Revive ${item.reviveHpPct}%`;
+  if (item.status) return item.status;
+  return '';
+}
+
+function renderMenu(state, cursorIdx) {
+  const W = CURSOR_W + PAD * 2 + NAME_W + COL_W;
+  const H = TITLE_H + HEADER_H + PAD + ROW_H * consumables.length + PAD;
+
+  const c = document.createElement('canvas');
+  c.width = W * S; c.height = H * S;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+
+  frame(g, 0, 0, W, H, 'ITEMS', 'panel');
+
+  const headerY = (TITLE_H + HEADER_H - 2) * S;
+  const COL_X = CURSOR_W + PAD;
+  drawText(g, 'Item', COL_X * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+  drawText(g, 'Effect', (COL_X + NAME_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+
+  consumables.forEach((item, idx) => {
+    const rowY = (TITLE_H + HEADER_H + PAD + idx * ROW_H) * S;
+
+    if (idx === cursorIdx) drawCursor(g, PAD * S, rowY - 2);
+
+    drawText(g, item.name, COL_X * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+    drawText(g, itemEffect(item), (COL_X + NAME_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+  });
+
+  return { canvas: c, w: c.width, h: c.height };
+}
+
+export function open(ctx) {
+  const state = getState();
+  let cursorIdx = 0;
+
+  const { canvas, w, h } = renderMenu(state, cursorIdx);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = tex.minFilter = THREE.NearestFilter;
+
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthTest: false });
+  const geo = new THREE.PlaneGeometry(w * DISPLAY, h * DISPLAY);
+  const mesh = new THREE.Mesh(geo, mat);
+  ctx.scene.add(mesh);
+
+  function redraw() {
+    const { canvas: c } = renderMenu(state, cursorIdx);
+    tex.image = c;
+    tex.needsUpdate = true;
+  }
+
+  function key(name) {
+    if (name === 'up') {
+      cursorIdx = Math.max(0, cursorIdx - 1);
+    } else if (name === 'down') {
+      cursorIdx = Math.min(consumables.length - 1, cursorIdx + 1);
+    } else if (name === 'confirm') {
+      // Consume selected item on first party member with inventory (stub — apply effect later)
+      const item = consumables[cursorIdx];
+      const target = state.party[0];
+      if (item.heal) target.hp = Math.min(target.hp + item.heal, 999);
+      if (item.mp) target.mp = Math.min(target.mp + item.mp, 99);
+    } else if (name === 'cancel') {
+      return 'close';
+    }
+    redraw();
+    return null;
+  }
+
+  return {
+    mesh,
+    key,
+    dispose() {
+      ctx.scene.remove(mesh);
+      mat.dispose();
+      geo.dispose();
+      tex.dispose();
+    },
+  };
+}
