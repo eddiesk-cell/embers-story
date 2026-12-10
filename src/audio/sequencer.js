@@ -56,6 +56,7 @@ export function createSequencer(synth) {
             }
           }
         } else if (part.bars) {
+          let barOffset = 0;
           for (const bar of part.bars) {
             let t = 0;
             for (const token of bar.split(',').map(s => s.trim()).filter(Boolean)) {
@@ -64,10 +65,11 @@ export function createSequencer(synth) {
               const dur = DUR[m[2].toLowerCase()] || 1;
               if (m[1].toLowerCase() === 'r') { t += dur * beatSec; continue; }
               for (const note of m[1].split('+')) {
-                events.push({ patch, freq: noteToFreq(note), offset: t, dur: dur * beatSec });
+                events.push({ patch, freq: noteToFreq(note), offset: barOffset + t, dur: dur * beatSec });
               }
               t += dur * beatSec;
             }
+            barOffset += 4 * beatSec;
           }
         }
       }
