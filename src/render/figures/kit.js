@@ -112,24 +112,38 @@ export function buildTorso(clothHex, beltHex, tabardHex, capeHex) {
   return g;
 }
 
-export function buildHead(helmHex, faceHex) {
+// p7-figure-heads: one round head with a clear face. headHex = hair colour when
+// bare-headed, helmet colour when the caller gives it a helm; helmHex always sits
+// ON the head above the eyes. faceHex = skin; mouthHex = mask colour over the mouth.
+export function buildHead(headHex, faceHex, { helmHex, maskHex } = {}) {
   const g = new THREE.Group();
   g.name = 'head';
-  const helm = part(cap(0.14, 0.08), helmHex);
-  helm.position.y = 0.14;
-  const brim = part(cyl(0.16, 0.16, 0.03), helmHex, 0);
-  brim.position.y = 0.06;
-  const visor = part(box(0.12, 0.05, 0.03), P.ink, 0);
-  visor.position.set(0, 0.1, 0.12);
-  const face = part(box(0.16, 0.12, 0.05), faceHex || P.skin, 0);
-  face.position.set(0, 0.05, 0.12);
-  const eyeL = part(box(0.03, 0.03, 0.02), P.ink, 0);
-  eyeL.position.set(-0.04, 0.08, 0.145);
-  const eyeR = part(box(0.03, 0.03, 0.02), P.ink, 0);
-  eyeR.position.set(0.04, 0.08, 0.145);
+  const hairHex = headHex || P.ink;
+  const skull = part(cap(0.14, 0.06), hairHex);
+  skull.position.y = 0.14;
+  const face = part(cap(0.13, 0.05), faceHex || P.skin);
+  face.position.set(0, 0.13, 0.05);
+  const eyeL = part(box(0.03, 0.035, 0.02), P.ink, 0);
+  eyeL.position.set(-0.05, 0.14, 0.15);
+  const eyeR = part(box(0.03, 0.035, 0.02), P.ink, 0);
+  eyeR.position.set(0.05, 0.14, 0.15);
+  const mouth = part(box(0.05, 0.02, 0.02), maskHex || P.skinD, 0);
+  mouth.position.set(0, 0.06, 0.15);
   const neck = part(cyl(0.05, 0.05, 0.04), P.skinD, 0);
   neck.position.y = -0.02;
-  g.add(helm, brim, visor, face, eyeL, eyeR, neck);
+  g.add(skull, face, eyeL, eyeR, mouth, neck);
+  if (helmHex) {
+    const helm = part(cap(0.15, 0.05), helmHex);
+    helm.position.y = 0.19;
+    const brim = part(cyl(0.17, 0.17, 0.03), helmHex, 0);
+    brim.position.y = 0.16;
+    g.add(helm, brim);
+  }
+  if (maskHex) {
+    const mask = part(box(0.16, 0.07, 0.05), maskHex, 0);
+    mask.position.set(0, 0.06, 0.12);
+    g.add(mask);
+  }
   return g;
 }
 

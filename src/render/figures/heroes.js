@@ -15,8 +15,8 @@ function makeLegWithBoot(clothHex, bootHex) {
   return { group: leg.group, boot: leg.boot };
 }
 
-function makeHeadWithFace(helmHex, faceHex) {
-  return buildHead(helmHex, faceHex);
+function makeHeadWithFace(headHex, faceHex, opts = {}) {
+  return buildHead(headHex, faceHex, opts);
 }
 
 export function buildAshblade({ team } = {}) {
@@ -43,7 +43,7 @@ export function buildAshblade({ team } = {}) {
   rig.legR.position.set(0.1, 0.45, 0);
 
   rig.torso.add(buildTorso(clothHex, P.gold, tabardHex, capeHex));
-  rig.head.add(makeHeadWithFace(P.steel, P.skin));
+  rig.head.add(makeHeadWithFace(P.steel, P.skin, { helmHex: P.steel }));
 
   const armL = makeArmWithHand(-1, clothHex);
   const armR = makeArmWithHand(1, clothHex);
@@ -92,7 +92,7 @@ export function buildLongshot({ team } = {}) {
   rig.legR.position.set(0.1, 0.42, 0);
 
   rig.torso.add(buildTorso(clothHex, null, null, null));
-  rig.head.add(makeHeadWithFace(P.ink, P.skin));
+  rig.head.add(makeHeadWithFace('#2a3a2a', P.skin));
 
   const hood = part(cap(0.16, 0.1), clothHex);
   hood.position.y = 0.12;
@@ -165,11 +165,7 @@ export function buildHearthkeeper({ team } = {}) {
   rig.legR.position.set(0.12, 0.48, 0);
 
   rig.torso.add(buildTorso(clothHex, null, null, null));
-  rig.head.add(makeHeadWithFace(P.ink, P.skin));
-
-  const hair = part(cap(0.15, 0.1), '#8a6a4a');
-  hair.position.y = 0.14;
-  rig.head.add(hair);
+  rig.head.add(makeHeadWithFace('#8a6a4a', P.skin));
 
   const armL = makeArmWithHand(-1, clothHex);
   const armR = makeArmWithHand(1, clothHex);
@@ -218,7 +214,7 @@ export function buildEmberwright({ team } = {}) {
   rig.legR.position.set(0.11, 0.44, 0);
 
   rig.torso.add(buildTorso(clothHex, null, null, null));
-  rig.head.add(makeHeadWithFace(P.ink, P.skin));
+  rig.head.add(makeHeadWithFace('#3a3a4a', P.skin));
 
   const hat = part(cone(0.2, 0.24), clothHex);
   hat.position.y = 0.24;
@@ -273,13 +269,11 @@ export function buildSilkcut({ team } = {}) {
   rig.legR.position.set(0.1, 0.46, 0);
 
   rig.torso.add(buildTorso(clothHex, null, null, null));
-  rig.head.add(makeHeadWithFace(P.ink, P.skin));
+  rig.head.add(makeHeadWithFace('#2a2a2a', P.skin, { maskHex: '#1a1a1a' }));
 
-  const mask = part(box(0.18, 0.08, 0.06), '#1a1a1a', 0);
-  mask.position.set(0, 0.04, 0.13);
   const bandana = part(cyl(0.16, 0.16, 0.04), '#2a2a2a', 0);
   bandana.position.y = 0.12;
-  rig.head.add(mask, bandana);
+  rig.head.add(bandana);
 
   const shoulderL = part(cap(0.1, 0.04), '#2a2a2a');
   shoulderL.position.set(-0.2, 0.34, 0);

@@ -22,7 +22,7 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
   rig.legR.name = 'legR';
 
   rig.torso.add(buildTorso(clothHex, beltHex, tabardHex, null));
-  rig.head.add(buildHead(helmHex, P.skin));
+  rig.head.add(buildHead(P.skin, P.skin, { helmHex }));
   rig.armL.add(armL.group);
   rig.armR.add(armR.group);
   rig.legL.add(legL.group);
