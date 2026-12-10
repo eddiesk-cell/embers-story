@@ -83,7 +83,7 @@ export async function create(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, width, height);
 
-    frame(g, 40, height - 270, 220, 220, '', 'panel');
+    frame(g, 40, height - 300, 220, 240, '', 'panel');
 
     drawText(g, 'REDWELLS', 60, height - 240, {
       colour: PALETTE['gold-light'],

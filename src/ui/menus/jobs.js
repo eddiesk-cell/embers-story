@@ -67,7 +67,7 @@ function renderMenu(state, memberIdx, cursorIdx) {
 
     drawText(g, jobName, (CURSOR_W + PAD) * S, rowY, { colour: isCurrent ? PALETTE.gold : PALETTE.paper, scale: 1, shadow: false });
     COLS.forEach((k, i) => {
-      drawText(g, String(jobStat(job, k)), (CURSOR_W + PAD + NAME_W + i * COL_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+      drawText(g, String(jobStat(job, k)), (CURSOR_W + PAD + NAME_W + i * COL_W) * S, rowY, { colour: isCurrent ? PALETTE.gold : PALETTE.paper, scale: 1, shadow: false });
     });
   });
 
