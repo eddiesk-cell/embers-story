@@ -263,7 +263,7 @@ export function create(ctx) {
       mg.closePath();
       mg.fill();
       
-      // Node icons (house, tents, pines, bridge, chapel, gate)
+      // Node icons (village, outskirts, forest, river, chapel, gate)
       for (let i = 0; i < NODES.length; i++) {
         const node = NODES[i];
         const x = w * node.x;
@@ -271,7 +271,7 @@ export function create(ctx) {
         
         mg.fillStyle = PALETTE.ink;
         if (i === 0) {
-          // House
+          // Village (house)
           mg.fillRect(x - 8, y - 4, 16, 12);
           mg.beginPath();
           mg.moveTo(x, y - 12);
@@ -280,7 +280,7 @@ export function create(ctx) {
           mg.closePath();
           mg.fill();
         } else if (i === 1) {
-          // Tents
+          // Outskirts (tents)
           mg.beginPath();
           mg.moveTo(x - 8, y);
           mg.lineTo(x, y - 10);
@@ -288,7 +288,7 @@ export function create(ctx) {
           mg.closePath();
           mg.fill();
         } else if (i === 2) {
-          // Pines
+          // Forest (pines)
           for (let j = 0; j < 3; j++) {
             mg.beginPath();
             mg.moveTo(x + j * 6, y);
@@ -298,10 +298,16 @@ export function create(ctx) {
             mg.fill();
           }
         } else if (i === 3) {
-          // Bridge
-          mg.fillRect(x - 8, y - 4, 16, 3);
-          mg.fillRect(x - 6, y - 1, 3, 8);
-          mg.fillRect(x + 3, y - 1, 3, 8);
+          // River (waves)
+          for (let j = 0; j < 3; j++) {
+            mg.beginPath();
+            mg.moveTo(x - 8, y + j * 4 - 4);
+            mg.lineTo(x - 4, y + j * 4 - 7);
+            mg.lineTo(x, y + j * 4 - 4);
+            mg.lineTo(x + 4, y + j * 4 - 7);
+            mg.lineTo(x + 8, y + j * 4 - 4);
+            mg.stroke();
+          }
         } else if (i === 4) {
           // Chapel with cross
           mg.fillRect(x - 6, y - 4, 12, 10);
