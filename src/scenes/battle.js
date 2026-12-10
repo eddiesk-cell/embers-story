@@ -23,7 +23,7 @@ import { sfx } from '../audio/sfx.js';
 import { nextScene } from '../core/flow.js';
 import { save } from '../core/save.js';
 
-// part B: player commands
+// part C: dialogue, tutorial, music, sfx, end-of-battle flow
 
 export function create(ctx) {
   const { THREE, renderer, params } = ctx;
