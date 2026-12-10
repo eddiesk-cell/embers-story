@@ -119,7 +119,7 @@ export function buildHead(headHex, faceHex, { helmHex, maskHex } = {}) {
   const g = new THREE.Group();
   g.name = 'head';
   const hairHex = headHex || P.ink;
-  const skull = part(cap(0.14, 0.06), hairHex);
+  const skull = part(cap(0.15, 0.06), hairHex);
   skull.position.y = 0.14;
   const face = part(cap(0.13, 0.05), faceHex || P.skin);
   face.position.set(0, 0.13, 0.05);
