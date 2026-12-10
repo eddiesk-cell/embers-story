@@ -108,7 +108,7 @@ export function create(ctx) {
       mg.lineWidth = 3;
       mg.beginPath();
       mg.moveTo(w * 0.5, 0);
-      mg.bezierCurveTo(w * 0.48, h * 0.3, w * 0.52, h * 0.6, w * 0.5, h * 0.8);
+      mg.bezierCurveTo(w * 0.48, h * 0.3, w * 0.52, h * 0.6, w * 0.5, h * 0.85);
       mg.stroke();
       
       // Lake at bottom
