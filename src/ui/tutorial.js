@@ -84,7 +84,7 @@ export function createTutorial(layer) {
       g.fillStyle = i <= index ? PALETTE.gold : PALETTE.slate;
       g.fillRect((8 + i * 8) * S, dotsY, 4 * S, 4 * S);
     });
-    drawText(g, 'H: hide/show', 8 * S, (H - 14) * S, { colour: PALETTE.slate, scale: 1 });
+    drawText(g, 'H: hide/show', 8 * S, (H - 14) * S, { colour: PALETTE.paper, scale: 1 });
     box.appendChild(c);
     // Top-right corner, under the turn strip.
     box.style.left = `${window.innerWidth - W * S - 12}px`;
@@ -116,19 +116,16 @@ export function createTutorial(layer) {
     show();
   }
 
-  // check(stepId): steps are order-free. Marks this step done; every step at or
-  // before it is also done (a later action satisfies the earlier ones). Returns
-  // the next step or null when all steps are done.
+  // check(stepId): order-free. Marks this step done; every earlier step is also
+  // done (a later action satisfies the earlier ones). Shows the step AFTER it,
+  // or null when the last step is done.
   function check(stepId) {
     const i = steps.findIndex((s) => s.id === stepId);
     if (i < 0) return null;
-    if (i <= index) return index < steps.length ? steps[index] : null; // already done or passed
-    for (let k = index; k < i; k++) steps[k].autoDone = true;
-    index = i;
+    index = Math.max(index, i + 1);
     heroTurns = 0;
-    if (index >= steps.length) { finish(); return null; }
     show();
-    return steps[index];
+    return current();
   }
 
   // noteHeroTurn(): counts hero turns; after two turns the current step is done
@@ -136,7 +133,7 @@ export function createTutorial(layer) {
   function noteHeroTurn() {
     if (index < 0 || index >= steps.length) return;
     heroTurns += 1;
-    if (heroTurns >= 2) check(steps[index].id === 'T9' ? 'T9' : steps[index + 1].id);
+    if (heroTurns >= 2) { index = Math.min(index + 1, steps.length); heroTurns = 0; show(); }
   }
 
   // current(): id of the step now shown, or null when finished.

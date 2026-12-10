@@ -128,6 +128,7 @@ export function create(ctx) {
     if (dialogueDispose) return;
     menuState = { mode: 'main', pending: null, cells: [], targets: [], cursor: 0 };
     menuOpenFor = u.id;
+    if (tutorialInstance) tutorialInstance.check('T1');
     menuPromise = menu.show(b, u).then((a) => {
       menuPromise = null;
       if (a && b.waiting && b.active) handleMenuAction(a);
