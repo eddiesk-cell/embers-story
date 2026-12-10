@@ -114,6 +114,11 @@ function drawHearthkeeperOutfit(g, j, view, back) {
   box(g, x, y, w, h, holy);
   px(g, x, y + h - 2, w, 2, j.gold);
   px(g, 11, 14, 10, 2, darken(holy));
+  // Back view: hood DOWN, so its cloth still drapes over the back of the head.
+  if (back) {
+    px(g, 11, 3, 10, 12, darken(holy));
+    px(g, 11, 13, 10, 2, darken(paper));
+  }
 }
 
 // Emberwright: robe to y42 with lava-mid hem, hat triangle 8x10 on 12 px brim at y4
@@ -126,8 +131,10 @@ function drawEmberwrightOutfit(g, j, view, back) {
 }
 
 function drawEmberwrightHelm(g, j, view) {
+  const back = view === VIEWS.back;
   const half = 4;
-  const brimY = 7;
+  // Back view: no face to clear, so the hat sits low on the head (brim y11).
+  const brimY = back ? 11 : 7;
   for (let r = 0; r < 7; r++) {
     const y = brimY - r - 1;
     if (y < 0) continue;
