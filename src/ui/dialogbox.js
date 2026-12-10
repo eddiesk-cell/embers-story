@@ -1,0 +1,217 @@
+// m-ui-dialogbox — story dialogue box: typewriter, portraits, choices (ART §5/§9/§10, ARCHITECTURE.md:138).
+import { frame } from './frames.js';
+import { portrait } from '../art/portraits.js';
+import { drawText } from '../art/font.js';
+import { PALETTE } from '../art/palette.js';
+
+// shortcut: no settings module in the import set, so the speed table is inlined (options.js:30/15/10).
+const SPEED_MS = [30, 15, 10];
+// ART §9 name-plate chip uses the speaker's job colour; cast has no job data, so each
+// speaker is mapped to the colour their outfit uses (ART §5 portraits).
+const PLATE = {
+  Seryn: '#4A4A4F', Tomas: '#A03A2E', Kestrel: '#3F5D3A', Mother: '#5C4326',
+  Heslop: '#5C4326', Vess: '#232323', Wren: '#3A5A8C', Draven: '#3A3F45',
+  Ilyra: '#2B2B30', Garren: '#4A3524', Courier: '#3F5D3A', Soldier: '#3A3F45',
+};
+const castOf = (name) => {
+  const m = String(name || '').toLowerCase().match(/[a-z]+/);
+  return m && PLATE[m[0][0].toUpperCase() + m[0].slice(1)] ? m[0] : null;
+};
+
+const W = 320, H = 96;      // box size in UI px, drawn at 2x
+const CHAR_W = 6;           // ART §10: 5 px glyph + 1 px gap
+
+// Wraps to the text column width (UI px). ART §10: glyph 5 px + 1 px gap = 6 px,
+// spaces 5 px; at 2x screen scale every unit is 2 px.
+function wrap(text, maxPx) {
+  const out = [];
+  let cur = '';
+  const width = (s) => {
+    let w = 0;
+    for (const ch of s) w += ch === ' ' ? 5 : 6;
+    return w - (s.endsWith(' ') ? 5 : 1);
+  };
+  for (const word of String(text).split(' ')) {
+    const next = cur ? cur + ' ' + word : word;
+    if (width(next) > maxPx && cur) { out.push(cur); cur = word; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+export function playDialogue(scene, layer, onEnd) {
+  let canvas = null;
+  let lines = [], idx = 0;
+  let shown = 0, timer = 0, choices = null, cursor = 0;
+  let resolveChoice = null;
+  let ended = false;
+
+  function ensure() {
+    if (canvas) return;
+    canvas = document.createElement('canvas');
+    canvas.style.position = 'absolute';
+    canvas.style.bottom = '16px';
+    canvas.style.left = '50%';
+    canvas.style.transform = 'translateX(-50%)';
+    canvas.style.imageRendering = 'pixelated';
+    layer.appendChild(canvas);
+    window.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('click', onClick);
+  }
+
+  function draw() {
+    const line = lines[idx];
+    if (!line) return;
+    const text = String(line.text);
+    const id = castOf(line.speaker);
+    const name = id ? String(line.speaker) : '';
+    canvas.width = W * 2;
+    canvas.height = H * 2;
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    frame(g, 0, 0, W, H, '', 'dialogue');
+    // ART §9: 2 px gold inner line.
+    g.strokeStyle = PALETTE.gold;
+    g.lineWidth = 2;
+    g.strokeRect(16, 16, W * 2 - 32, H * 2 - 32);
+    // Name plate: 12x6 chip in the speaker's job colour, name beside it.
+    const plateX = 16, plateY = 8;
+    g.fillStyle = PLATE[id || ''] || PALETTE.gold;
+    g.fillRect(plateX, plateY, 24, 12);
+    g.strokeStyle = PALETTE.ink;
+    g.lineWidth = 2;
+    g.strokeRect(plateX - 2, plateY - 2, 28, 16);
+    if (name) drawText(g, name, plateX + 24 + 8, plateY, { colour: PALETTE.paper, scale: 1 });
+    // ART §5 portrait, left, 4x (64x64 texture -> 128x128 screen px).
+    const tx = id ? 160 : 16;
+    const ty = 48;
+    if (id) {
+      const p = portrait(id, line.expression || 'neutral');
+      g.imageSmoothingEnabled = false;
+      g.drawImage(p.image, 16, 40, 128, 128);
+      // ART §5: 2 px ink border + 1 px gold inner line.
+      g.strokeStyle = PALETTE.ink;
+      g.lineWidth = 4;
+      g.strokeRect(14, 38, 132, 132);
+      g.strokeStyle = PALETTE.gold;
+      g.lineWidth = 2;
+      g.strokeRect(10, 34, 140, 140);
+    }
+    // Typewriter text at 2x with a 2 px gold blink cursor (ART §9/§10).
+    // Text column: from tx to the right border at (W-8)*2 screen px.
+    const partial = wrap(text.slice(0, shown), (W - 8 - (tx / 2)) * 2);
+    partial.forEach((l, i) => drawText(g, l, tx, ty + i * 24, { colour: PALETTE.paper, scale: 2 }));
+    if (shown < text.length) {
+      const last = partial[partial.length - 1] || '';
+      g.fillStyle = PALETTE.gold;
+      g.fillRect(tx + last.length * CHAR_W * 2, ty + (partial.length - 1) * 24, 4, 14);
+    }
+    // Choices: up to 4 lines, cursor on the selected one.
+    if (choices && shown >= text.length) {
+      choices.forEach((c, i) => {
+        const y = (104 + i * 18) * 2;
+        const sel = i === cursor;
+        const label = typeof c === 'string' ? c : (c.text || '');
+        if (sel) {
+          g.fillStyle = PALETTE.paper;
+          g.beginPath();
+          g.moveTo(tx - 28, y - 8); g.lineTo(tx - 8, y + 6); g.lineTo(tx - 28, y + 20);
+          g.closePath(); g.fill();
+        }
+        drawText(g, label, tx, y, { colour: sel ? PALETTE['gold-light'] : PALETTE.paper, scale: 2 });
+      });
+    }
+  }
+
+  function tick() {
+    const line = lines[idx];
+    if (!line || shown >= String(line.text).length) return;
+    shown += 1;
+    draw();
+  }
+
+  function start() {
+    clearInterval(timer);
+    timer = setInterval(tick, SPEED_MS[1] ?? 30);
+  }
+
+  function next() {
+    clearInterval(timer);
+    idx += 1;
+    shown = 0;
+    choices = null;
+    cursor = 0;
+    if (idx >= lines.length) {
+      ended = true;
+      canvas.style.display = 'none';
+      onEnd?.();
+      return;
+    }
+    choices = lines[idx].choices || null;
+    draw();
+    if (!choices) start();
+  }
+
+  function advance() {
+    const line = lines[idx];
+    if (!line || ended) return;
+    const text = String(line.text);
+    if (shown < text.length) {
+      // Skip the typewriter: show the whole line at once.
+      clearInterval(timer);
+      shown = text.length;
+      draw();
+      return;
+    }
+    if (choices) {
+      const pick = choices[cursor];
+      const fn = resolveChoice;
+      resolveChoice = null;
+      fn?.(pick);
+    }
+    next();
+  }
+
+  function onKeyDown(e) {
+    if (!canvas || ended) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+      e.preventDefault();
+      advance();
+    } else if (choices && shown >= String(lines[idx].text).length) {
+      if (e.key === 'ArrowUp' || e.key === 'w') { cursor = (cursor + choices.length - 1) % choices.length; draw(); }
+      else if (e.key === 'ArrowDown' || e.key === 's') { cursor = (cursor + 1) % choices.length; draw(); }
+    }
+  }
+
+  function onClick() { if (!ended) advance(); }
+
+  // play(linesOrLine) — lines: [{speaker, expression, text, choices?}].
+  // Returns a Promise resolving to the chosen choice (undefined when none).
+  function play(linesOrLine) {
+    lines = Array.isArray(linesOrLine) ? linesOrLine.slice() : [linesOrLine];
+    idx = 0;
+    shown = 0;
+    choices = null;
+    cursor = 0;
+    ended = false;
+    ensure();
+    canvas.style.display = 'block';
+    draw();
+    start();
+    return new Promise((res) => { resolveChoice = res; });
+  }
+
+  function dispose() {
+    clearInterval(timer);
+    window.removeEventListener('keydown', onKeyDown);
+    if (canvas) canvas.removeEventListener('click', onClick);
+    if (canvas) canvas.remove();
+    canvas = null; lines = []; idx = 0; shown = 0; timer = 0; choices = null; resolveChoice = null; ended = true;
+  }
+
+  return { play, dispose };
+}
+
+export default playDialogue;
