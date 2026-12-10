@@ -75,6 +75,7 @@ export function createBattleMenu(layer) {
 
   function redraw() {
     const rows = list.length;
+    const none = mode === 'target' && rows === 0;
     const shown = Math.min(rows, MAX_ROWS);
     const h = ROW_Y0 + shown * ROW_H + PAD;
     canvas.width = 160 * S; canvas.height = h * S;
@@ -84,6 +85,10 @@ export function createBattleMenu(layer) {
     g.imageSmoothingEnabled = false;
     frame(g, 0, 0, 160, h, mode === 'main' ? unit.name || 'Unit' : modeLabel(), 'panel');
     scroll = Math.max(0, Math.min(scroll, Math.max(0, rows - MAX_ROWS)));
+    if (none) {
+      drawText(g, 'No target', 20 * S, ROW_Y0 * S, { colour: PALETTE['stone-mid'], scale: 1 });
+      return;
+    }
     for (let i = scroll; i < scroll + shown; i++) {
       const e = list[i];
       const y = (ROW_Y0 + (i - scroll) * ROW_H) * S;
@@ -104,20 +109,29 @@ export function createBattleMenu(layer) {
     const living = b.units.filter((u) => u !== unit && u.hp > 0);
     const enemies = living.filter((u) => (u.team || u.side) !== 'player');
     const allies = living.filter((u) => (u.team || u.side) === 'player');
-    return enemies.length + allies.length > 0 && mode !== 'ally' ? [...enemies, ...allies] : [...allies, ...enemies];
+    const order = pending.kind === 'attack' ? [...enemies, ...allies] : [...allies, ...enemies];
+    const rng = pending.kind === 'attack'
+      ? { min: unit.rngMin ?? 1, max: unit.rngMax ?? 1 }
+      : pending.kind === 'ability'
+        ? { min: pending.ability.rngMin ?? 1, max: pending.ability.rngMax ?? 1 }
+        : { min: 1, max: 1 };
+    return order.filter((u) => {
+      const d = Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y);
+      return d >= rng.min && d <= rng.max;
+    });
   }
 
   function enter(m) {
     mode = m; cursor = 0; scroll = 0; facingIdx = 2;
-    list = entries(m);
-    if (m === 'wait') { draw(); return; }
-    draw();
+    if (m === 'target') list = targets();
+    else list = entries(m);
+    redraw();
   }
 
   function draw() { redraw(); }
 
   function moveCursor(dy) {
-    if (mode === 'wait') return;
+    if (mode === 'wait' || mode === 'target') return;
     if (!list.length) return;
     cursor = (cursor + dy + list.length) % list.length;
     if (cursor < scroll) scroll = cursor;
@@ -145,9 +159,10 @@ export function createBattleMenu(layer) {
     }
     if (mode === 'move' && e.tile) { done({ kind: 'move', to: e.tile }); return; }
     if (mode === 'target') {
-      const action = pending;
-      action.target = targets()[cursor];
-      done(action);
+      const t = list[cursor];
+      if (!t) return;
+      pending.target = t;
+      done(pending);
     }
   }
 
