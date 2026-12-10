@@ -61,14 +61,9 @@ export async function create(ctx) {
     { w: 64, h: 32, title: '', style: 'button', col: 2, row: 1 },
   ];
 
-  const GAP = 16 * DISPLAY; // 16px gap in world units
-
-  // Calculate grid dimensions.
-  const maxW = Math.max(...panels.map(p => p.w * 2 * DISPLAY));
-  const maxH = Math.max(...panels.filter(p => p.row === 0).map(p => p.h * 2 * DISPLAY));
-  const gridW = 3;
-  const totalW = gridW * maxW + (gridW - 1) * GAP;
-  const totalH = 2 * maxH + GAP;
+  // Fixed grid cell sizes to prevent overlap (16px gaps between cells).
+  const cellW = (160 * 2 * DISPLAY) + 16 * DISPLAY; // widest panel + 16px gap
+  const cellH = (96 * 2 * DISPLAY) + 16 * DISPLAY;  // tallest panel + 16px gap
 
   for (const p of panels) {
     console.log('=== SANDBOX PANEL DEBUG ===');
@@ -80,9 +75,9 @@ export async function create(ctx) {
     const geo = new THREE.PlaneGeometry(w, h);
     const mesh = new THREE.Mesh(geo, mat);
 
-    // Position: center each panel within its grid cell.
-    const cellX = -totalW / 2 + p.col * (maxW + GAP) + maxW / 2;
-    const cellY = totalH / 2 - p.row * (maxH + GAP) - maxH / 2;
+    // Position: center each panel within its fixed grid cell.
+    const cellX = -cellW + p.col * cellW + cellW / 2;
+    const cellY = cellH - p.row * cellH - cellH / 2;
 
     mesh.position.set(cellX, cellY, 0);
     scene.add(mesh);
