@@ -9,11 +9,19 @@ import { battleCamera } from '../render/camera.js';
 import { createPostfx } from '../render/postfx.js';
 import { unitView } from '../render/units.js';
 import { attachVfx } from '../render/vfx.js';
-import { on } from '../core/events.js';
+import { on, emit } from '../core/events.js';
 import { createHud } from '../ui/hud.js';
 import { createTurnBar } from '../ui/turnbar.js';
 import { createBattleMenu } from '../ui/battlemenu.js';
 import { bindInput, HIGHLIGHT, DIRS, makeCursor } from '../ui/input.js';
+import { playDialogue } from '../ui/dialogbox.js';
+import { showResults } from '../ui/results.js';
+import { createTutorial } from '../ui/tutorial.js';
+import { battleDialogue } from '../data/story/index.js';
+import { playTrack } from '../audio/tracks/index.js';
+import { sfx } from '../audio/sfx.js';
+import { nextScene } from '../core/flow.js';
+import { save } from '../core/save.js';
 
 // part B: player commands
 
@@ -57,7 +65,8 @@ export function create(ctx) {
     return d;
   };
   const hudLayer = layer(1), barLayer = layer(2), menuLayer = layer(3);
-  ctx.ui.append(hudLayer, barLayer, menuLayer);
+  const dialogLayer = layer(4);
+  ctx.ui.append(hudLayer, barLayer, menuLayer, dialogLayer);
   const hud = createHud(hudLayer);
   const turnBar = createTurnBar(barLayer);
   const menu = createBattleMenu(menuLayer);
@@ -116,47 +125,27 @@ export function create(ctx) {
   function openMenu(u) {
     menuOpenFor = u.id;
     menuState = { mode: 'main', pending: null, cells: [], targets: [], cursor: 0 };
-    menuPromise = menu.show(b, u);
+    if (!menuPromise) {
+      menuPromise = menu.show(b, u).then((a) => {
+        menuPromise = null;
+        if (a && b.waiting && b.active) handleMenuAction(a);
+      });
+    }
     input.setMode('cursor');
     showHighlights();
   }
 
-  // Enter/move act on the overlay (move tiles, targets) without the list menu.
-  function overlayConfirm() {
-    const u = b.active;
-    if (!u) return;
-    if (menuState.mode === 'move') {
-      const r = command(b, { kind: 'move', to: { x: u.x, y: u.y } });
-      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
-      menuState.mode = 'main';
-      clearHighlights();
-      input.setMode('cursor');
-      openMenu(u); // re-open main menu for the act
-      return;
-    }
-    if (menuState.mode === 'target') {
-      const t = menuState.targets[menuState.cursor];
-      if (!t) return;
-      const r = command(b, { ...menuState.pending, target: t });
-      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
-    }
+  function moveCursorTo(x, y) {
+    menuState.cx = x; menuState.cy = y;
+    showHighlights();
   }
 
-  function moveCursorTo(x, y) {
-    const u = b.active;
-    if (!u) return;
-    if (menuState.mode === 'move') {
-      // walk the cursor over reachable cells only
-      let best = null, bd = Infinity;
-      for (const t of menuState.cells) {
-        const d = Math.abs(t.x - x) + Math.abs(t.y - y);
-        if (d < bd) { bd = d; best = t; }
-      }
-      if (best) { u._cx = best.x; u._cy = best.y; showHighlights(); }
-    } else if (menuState.mode === 'target') {
-      menuState.cursor = (menuState.cursor + 1) % Math.max(1, menuState.targets.length);
-      showHighlights();
-    }
+  function startMove() {
+    menuState.cells = moveRange(b.grid, { ...b.active, pos: { x: b.active.x, y: b.active.y }, team: b.active.team }, env());
+    menuState.mode = 'move';
+    menuState.cx = b.active.x;
+    menuState.cy = b.active.y;
+    showHighlights();
   }
 
   const beats = [];
@@ -174,10 +163,7 @@ export function create(ctx) {
   function handleMenuAction(a) {
     if (a.kind === 'move') {
       const r = command(b, a);
-      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; openMenu(b.active); return; }
-      menuState.mode = 'main';
-      clearHighlights();
-      openMenu(b.active);
+      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; }
       return;
     }
     if (a.kind === 'wait') {
@@ -203,6 +189,28 @@ export function create(ctx) {
         return d >= rng.min && d <= rng.max;
       });
     showHighlights();
+  }
+
+  // Enter on the overlay: walk the unit one step (move) or confirm the target.
+  function overlayConfirm() {
+    const u = b.active;
+    if (!u) return;
+    if (menuState.mode === 'move') {
+      const r = command(b, { kind: 'move', to: { x: menuState.cx ?? u.x, y: menuState.cy ?? u.y } });
+      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
+      menuState.mode = 'main';
+      menuState.cells = [];
+      showHighlights();
+    } else if (menuState.mode === 'target') {
+      const t = menuState.targets[menuState.cursor];
+      if (!t) return;
+      const r = command(b, { ...menuState.pending, target: t });
+      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
+    }
+  }
+
+  function env() {
+    return { ...b, units: b.units.map((u) => ({ ...u, pos: { x: u.x, y: u.y } })) };
   }
 
   input.on('move', (e) => {
@@ -265,6 +273,140 @@ export function create(ctx) {
 
   if (menuPromise) menuPromise.then((a) => { if (a) handleMenuAction(a); });
 
+  // part C: pre-battle dialogue, tutorial, music, end-of-battle flow
+  let battleEnded = false;
+  let dialogueDispose = null;
+  let tutorialInstance = null;
+
+  async function runPreDialogue() {
+    if (autoplay) return;
+    const lines = battleDialogue(mapId).pre;
+    if (!lines || !lines.length) return;
+    const dlg = playDialogue(scene, dialogLayer, () => {});
+    dialogueDispose = dlg.dispose;
+    await dlg.play(lines);
+    dlg.dispose();
+  }
+
+  async function runTutorial() {
+    if (autoplay || n !== 1 || getState().flags.tutorialDone) return;
+    const tut = createTutorial(ctx.ui);
+    tutorialInstance = tut;
+    tut.run();
+    // tutorial completes when all steps are done; check each battle event
+    // for now, just run it — the check() calls will happen via events
+  }
+
+  function playEndMusic() {
+    const victory = b.phase === 'victory';
+    playTrack(victory ? 'VICTORY' : 'DEFEAT');
+  }
+
+  async function runEndDialogue() {
+    if (autoplay) return;
+    const lines = battleDialogue(mapId)[b.phase] || [];
+    if (!lines || !lines.length) return;
+    const dlg = playDialogue(scene, dialogLayer, () => {});
+    dialogueDispose = dlg.dispose;
+    await dlg.play(lines);
+    dlg.dispose();
+  }
+
+  function copyUnitStats() {
+    const state = getState();
+    for (const u of b.units) {
+      if (u.team !== 'player') continue;
+      const member = state.party.find((m) => m.id === u.id);
+      if (!member) continue;
+      member.level = u.level ?? member.level;
+      member.exp = u.exp ?? member.exp;
+      member.jp = u.jp ?? member.jp;
+      member.hp = u.hp;
+    }
+  }
+
+  async function endBattle() {
+    if (battleEnded) return;
+    battleEnded = true;
+
+    playEndMusic();
+    await runEndDialogue();
+    if (dialogueDispose) { dialogueDispose(); dialogueDispose = null; }
+
+    if (autoplay) {
+      window.__ember.battle.result = b.phase;
+      return;
+    }
+
+    await showResults(b, ctx.ui);
+
+    emit('battle:end', { battle: n, phase: b.phase });
+
+    if (b.phase === 'victory') {
+      const state = getState();
+      state.flags['b' + n] = true;
+      state.progress = state.progress || {};
+      state.progress.battle = n;
+      copyUnitStats();
+      if (tutorialInstance) {
+        tutorialInstance.dispose();
+        tutorialInstance = null;
+        state.flags.tutorialDone = true;
+      }
+      save(state);
+      const next = nextScene(state);
+      ctx.goto(next.name, next.params);
+    } else {
+      // defeat: two-choice panel
+      const choice = await showDefeatChoice();
+      if (choice === 'retry') ctx.goto('battle', { battle: n });
+      else ctx.goto('title', {});
+    }
+  }
+
+  function showDefeatChoice() {
+    return new Promise((resolve) => {
+      const panel = document.createElement('div');
+      panel.style.cssText = `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+        background:#1a1a2e;border:2px solid #d4af37;padding:24px;color:#d4af37;font-family:monospace;text-align:center;z-index:100`;
+      panel.innerHTML = `
+        <div style="font-size:18px;margin-bottom:16px">DEFEAT</div>
+        <div style="display:flex;gap:12px;justify-content:center">
+          <button data-choice="retry" style="padding:8px 16px;background:#2a2a3e;border:1px solid #d4af37;color:#d4af37;cursor:pointer">Retry</button>
+          <button data-choice="title" style="padding:8px 16px;background:#2a2a3e;border:1px solid #d4af37;color:#d4af37;cursor:pointer">Title</button>
+        </div>`;
+      ctx.ui.appendChild(panel);
+      panel.addEventListener('click', (e) => {
+        const choice = e.target.dataset?.choice;
+        if (choice) { panel.remove(); resolve(choice); }
+      });
+    });
+  }
+
+  // start music and pre-dialogue
+  playTrack(n === 5 ? 'BOSS' : 'BATTLE');
+  runPreDialogue().then(() => {
+    if (n === 1 && !autoplay && !getState().flags.tutorialDone) runTutorial();
+  });
+
+  // hook battle end
+  on('unit:ko', () => {
+    const alive = b.units.filter((u) => u.hp > 0);
+    const players = alive.filter((u) => u.team === 'player');
+    const enemies = alive.filter((u) => u.team !== 'player');
+    if (enemies.length === 0) b.phase = 'victory';
+    else if (players.length === 0) b.phase = 'defeat';
+    if (b.phase !== 'playing') endBattle();
+  });
+
+  // sfx on battle events
+  const sfxHandlers = [
+    on('unit:damaged', () => sfx('Sword hit')),
+    on('unit:ko', () => sfx('KO')),
+    on('ability:cast', () => sfx('Fire')),
+    on('unit:healed', () => sfx('Heal')),
+  ];
+
   let lastMenuFor = null;
   return {
     scene,
@@ -325,11 +467,14 @@ export function create(ctx) {
     },
     dispose() {
       offs.forEach(fn => fn());
+      sfxHandlers.forEach(fn => fn());
       input.dispose();
       menu.dispose();
       hud.dispose();
       turnBar.dispose();
-      [hudLayer, barLayer, menuLayer].forEach((l) => l.remove());
+      if (dialogueDispose) { dialogueDispose(); dialogueDispose = null; }
+      if (tutorialInstance) { tutorialInstance.dispose(); tutorialInstance = null; }
+      [hudLayer, barLayer, menuLayer, dialogLayer].forEach((l) => l.remove());
       clearHighlights();
       cursorMat.dispose();
       vfx.dispose();
