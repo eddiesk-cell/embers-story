@@ -2,9 +2,8 @@
 
 import * as THREE from 'three';
 import { PALETTE } from '../art/palette.js';
-import { open } from '../ui/menus/items.js';
-
-const DISPLAY = 0.25;
+import { open, DISPLAY } from '../ui/menus/items.js';
+import { getState } from '../core/state.js';
 
 export async function create(ctx) {
   const { THREE: T } = ctx;
@@ -12,21 +11,20 @@ export async function create(ctx) {
   scene.background = new T.Color(PALETTE.slate);
   const disposables = [];
 
+  const state = getState();
+  state.inventory.items.salve = 2;
+  state.party[0].hp = 10;
+
   const menu = open({ THREE, scene });
   disposables.push(menu);
 
-  // key('down') moves cursor to Greater Salve, key('confirm') heals Seryn.
-  menu.key('down');
+  menu.key('confirm');
   menu.key('confirm');
 
-  const dispW = menu.mesh.geometry.parameters.width;
-  const dispH = menu.mesh.geometry.parameters.height;
-
   const aspect = window.innerWidth / window.innerHeight;
-  const viewSize = Math.max(dispH * 2, 8);
   const cam = new T.OrthographicCamera(
-    -viewSize * aspect, viewSize * aspect,
-    viewSize, -viewSize,
+    -window.innerWidth / 2, window.innerWidth / 2,
+    window.innerHeight / 2, -window.innerHeight / 2,
     0.1, 100
   );
   cam.position.set(0, 0, 10);

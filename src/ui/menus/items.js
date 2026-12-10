@@ -63,6 +63,40 @@ function itemEffect(item) {
   return '';
 }
 
+function renderMemberList(state, memberIdx, item) {
+  const party = state.party;
+  const NAME_W_M = 48;
+  const HP_W = 24;
+  const CURSOR_W_M = 16;
+  const W = CURSOR_W_M + PAD * 2 + NAME_W_M + HP_W;
+  const H = TITLE_H + HEADER_H + PAD + ROW_H * party.length + PAD;
+
+  const c = document.createElement('canvas');
+  c.width = W * S; c.height = H * S;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+
+  frame(g, 0, 0, W, H, 'USE ON', 'panel');
+
+  const headerY = (TITLE_H + HEADER_H - 2) * S;
+  const COL_X = CURSOR_W_M + PAD;
+  drawText(g, 'Member', COL_X * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+  drawText(g, 'HP', (COL_X + NAME_W_M) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+
+  party.forEach((unit, idx) => {
+    const rowY = (TITLE_H + HEADER_H + PAD + idx * ROW_H) * S;
+    const stats = computeStats(unit);
+    const maxHp = stats.HP;
+
+    if (idx === memberIdx) drawCursor(g, PAD * S, rowY - 2);
+
+    drawText(g, unit.name, COL_X * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+    drawText(g, `${unit.hp}/${maxHp}`, (COL_X + NAME_W_M) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+  });
+
+  return { canvas: c, w: c.width, h: c.height };
+}
+
 function renderMenu(state, cursorIdx) {
   const owned = ownedConsumables(state);
   const W = CURSOR_W + PAD * 2 + NAME_W + COL_W;
@@ -99,7 +133,9 @@ function renderMenu(state, cursorIdx) {
 export function open(ctx) {
   const state = getState();
   let cursorIdx = 0;
-  let owned = renderMenu(state, cursorIdx).owned;
+  let memberIdx = 0;
+  let inMemberList = false;
+  let selectedItem = null;
 
   const { canvas, w, h } = renderMenu(state, cursorIdx);
   const tex = new THREE.CanvasTexture(canvas);
@@ -112,14 +148,35 @@ export function open(ctx) {
   mesh.scale.setScalar(1 / DISPLAY);
   ctx.scene.add(mesh);
 
+  let owned = renderMenu(state, cursorIdx).owned;
+
   function redraw() {
-    const r = renderMenu(state, cursorIdx);
+    const r = inMemberList ? renderMemberList(state, memberIdx, selectedItem) : renderMenu(state, cursorIdx);
     tex.image = r.canvas;
     tex.needsUpdate = true;
-    owned = r.owned;
+    if (!inMemberList) owned = r.owned;
   }
 
   function key(name) {
+    if (inMemberList) {
+      if (name === 'up') {
+        memberIdx = Math.max(0, memberIdx - 1);
+      } else if (name === 'down') {
+        memberIdx = Math.min(state.party.length - 1, memberIdx + 1);
+      } else if (name === 'confirm') {
+        const unit = state.party[memberIdx];
+        const stats = computeStats(unit);
+        if (selectedItem.heal) unit.hp = Math.min(unit.hp + selectedItem.heal, stats.HP);
+        if (selectedItem.mp) unit.mp = Math.min(unit.mp + selectedItem.mp, 99);
+        state.inventory.items[selectedItem.id]--;
+        inMemberList = false;
+      } else if (name === 'cancel') {
+        inMemberList = false;
+      }
+      redraw();
+      return null;
+    }
+
     if (name === 'up') {
       cursorIdx = Math.max(0, cursorIdx - 1);
     } else if (name === 'down') {
@@ -127,10 +184,9 @@ export function open(ctx) {
     } else if (name === 'confirm') {
       const item = owned[cursorIdx];
       if (!item || !itemUsable(item)) return null;
-      const target = state.party[0];
-      if (item.heal) target.hp = Math.min(target.hp + item.heal, 999);
-      if (item.mp) target.mp = Math.min(target.mp + item.mp, 99);
-      state.inventory.items[item.id]--;
+      selectedItem = item;
+      memberIdx = 0;
+      inMemberList = true;
     } else if (name === 'cancel') {
       return 'close';
     }
