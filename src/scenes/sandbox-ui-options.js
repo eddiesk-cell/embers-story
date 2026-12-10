@@ -18,10 +18,11 @@ export async function create(ctx) {
   document.body.appendChild(layer);
 
   openOptions(layer).then((settings) => { window.__ember.settings = settings; });
-  // SFX row selected and bumped +10% to prove editing works; panel stays visible for the shot.
+  // SFX bumped +10% to prove slider editing; then TEXT SPEED selected with Normal in gold.
   for (let i = 0; i < 2; i++) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+  for (let i = 0; i < 3; i++) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
 
   scene.add(new THREE.AmbientLight('#ffffff', 0.6));
   const key = new THREE.DirectionalLight('#ffffff', 1.2);
