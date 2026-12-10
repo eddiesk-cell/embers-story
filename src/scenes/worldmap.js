@@ -376,12 +376,67 @@ export function create(ctx) {
       g.strokeStyle = strokeColor;
       g.stroke();
       
+      // Draw icon on top of disc
+      g.fillStyle = PALETTE.paper;
+      if (i === 0) {
+        // Village (house)
+        g.fillRect(x - 8, y - 4, 16, 12);
+        g.beginPath();
+        g.moveTo(x, y - 12);
+        g.lineTo(x - 10, y - 4);
+        g.lineTo(x + 10, y - 4);
+        g.closePath();
+        g.fill();
+      } else if (i === 1) {
+        // Outskirts (tents)
+        g.beginPath();
+        g.moveTo(x - 8, y);
+        g.lineTo(x, y - 10);
+        g.lineTo(x + 8, y);
+        g.closePath();
+        g.fill();
+      } else if (i === 2) {
+        // Forest (pines)
+        for (let j = 0; j < 3; j++) {
+          g.beginPath();
+          g.moveTo(x + j * 6, y);
+          g.lineTo(x + j * 6 - 3, y - 8);
+          g.lineTo(x + j * 6 + 3, y - 8);
+          g.closePath();
+          g.fill();
+        }
+      } else if (i === 3) {
+        // River (waves)
+        g.strokeStyle = PALETTE.paper;
+        g.lineWidth = 2;
+        for (let j = 0; j < 3; j++) {
+          g.beginPath();
+          g.moveTo(x - 8, y + j * 4 - 4);
+          g.lineTo(x - 4, y + j * 4 - 7);
+          g.lineTo(x, y + j * 4 - 4);
+          g.lineTo(x + 4, y + j * 4 - 7);
+          g.lineTo(x + 8, y + j * 4 - 4);
+          g.stroke();
+        }
+      } else if (i === 4) {
+        // Chapel with cross
+        g.fillRect(x - 6, y - 4, 12, 10);
+        g.fillRect(x - 1, y - 10, 2, 6);
+        g.fillRect(x - 4, y - 8, 8, 2);
+      } else if (i === 5) {
+        // Gate
+        g.fillRect(x - 8, y - 6, 16, 12);
+        g.fillStyle = PALETTE['sand-dark'];
+        g.fillRect(x - 5, y - 3, 10, 8);
+      }
+      
       g.globalAlpha = 1.0;
       
       const m = measure(node.label);
       drawText(g, node.label, x - m.w / 2, y + r + 8, {
-        colour: PALETTE.ink,
-        scale: 2
+        colour: PALETTE.paper,
+        scale: 2,
+        shadow: true
       });
     }
     
