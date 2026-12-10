@@ -9,7 +9,7 @@ import { PALETTE } from '../../art/palette.js';
 import { JOBS } from '../../data/jobs.js';
 
 const S = 2;
-const DISPLAY = 0.09;
+export const DISPLAY = 0.09;
 const NAME_W = 52;
 const COL_W = 40;
 const ROW_H = 12;

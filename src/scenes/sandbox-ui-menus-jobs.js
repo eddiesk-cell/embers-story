@@ -1,9 +1,7 @@
 // m-ui-menus-jobs — sandbox: shows jobs.js MenuHandle output, big and lit (GDD §4/§9, ART §9).
 
 import { PALETTE } from '../art/palette.js';
-import { open } from '../ui/menus/jobs.js';
-
-const DISPLAY = 0.25;
+import { open, DISPLAY } from '../ui/menus/jobs.js';
 
 export async function create(ctx) {
   const { THREE } = ctx;
