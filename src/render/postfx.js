@@ -154,7 +154,7 @@ export function createPostfx(renderer, scene, camera) {
     const g = grade(mapId);
     bloom.strength = cfg.bloom;
     final.uniforms.uGradeStrength.value = cfg.gradeStrength;
-    final.uniforms.uExposure.value = g.exposure * 3.8;
+    final.uniforms.uExposure.value = g.exposure * 3.95;
     final.uniforms.uVignette.value = cfg.vignette;
     final.uniforms.uGrain.value = cfg.grain || 0;
     final.uniforms.uTint.value.set(g.tint);
