@@ -1,10 +1,8 @@
 // m-ui-menus-shop — sandbox: shows shop.js MenuHandle output, big and lit (GDD §10, ART §9).
 
 import { PALETTE } from '../art/palette.js';
-import { open } from '../ui/menus/shop.js';
+import { open, DISPLAY } from '../ui/menus/shop.js';
 import { getState } from '../core/state.js';
-
-const DISPLAY = 0.25;
 
 export async function create(ctx) {
   const { THREE } = ctx;

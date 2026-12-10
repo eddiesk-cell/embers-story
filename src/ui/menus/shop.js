@@ -9,7 +9,7 @@ import { drawText } from '../../art/font.js';
 import { PALETTE } from '../../art/palette.js';
 
 const S = 2;
-const DISPLAY = 0.09;
+export const DISPLAY = 0.09;
 const ROW_H = 12;
 const PAD = 8;
 const CURSOR_W = 16;
