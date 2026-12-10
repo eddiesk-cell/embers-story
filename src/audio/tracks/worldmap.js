@@ -25,10 +25,7 @@ const padA = [
   'E3+G3+B3+E4 w', 'A3+C4+E4+A4 w', 'C4+E4+G4+C5 w', 'B3+D#4+F#4+B4 w',
   'E3+G3+B3+E4 w', 'C4+E4+G4+C5 w', 'G3+B3+D4+G4 w', 'B3+D#4+F#4+B4 w',
 ];
-const padB = [
-  'E3+G3+B3+E4 w', 'A3+C4+E4+A4 w', 'C4+E4+G4+C5 w', 'B3+D#4+F#4+B4 w',
-  'E3+G3+B3+E4 w', 'C4+E4+G4+C5 w', 'G3+B3+D4+G4 w', 'B3+D#4+F#4+B4 w',
-];
+const rests = Array(8).fill('r w');
 
 export const WORLDMAP = {
   bpm: 84,
@@ -42,8 +39,14 @@ export const WORLDMAP = {
     // shortcut: harp arpeggios written as a 4-note chord per bar rather than per-note; upgrade if sequencer gains an arpeggio primitive.
     { instrument: 'harp', bars: [...padA, ...padB] },
     { instrument: 'cello-low-strings', bars: ['E4 w', 'A3 w', 'G4 w', 'F#4 w', 'E4 w', 'G4 w', 'D4 w', 'F#4 w'] },
-    { instrument: 'warm-strings', bars: [...padB] },
-    { instrument: 'cymbal', steps: ['x...............', 'x...............'] },
+    { instrument: 'warm-strings', bars: [...rests, ...padB] },
+    // Cymbal swell every 4 bars across the 16.
+    { instrument: 'cymbal', steps: [
+      '................', '................', '................', 'x...............',
+      '................', '................', '................', 'x...............',
+      '................', '................', '................', 'x...............',
+      '................', '................', '................', 'x...............',
+    ] },
   ],
 };
 
