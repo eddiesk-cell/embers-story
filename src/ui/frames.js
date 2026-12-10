@@ -36,9 +36,6 @@ function sliceCanvas(inner) {
   fill(PALETTE.gold, 2, 20, 2, 2);     // bottom-left (mirrored: 24-2-2=20)
   fill(PALETTE.gold, 20, 20, 2, 2);    // bottom-right
 
-  console.log('SLICE CANVAS created for inner:', inner);
-  console.log('Stud positions: (2,2), (20,2), (2,20), (20,20)');
-
   return c;
 }
 
@@ -84,12 +81,6 @@ export function frame(g, x, y, w, h, title, style) {
   // Draw title LAST so it sits on top of all slices
   if (title) {
     g.imageSmoothingEnabled = false;
-    console.log('=== FRAME DEBUG ===');
-    console.log('Title parameter:', title, typeof title, 'length:', title.length);
-    console.log('Title chars:', Array.from(title).map(c => c + '(' + c.charCodeAt(0) + ')').join(' '));
-    console.log('Drawing at:', X + 4 * S, Y + 3 * S);
-    console.log('About to call drawText with string:', JSON.stringify(String(title)));
     drawText(g, title, X + 4 * S, Y + 3 * S, { colour: PALETTE['gold-light'], scale: 2, shadow: true });
-    console.log('=== END FRAME DEBUG ===');
   }
 }
