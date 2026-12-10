@@ -68,10 +68,27 @@ const CHORDS = [
 ];
 
 const REST8 = Array(8).fill('r w');
-const EMPTY16 = '................';
 const KICK = 'x...x...x...x...';
 const BACKBEAT = '....x.......x...';
 const HAT = 'x.x.x.x.x.x.x.x.';
+
+const HORN_A = A_MEL.map(bar =>
+  bar.split(',').map(tok => {
+    const m = /^([A-G][#b]?)(\d)\s+([sedqhw])$/.exec(tok.trim());
+    return m ? `${m[1]}${+m[2] - 1} ${m[3]}` : tok;
+  }).join(', ')
+);
+const HORN_B = Array(8).fill('r w');
+const HORN_AA = HORN_A;
+
+const CHOIR = [
+  'r w', 'r w', 'r w', 'r w', 'r w', 'r w', 'r w', 'r w',
+  'C4+Eb4+G4 w', 'C4+Eb4+G4 w',
+  'Ab3+C4+Eb4 w', 'Ab3+C4+Eb4 w',
+  'Eb4+G4+Bb4 w', 'Eb4+G4+Bb4 w',
+  'Bb3+D4+F4 w', 'Bb3+D4+F4 w',
+  'r w', 'r w', 'r w', 'r w', 'r w', 'r w', 'r w', 'r w',
+];
 
 export const BOSS = {
   bpm: 132,
@@ -86,8 +103,11 @@ export const BOSS = {
     { instrument: 'lute', bars: [...REST8, ...OST, ...REST8] },
     { instrument: 'cello-low-strings', bars: [...REST8, ...CNT_MEL, ...REST8] },
     { instrument: 'low-drone', bars: [...BASS, ...BASS, ...BASS] },
-    { instrument: 'snare', steps: [...Array(8).fill(BACKBEAT), ...Array(8).fill(EMPTY16), ...Array(8).fill(BACKBEAT)] },
-    { instrument: 'timpani', steps: [...Array(8).fill(EMPTY16), ...Array(8).fill(KICK), ...Array(8).fill(EMPTY16)] },
+    { instrument: 'soft-horn', bars: [...HORN_A, ...HORN_B, ...HORN_AA] },
+    { instrument: 'choir-ah', bars: CHOIR },
+    { instrument: 'snare', steps: Array(24).fill(BACKBEAT) },
+    { instrument: 'timpani', steps: Array(24).fill(KICK) },
+    { instrument: 'cymbal', steps: Array(24).fill(HAT) },
   ],
 };
 
