@@ -19,7 +19,7 @@ const castOf = (name) => {
 };
 
 const S = 2;               // design px -> canvas px, exactly as tutorial.js (S = 2)
-const W = 320, H = 96;     // box size in design px, drawn at S
+const W = 320, H = 128;    // box size in design px, drawn at S
 const PAGE = 3;            // at most 3 text lines per page; overflow goes to the next page
 const LINE_H = 12;         // text line pitch in design px
 const TEXT_TOP = 48;       // first text line y in design px
@@ -61,23 +61,13 @@ export function playDialogue(scene, layer, onEnd) {
     if (!line) return;
     const text = String(line.text);
     const id = castOf(line.speaker);
-    const name = id ? String(line.speaker) : '';
+    const name = String(line.speaker || '');
     canvas.width = W * S;
     canvas.height = H * S;
     canvas.style.width = `${W * S}px`;
     canvas.style.height = `${H * S}px`;
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
-
-    // Name tab: a small frame above the box's top-left, never overlapping the border.
-    if (name) {
-      const nw = measure(name).w + 8;
-      const nh = 12;
-      const tx = 8;
-      const ty = -(nh + 4);
-      frame(g, tx, ty, nw, nh, '', 'panel');
-      drawText(g, name, tx + 4, ty + 2, { colour: PALETTE.gold, scale: 1 });
-    }
 
     frame(g, 0, 0, W, H, '', 'dialogue');
     // ART §9: 2 px gold inner line.
@@ -87,6 +77,7 @@ export function playDialogue(scene, layer, onEnd) {
 
     // ART §5 portrait, left, 4x (64x64 texture -> 128x128 design px).
     const tx = id ? 160 : 16;
+    if (name) drawText(g, name, tx, 22, { colour: PALETTE.gold, scale: S });
     if (id) {
       const p = portrait(id, line.expression || 'neutral');
       g.imageSmoothingEnabled = false;
@@ -101,7 +92,7 @@ export function playDialogue(scene, layer, onEnd) {
     }
 
     // Text column: from tx to the right border, measured at design scale.
-    const maxPx = W - 8 - tx;
+    const maxPx = W * S - 24 - tx;
     const wrapped = wrap(text, maxPx);
     const page = wrapped.slice(0, PAGE);
     // Typewriter: only the characters on this page are shown.
@@ -113,30 +104,30 @@ export function playDialogue(scene, layer, onEnd) {
       used += l.length + 1;
       if (take <= 0) return;
       const partial = l.slice(0, take);
-      drawText(g, partial, tx, TEXT_TOP + i * LINE_H, { colour: PALETTE.paper, scale: 1 });
+      drawText(g, partial, tx, 52 + i * 24, { colour: PALETTE.paper, scale: S });
       if (shown < text.length && i === page.length - 1) {
         // Gold blink cursor after the last drawn character (ART §9).
         g.fillStyle = PALETTE.gold;
-        g.fillRect(tx + measure(partial).w * S, TEXT_TOP + i * LINE_H * S + 2, 4, 10);
+        g.fillRect(tx + measure(partial).w * S, 52 + i * 24 + 2, 4, 12);
       }
     });
 
     // Choices: below the box, up to 4 lines, cursor on the selected one.
     if (choices && shown >= text.length) {
       choices.slice(0, 4).forEach((c, i) => {
-        const y = H + 8 + i * 18;
+        const y = 52 + 3 * 24 + 8 + i * 24;
         const sel = i === cursor;
         const label = typeof c === 'string' ? c : (c.text || '');
         if (sel) {
           g.fillStyle = PALETTE.paper;
           g.beginPath();
-          g.moveTo((tx - 12) * S, y * S + 2);
-          g.lineTo((tx - 4) * S, y * S + 8);
-          g.lineTo((tx - 12) * S, y * S + 14);
+          g.moveTo(tx - 20, y + 2);
+          g.lineTo(tx - 8, y + 7);
+          g.lineTo(tx - 20, y + 12);
           g.closePath();
           g.fill();
         }
-        drawText(g, label, tx, y, { colour: sel ? PALETTE['gold-light'] : PALETTE.paper, scale: 1 });
+        drawText(g, label, tx, y, { colour: sel ? PALETTE['gold-light'] : PALETTE.paper, scale: S });
       });
     }
   }
