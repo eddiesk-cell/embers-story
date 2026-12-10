@@ -49,7 +49,6 @@ export function battleCamera(scene) {
     camera.position.y = target.y + dist * Math.sin(pitch);
     camera.position.z = target.z + h * Math.sin(angle);
     camera.lookAt(target);
-    scene.lookAt?.(target.x, target.y, target.z);
   }
 
   apply();
@@ -122,7 +121,6 @@ export function townCamera(scene) {
       if (disposed) return;
       camera.position.lerp(target, TOWN_LERP);
       camera.lookAt(target);
-      scene.lookAt?.(target.x, target.y, target.z);
     },
     resize(w, h) {
       camera.aspect = w / h || 1;
