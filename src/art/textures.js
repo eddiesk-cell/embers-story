@@ -465,21 +465,26 @@ function drawProp(kind) {
     contactShadow(g, 16, 46);
     outline1px(g, 14, 20, 4, 26, PALETTE['wood-dark']);
     for (let i = 0; i < 3; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
-    // 5 clearly separate bare branches: spread outward from trunk, 8-12 px long
-    const branchSeeds = [
-      [16, 24, 10, -0.8],  // left-up
-      [14, 28, 11, -1.2],  // left-down
-      [18, 30, 10, 0.8],   // right-up
-      [17, 34, 12, 1.1],   // right-down
-      [15, 38, 9, -0.5],   // lower-left
+    // 5 clearly separate bare branches: 2px thick, spread both sides, with forks
+    const branches = [
+      { x: 16, y: 24, len: 8, angle: -0.8, fork: 0.6 },
+      { x: 14, y: 28, len: 9, angle: -1.2, fork: 0.7 },
+      { x: 18, y: 30, len: 8, angle: 0.8, fork: 0.5 },
+      { x: 17, y: 34, len: 10, angle: 1.1, fork: 0.6 },
+      { x: 15, y: 38, len: 7, angle: -0.5, fork: 0.4 },
     ];
-    for (const [sx, sy, len, angle] of branchSeeds) {
-      let bx = sx, by = sy;
-      for (let i = 0; i < len; i++) {
-        px(g, PALETTE['wood-dark'], bx, by, 1);
-        bx += Math.round(Math.cos(angle) * 1.2);
-        by -= Math.round(Math.sin(angle) * 1.2);
-        if (i % 3 === 0) bx += (i % 2 === 0 ? 1 : -1);
+    for (const b of branches) {
+      let bx = b.x, by = b.y;
+      const cos = Math.cos(b.angle), sin = Math.sin(b.angle);
+      for (let i = 0; i < b.len; i++) {
+        px(g, PALETTE['wood-dark'], bx, by);
+        px(g, PALETTE['wood-dark'], bx + 1, by);
+        bx += Math.round(cos * 1.1);
+        by -= Math.round(sin * 1.1);
+        if (i === Math.floor(b.len * b.fork)) {
+          bx += Math.round(cos * 0.8);
+          by -= Math.round(sin * 0.8);
+        }
       }
     }
   } else if (kind === 'rock') {
