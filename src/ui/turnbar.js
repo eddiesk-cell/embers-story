@@ -81,8 +81,10 @@ export function createTurnBar(layer) {
         cv.width = 16; cv.height = 16;
         const g = cv.getContext('2d');
         g.imageSmoothingEnabled = false;
-        // ART §9: 16x16 thumbnail from the portrait canvas (face crop).
-        const pt = portrait ? portrait(u.id || u.name || 'seryn') : null;
+        // ART §9: 16x16 thumbnail from the portrait canvas (face crop). Enemies
+        // fall back to their own name-derived id, never to the hero's face.
+        const id = u.id || u.name || (u.team === 'enemy' ? 'foe' : 'seryn');
+        const pt = portrait ? portrait(id) : null;
         if (pt) g.drawImage(pt.image, 20, 8, 24, 24, 0, 0, 16, 16);
         cv.style.width = `${16 * UI_SCALE}px`;
         cv.style.height = `${16 * UI_SCALE}px`;

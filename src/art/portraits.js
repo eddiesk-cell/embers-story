@@ -31,6 +31,30 @@ const CAST = {
   soldier: { skin: '#1A1A1C', hair: '#4A4F55', eye: '#1A1A1C', outfit: '#3A3F45', mask: 1 },
 };
 
+// Enemy faces (turn bar): colours and headgear taken from the 3D figures
+// src/render/figures/foes.js and beasts.js, so a chip matches the unit on the board.
+// None is a hero: all are masked, hooded or veiled.
+const FOES = {
+  'compact-soldier': { skin: '#5A5359', hair: '#7A7A7A', eye: '#C85454', outfit: '#6A6171', helm: 1, kettle: 1 },
+  'compact-crossbow': { skin: '#6A6157', hair: '#5A4A3A', eye: '#C85454', outfit: '#6E684F', hood: 1 },
+  'compact-war-priest': { skin: '#7A6C5C', hair: '#8A7A6A', eye: '#D0A030', outfit: '#836F5A', helm: 1, halo: 1 },
+  'cinder-knight': { skin: '#5A3B3B', hair: '#3A2A2A', eye: '#FF6A00', outfit: '#6A4A4A', helm: 1, visor: '#FF6A00' },
+  'sister-ilyra': { skin: '#8A6A6A', hair: '#6A4A4A', eye: '#7FA3B8', outfit: '#966F6F', veil: 1 },
+  'emberwolf': { skin: '#4C4458', hair: '#4C4458', eye: '#FFA02E', outfit: '#4C4458', beast: 1 },
+  'moss-toad': { skin: '#41634A', hair: '#2A4430', eye: '#FFD766', outfit: '#41634A', beast: 1, toad: 1 },
+  'ash-wraith': { skin: '#5C5670', hair: '#3A3444', eye: '#EFE6D8', outfit: '#5C5670', hood: 1, veil: 1 },
+  'bridge-troll': { skin: '#6A5038', hair: '#4A3428', eye: '#B03030', outfit: '#6A5038', beast: 1, tusks: 1 },
+  'ember-sentinel': { skin: '#5C5670', hair: '#5C5670', eye: '#FFA02E', outfit: '#5C5670', helm: 1, seams: '#FF6A00' },
+  'hollow-warden': { skin: '#5A1408', hair: '#3A1408', eye: '#FFA02E', outfit: '#C23C14', helm: 1, crown: 1, seams: '#FFA02E' },
+};
+
+// Battle unit ids carry a spawn suffix ("cinder-knight-1"); strip it to find the face.
+function specOf(charId) {
+  if (CAST[charId]) return CAST[charId];
+  const foe = FOES[charId] || FOES[charId.replace(/-\d+$/, '')];
+  return foe || null;
+}
+
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const hex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const mixRGB = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -236,6 +260,40 @@ function drawMask(g, spec, expr) {
   rect(g, shade(spec.skin, 'white'), mx, my, 6, expr === 'angry' ? 1 : 2);
 }
 
+// Enemy headgear/beast shapes, read at the 16 px turn-bar size.
+function drawGear(g, spec) {
+  const hy = HEAD_Y;
+  if (spec.kettle) { // broad-brimmed kettle helm
+    rect(g, PALETTE.ink, HEAD_X - 6, hy - 2, HEAD_W + 12, 4);
+    rect(g, spec.hair, HEAD_X - 5, hy - 1, HEAD_W + 10, 2);
+    rect(g, PALETTE.ink, HEAD_X + 5, hy - 8, 14, 8);
+    rect(g, spec.hair, HEAD_X + 6, hy - 7, 12, 6);
+  } else if (spec.crown) { // spiked crown
+    rect(g, PALETTE.ink, HEAD_X - 4, hy - 7, HEAD_W + 8, 9);
+    rect(g, spec.hair, HEAD_X - 3, hy - 6, HEAD_W + 6, 7);
+    for (let i = 0; i < 3; i++) { rect(g, PALETTE.ink, HEAD_X + 2 + i * 8, hy - 12, 4, 6); rect(g, spec.seams, HEAD_X + 3 + i * 8, hy - 11, 2, 5); }
+  } else if (spec.helm) { // closed helm over the top of the head
+    rect(g, PALETTE.ink, HEAD_X - 3, hy - 3, HEAD_W + 6, 16);
+    rect(g, spec.hair, HEAD_X - 2, hy - 2, HEAD_W + 4, 14);
+    rect(g, shade(spec.hair, 'ink'), HEAD_X - 2, hy + 9, HEAD_W + 4, 3);
+  } else if (spec.hood) {
+    rect(g, PALETTE.ink, HEAD_X - 4, hy - 3, HEAD_W + 8, 22);
+    rect(g, spec.hair, HEAD_X - 3, hy - 2, HEAD_W + 6, 20);
+    rect(g, shade(spec.hair, 'ink'), HEAD_X + 4, hy + 2, HEAD_W - 8, 12);
+  }
+  if (spec.veil) { rect(g, PALETTE.ink, HEAD_X - 5, hy + 14, HEAD_W + 10, 12); rect(g, shade(spec.outfit, 'ink'), HEAD_X - 4, hy + 15, HEAD_W + 8, 10); }
+  if (spec.halo) { rect(g, PALETTE.ink, HEAD_X + 2, hy - 10, HEAD_W - 4, 6); rect(g, spec.eye, HEAD_X + 3, hy - 9, HEAD_W - 6, 4); }
+  if (spec.beast) { // snout, so the chip reads as an animal, not a person
+    rect(g, PALETTE.ink, HEAD_X + 6, hy + 17, 12, 7);
+    rect(g, shade(spec.skin, 'ink'), HEAD_X + 7, hy + 18, 10, 5);
+  }
+  if (spec.toad) { // eye bumps above the mask
+    for (const x of [HEAD_X + 3, HEAD_X + HEAD_W - 9]) { rect(g, PALETTE.ink, x, hy - 4, 6, 6); rect(g, spec.eye, x + 1, hy - 3, 4, 4); }
+  }
+  if (spec.tusks) { rect(g, PALETTE.paper, HEAD_X + 7, hy + 22, 2, 4); rect(g, PALETTE.paper, HEAD_X + HEAD_W - 9, hy + 22, 2, 4); }
+  if (spec.visor) { rect(g, PALETTE.ink, HEAD_X + 3, hy + 11, HEAD_W - 6, 5); rect(g, spec.visor, HEAD_X + 4, hy + 12, HEAD_W - 8, 3); }
+}
+
 function draw(spec, expr) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -245,8 +303,10 @@ function draw(spec, expr) {
   drawFace(g, spec);
   drawNeck(g, spec);
   drawOutfit(g, spec);
-  if (spec.mask) { drawHair(g, spec); drawMask(g, spec, expr); }
+  if (spec.beast) drawGear(g, spec);
+  else if (spec.mask) { drawHair(g, spec); drawMask(g, spec, expr); }
   else { drawEyes(g, spec, expr); drawBrows(g, spec, expr); drawMouth(g, spec, expr); drawHair(g, spec); }
+  drawGear(g, spec);
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
@@ -258,6 +318,6 @@ const cache = new Map();
 
 export function portrait(charId, expression = 'neutral') {
   const key = `${charId}|${expression}`;
-  if (!cache.has(key)) cache.set(key, draw(CAST[charId] || CAST.seryn, expression));
+  if (!cache.has(key)) cache.set(key, draw(specOf(charId) || CAST.seryn, expression));
   return cache.get(key);
 }
