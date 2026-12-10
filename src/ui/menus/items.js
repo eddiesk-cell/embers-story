@@ -36,6 +36,14 @@ function computeStats(unit) {
 
 const consumables = ITEMS.filter(i => i.kind === 'consumable');
 
+function ownedConsumables(state) {
+  return consumables.filter(i => (state.inventory.items[i.id] || 0) > 0);
+}
+
+function itemUsable(item) {
+  return item.heal || item.mp;
+}
+
 function drawCursor(g, x, y) {
   g.fillStyle = PALETTE.paper;
   g.beginPath(); g.moveTo(x + 3, y + 2); g.lineTo(x + 13, y + 8); g.lineTo(x + 3, y + 14); g.closePath(); g.fill();
@@ -56,8 +64,9 @@ function itemEffect(item) {
 }
 
 function renderMenu(state, cursorIdx) {
+  const owned = ownedConsumables(state);
   const W = CURSOR_W + PAD * 2 + NAME_W + COL_W;
-  const H = TITLE_H + HEADER_H + PAD + ROW_H * consumables.length + PAD;
+  const H = TITLE_H + HEADER_H + PAD + ROW_H * owned.length + PAD;
 
   const c = document.createElement('canvas');
   c.width = W * S; c.height = H * S;
@@ -71,21 +80,26 @@ function renderMenu(state, cursorIdx) {
   drawText(g, 'Item', COL_X * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
   drawText(g, 'Effect', (COL_X + NAME_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
 
-  consumables.forEach((item, idx) => {
+  owned.forEach((item, idx) => {
     const rowY = (TITLE_H + HEADER_H + PAD + idx * ROW_H) * S;
+    const usable = itemUsable(item);
+    const count = state.inventory.items[item.id] || 0;
+    const nameStr = `${item.name}  x${count}`;
 
     if (idx === cursorIdx) drawCursor(g, PAD * S, rowY - 2);
 
-    drawText(g, item.name, COL_X * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
-    drawText(g, itemEffect(item), (COL_X + NAME_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+    drawText(g, nameStr, COL_X * S, rowY, { colour: usable ? PALETTE.paper : PALETTE['stone-mid'], scale: 1, shadow: false });
+    const effectStr = usable ? itemEffect(item) : 'battle only';
+    drawText(g, effectStr, (COL_X + NAME_W) * S, rowY, { colour: usable ? PALETTE.paper : PALETTE['stone-mid'], scale: 1, shadow: false });
   });
 
-  return { canvas: c, w: c.width, h: c.height };
+  return { canvas: c, w: c.width, h: c.height, owned };
 }
 
 export function open(ctx) {
   const state = getState();
   let cursorIdx = 0;
+  let owned = renderMenu(state, cursorIdx).owned;
 
   const { canvas, w, h } = renderMenu(state, cursorIdx);
   const tex = new THREE.CanvasTexture(canvas);
@@ -99,21 +113,24 @@ export function open(ctx) {
   ctx.scene.add(mesh);
 
   function redraw() {
-    const { canvas: c } = renderMenu(state, cursorIdx);
-    tex.image = c;
+    const r = renderMenu(state, cursorIdx);
+    tex.image = r.canvas;
     tex.needsUpdate = true;
+    owned = r.owned;
   }
 
   function key(name) {
     if (name === 'up') {
       cursorIdx = Math.max(0, cursorIdx - 1);
     } else if (name === 'down') {
-      cursorIdx = Math.min(consumables.length - 1, cursorIdx + 1);
+      cursorIdx = Math.min(owned.length - 1, cursorIdx + 1);
     } else if (name === 'confirm') {
-      const item = consumables[cursorIdx];
+      const item = owned[cursorIdx];
+      if (!item || !itemUsable(item)) return null;
       const target = state.party[0];
       if (item.heal) target.hp = Math.min(target.hp + item.heal, 999);
       if (item.mp) target.mp = Math.min(target.mp + item.mp, 99);
+      state.inventory.items[item.id]--;
     } else if (name === 'cancel') {
       return 'close';
     }
