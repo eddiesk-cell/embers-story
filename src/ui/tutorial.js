@@ -33,17 +33,19 @@ export function createTutorial(layer) {
     dim.width = window.innerWidth;
     dim.height = window.innerHeight;
     const g = dim.getContext('2d');
-    g.fillStyle = 'rgba(22, 16, 28, 0.7)'; // PALETTE.black at 70%
-    g.fillRect(0, 0, dim.width, dim.height);
+    g.clearRect(0, 0, dim.width, dim.height);
   }
 
   // GDD §11: dims everything OUTSIDE the highlighted tile(s). rects is a list of
   // screen-pixel {x, y, w, h} the battle scene passes in; each redraw fills the
   // dim, clears every rect, then outlines each with 2 px gold.
   function highlight(rects) {
-    if (!dim || !rects) return;
-    drawDim();
+    if (!dim || !rects || !rects.length) return;
+    dim.width = window.innerWidth;
+    dim.height = window.innerHeight;
     const g = dim.getContext('2d');
+    g.fillStyle = 'rgba(22, 16, 28, 0.7)'; // PALETTE.black at 70%
+    g.fillRect(0, 0, dim.width, dim.height);
     for (const r of rects) {
       g.clearRect(r.x, r.y, r.w, r.h);
       g.strokeStyle = PALETTE.gold;

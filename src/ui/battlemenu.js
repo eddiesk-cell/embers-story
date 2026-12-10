@@ -149,12 +149,12 @@ export function createBattleMenu(layer) {
     if (mode === 'main') {
       if (e.text === 'Act') enter('act');
       else if (e.text === 'Status') enter('status');
-      else if (e.text === 'Move') { if (b.grid) enter('move'); }
-      else if (e.text === 'Wait') enter('wait');
+      else if (e.text === 'Move') done({ kind: 'move' });
+      else if (e.text === 'Wait') done({ kind: 'wait', facing: DIRS[2] });
       return;
     }
     if (mode === 'act') {
-      if (e.action) { pending = e.action(); enter('target'); }
+      if (e.action) { pending = e.action(); done(pending); }
       return;
     }
     if (mode === 'move' && e.tile) { done({ kind: 'move', to: e.tile }); return; }

@@ -29,6 +29,7 @@ export function create(ctx) {
   const { THREE, renderer, params } = ctx;
   const n = Math.max(1, +params.get('battle') || 1);
   const mapId = 'b' + n;
+  const battleId = 'B' + n;
   const seed = +(params.get('seed') || 1);
   const autoplay = params.get('autoplay') === '1';
 
@@ -131,7 +132,6 @@ export function create(ctx) {
         if (a && b.waiting && b.active) handleMenuAction(a);
       });
     }
-    input.setMode('cursor');
     showHighlights();
   }
 
@@ -162,14 +162,12 @@ export function create(ctx) {
 
   function handleMenuAction(a) {
     if (a.kind === 'move') {
-      const r = command(b, a);
-      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; }
+      startMove();
       return;
     }
     if (a.kind === 'wait') {
-      command(b, a);
-      menuState = null;
-      clearHighlights();
+      const r = command(b, { kind: 'wait', facing: DIRS[2] });
+      if (r.ok) { menuState = null; clearHighlights(); }
       return;
     }
     // attack / ability / item -> pick target on the board
@@ -195,17 +193,13 @@ export function create(ctx) {
   function overlayConfirm() {
     const u = b.active;
     if (!u) return;
-    if (menuState.mode === 'move') {
-      const r = command(b, { kind: 'move', to: { x: menuState.cx ?? u.x, y: menuState.cy ?? u.y } });
-      if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
-      menuState.mode = 'main';
-      menuState.cells = [];
-      showHighlights();
-    } else if (menuState.mode === 'target') {
+    if (menuState.mode === 'target') {
       const t = menuState.targets[menuState.cursor];
       if (!t) return;
       const r = command(b, { ...menuState.pending, target: t });
       if (!r.ok) { refuseMsg = r.reason; refuseT = 1; return; }
+      menuState = null;
+      clearHighlights();
     }
   }
 
@@ -213,62 +207,39 @@ export function create(ctx) {
     return { ...b, units: b.units.map((u) => ({ ...u, pos: { x: u.x, y: u.y } })) };
   }
 
-  input.on('move', (e) => {
-    if (!menuState || !b.waiting || autoplay) return;
-    if (e.facing) {
-      if (menuState.mode === 'main') menuState.mode = 'wait';
-      menuState.facingIdx = DIRS.indexOf(e.facing);
-      return;
-    }
-    if (e.tile) moveCursorTo(e.tile.x, e.tile.y);
-  });
-  input.on('confirm', () => {
-    if (!menuState || !b.waiting || autoplay) return;
-    if (menuState.mode === 'target') overlayConfirm();
-    else if (menuState.mode === 'wait') {
-      const r = command(b, { kind: 'wait', facing: DIRS[menuState.facingIdx ?? 2] });
-      if (r.ok) { menuState = null; clearHighlights(); }
-    }
-  });
-  input.on('cancel', () => {
-    if (!menuState || !b.waiting || autoplay) return;
-    if (menuState.mode === 'target') { menuState.mode = 'main'; clearHighlights(); openMenu(b.active); }
-    else if (menuState.mode === 'move' || menuState.mode === 'wait') { menuState.mode = 'main'; clearHighlights(); openMenu(b.active); }
-  });
-
-  // main-menu choice happens through the DOM menu keys (arrow keys / Enter / Escape)
-  const menuKeys = (e) => {
-    if (!menuState || menuState.mode !== 'main' || !b.waiting || autoplay) return;
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') menu.key('up');
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') menu.key('down');
-    else if (e.key === 'Enter' || e.key === ' ') {
-      const idx = menuState.mainCursor ?? 0;
-      const pick = ['Move', 'Act', 'Wait', 'Status'][idx];
-      if (pick === 'Move' && !b.active.turn?.moved) {
-        const cells = moveRange(b.grid, { ...b.active, pos: { x: b.active.x, y: b.active.y }, team: b.active.team });
-        menuState.cells = cells;
-        menuState.mode = 'move';
-        menuState.cx = b.active.x; menuState.cy = b.active.y;
+  // single key listener: route to menu when main menu is open, otherwise handle tile/target picking
+  input.on('key', (e) => {
+    if (!b.waiting || autoplay || menuOpenFor === null) return;
+    if (menuState.mode === 'main') {
+      menu.key(e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' ? 'up'
+        : e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' ? 'down'
+        : e.key === 'Enter' || e.key === ' ' ? 'confirm'
+        : e.key === 'Escape' ? 'cancel' : null);
+    } else if (menuState.mode === 'move') {
+      const u = b.active;
+      const dx = e.key === 'ArrowRight' || e.key === 'd' ? 1 : e.key === 'ArrowLeft' || e.key === 'a' ? -1 : 0;
+      const dy = e.key === 'ArrowDown' || e.key === 's' ? 1 : e.key === 'ArrowUp' || e.key === 'w' ? -1 : 0;
+      if (dx || dy) {
+        e.preventDefault();
+        const nx = (menuState.cx ?? u.x) + dx, ny = (menuState.cy ?? u.y) + dy;
+        if (menuState.cells.some((t) => t.x === nx && t.y === ny)) { menuState.cx = nx; menuState.cy = ny; showHighlights(); }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        const r = command(b, { kind: 'move', to: { x: menuState.cx ?? u.x, y: menuState.cy ?? u.y } });
+        if (r.ok) { menuState.mode = 'main'; menuState.cells = []; clearHighlights(); openMenu(b.active); }
+        else { refuseMsg = r.reason; refuseT = 1; }
+      } else if (e.key === 'Escape') { menuState.mode = 'main'; clearHighlights(); openMenu(b.active); }
+    } else if (menuState.mode === 'target') {
+      const targets = menuState.targets || [];
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 's') {
+        menuState.cursor = (menuState.cursor + 1) % targets.length;
         showHighlights();
-      } else if (pick === 'Wait') {
-        menuState.mode = 'wait'; menuState.facingIdx = 2;
-        clearHighlights();
-      } else menu.key('confirm');
-    } else if (e.key === 'Escape') menu.key('cancel');
-  };
-  input.on('key', menuKeys);
-
-  // arrow keys move the tile cursor in move mode; menu main list uses its own DOM canvas
-  window.addEventListener('keydown', (e) => {
-    if (!menuState || !b.waiting || autoplay) return;
-    if (menuState.mode !== 'move') return;
-    const u = b.active;
-    const dx = e.key === 'ArrowRight' || e.key === 'd' ? 1 : e.key === 'ArrowLeft' || e.key === 'a' ? -1 : 0;
-    const dy = e.key === 'ArrowDown' || e.key === 's' ? 1 : e.key === 'ArrowUp' || e.key === 'w' ? -1 : 0;
-    if (!dx && !dy) return;
-    e.preventDefault();
-    const nx = (menuState.cx ?? u.x) + dx, ny = (menuState.cy ?? u.y) + dy;
-    if (menuState.cells.some((t) => t.x === nx && t.y === ny)) { menuState.cx = nx; menuState.cy = ny; showHighlights(); }
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'w') {
+        menuState.cursor = (menuState.cursor - 1 + targets.length) % targets.length;
+        showHighlights();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        overlayConfirm();
+      } else if (e.key === 'Escape') { menuState.mode = 'main'; clearHighlights(); openMenu(b.active); }
+    }
   });
 
   if (menuPromise) menuPromise.then((a) => { if (a) handleMenuAction(a); });
@@ -280,7 +251,7 @@ export function create(ctx) {
 
   async function runPreDialogue() {
     if (autoplay) return;
-    const lines = battleDialogue(mapId).pre;
+    const lines = battleDialogue(battleId).pre;
     if (!lines || !lines.length) return;
     const dlg = playDialogue(scene, dialogLayer, () => {});
     dialogueDispose = dlg.dispose;
@@ -293,8 +264,10 @@ export function create(ctx) {
     const tut = createTutorial(ctx.ui);
     tutorialInstance = tut;
     tut.run();
-    // tutorial completes when all steps are done; check each battle event
-    // for now, just run it — the check() calls will happen via events
+    on('unit:moved', () => tut.check('move'));
+    on('unit:damaged', () => tut.check('attack'));
+    on('unit:ko', () => { if (b.phase === 'victory') tut.check('win'); });
+    on('unit:damaged', () => { if (b.active && (b.active.team || b.active.side) === 'player') tut.check('damage'); });
   }
 
   function playEndMusic() {
@@ -304,7 +277,7 @@ export function create(ctx) {
 
   async function runEndDialogue() {
     if (autoplay) return;
-    const lines = battleDialogue(mapId)[b.phase] || [];
+    const lines = battleDialogue(battleId)[b.phase] || [];
     if (!lines || !lines.length) return;
     const dlg = playDialogue(scene, dialogLayer, () => {});
     dialogueDispose = dlg.dispose;

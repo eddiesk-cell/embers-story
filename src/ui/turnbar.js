@@ -40,8 +40,8 @@ export function createTurnBar(layer) {
 
   function clear() {
     chips = [];
-    // Remove all children from layer (works with stub layer).
-    while (layer.children.length > 0) layer.removeChild(layer.children[0]);
+    if (dom) dom.strip.innerHTML = '';
+    else while (layer.children.length > 0) layer.removeChild(layer.children[0]);
   }
 
   // GDD §1: dead units excluded; strip shows next 12 simulated turns (guide, not
@@ -49,12 +49,15 @@ export function createTurnBar(layer) {
   // can read them without a DOM.
   function update(units) {
     const living = (units || []).filter((u) => u && u.hp > 0);
+    if (!living.length) {
+      clear();
+      return;
+    }
+    if (typeof document !== 'undefined') ensureDom();
     clear();
-    if (!living.length) return;
     const turns = nextTurns(living, 12).map((t) => t.unit);
 
     if (typeof document !== 'undefined') {
-      ensureDom();
       const bar = document.createElement('div');
       bar.style.display = 'flex';
       bar.style.background = INK;
