@@ -43,7 +43,7 @@ export const LINES = {
       { speaker: 'Kestrel', expression: 'grin', text: 'I\'ve got three left.' },
     ],
     defeat: [
-      { speaker: 'Marrow', expression: 'neutral', text: 'Back to town. Bandages. We\'ll do it again.' },
+      { speaker: 'Kestrel', expression: 'neutral', text: 'Back to town. We\'ll do it again.' },
       { speaker: 'Seryn', expression: 'neutral', text: 'Again. That\'s the word that wins.' },
     ],
   },
