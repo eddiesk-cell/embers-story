@@ -52,7 +52,6 @@ export async function create(ctx) {
     const holder = new THREE.Group();
     holder.position.set(xs[i], 0, 0);
     holder.rotation.y = ((i < 4 ? angles[i] : 0) * Math.PI) / 180;
-    k.group.scale.setScalar(2); // shortcut: 2x display scale for judging; true sprite height is 1.5
     holder.add(k.group);
     scene.add(holder);
     holders.push(holder);
