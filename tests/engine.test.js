@@ -74,3 +74,44 @@ test('defeat on b2 when all players defeated', () => {
   }
   assert.equal(b.phase, 'defeat', 'battle reaches defeat phase');
 });
+
+test('determinism: same seed produces identical serialized state after 200 steps', () => {
+  const a = startBattle('b2', party(), { seed: 42 });
+  const b = startBattle('b2', party(), { seed: 42 });
+  a.phase = 'playing'; b.phase = 'playing';
+  for (let i = 0; i < 200; i++) {
+    if (a.waiting) command(a, policy(a)); else battleUpdate(a, 0.1);
+    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+  }
+  assert.equal(JSON.stringify(serialize(a)), JSON.stringify(serialize(b)), 'serialize matches');
+});
+
+test('charge ability: target hp unchanged after command, changes after battleUpdate ticks', () => {
+  const b = startBattle('b1', party(), { seed: 5 });
+  b.phase = 'playing';
+  for (let i = 0; i < 500 && !b.waiting; i++) battleUpdate(b, 0.1);
+  const player = b.units.find(u => u.team === 'player' && u.hp > 0);
+  const enemy = b.units.find(u => u.team === 'enemy' && u.hp > 0);
+  player.abilities = [{ id: 'test-charge', name: 'Test Charge', charge: 50, rngMin: 0, rngMax: 5, rad: 0, power: 100, element: null, status: null, kn: 0 }];
+  const before = enemy.hp;
+  command(b, { kind: 'ability', ability: 'Test Charge', target: enemy });
+  assert.equal(enemy.hp, before, 'enemy hp unchanged right after command');
+  for (let i = 0; i < 100; i++) battleUpdate(b, 0.1);
+  assert.notEqual(enemy.hp, before, 'enemy hp changed after ticks');
+});
+
+test('unit:damaged event fires with unitId, amount, killed fields', () => {
+  clear();
+  const got = [];
+  on('unit:damaged', e => got.push(e));
+  const b = startBattle('b2', party(), { seed: 6 });
+  b.phase = 'playing';
+  for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
+  for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
+    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+  }
+  assert.ok(got.length > 0, 'at least one unit:damaged event fired');
+  assert.ok(typeof got[0].unitId !== 'undefined', 'got[0].unitId exists');
+  assert.ok(typeof got[0].amount !== 'undefined', 'got[0].amount exists');
+  assert.ok(typeof got[0].killed !== 'undefined', 'got[0].killed exists');
+});
