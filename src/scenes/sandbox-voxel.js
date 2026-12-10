@@ -25,8 +25,8 @@ export async function create(ctx) {
   const track = (o) => { disposables.push(o); return o; };
 
   // Ground patch: bright, receives shadows.
-  const groundGeo = track(new THREE.PlaneGeometry(40, 40));
-  const groundMat = track(new THREE.MeshStandardMaterial({ color: '#6a7a5a', roughness: 1 }));
+  const groundGeo = track(new THREE.PlaneGeometry(60, 60));
+  const groundMat = track(new THREE.MeshStandardMaterial({ color: '#7d8f63', roughness: 1 }));
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.75; // sprite quad bottom sits on the ground
@@ -39,41 +39,35 @@ export async function create(ctx) {
   const flatTex = track(texFrom(sheet, 'front'));
   const flatMat = track(new THREE.MeshStandardMaterial({ map: flatTex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }));
   const flat = new THREE.Mesh(flatGeo, flatMat);
-  flat.position.set(-10, 0, 0);
+  flat.position.set(-7.5, 0, 0);
   flat.castShadow = true;
   scene.add(flat);
 
-  // Voxel knight copies.
-  const knight = voxelKnight(scene);
-  const angles = [-5, 0, 35, 90, 180]; // degrees: flat-sprite-adjacent front, ¾, side, back
-  const xs = [-6.5, -3.5, -0.5, 2.5, 5.5, 9];
-  const copies = [];
+  // Voxel knight copies: front, ¾, side, back + one spinning.
+  const angles = [0, 45, 90, 180]; // front, three-quarters, side, back
+  const xs = [-4.5, -1.5, 1.5, 4.5, 7.5];
+  const holders = [];
   for (let i = 0; i < 5; i++) {
-    const k = i === 0 ? voxelKnight(scene) : { group: knight.group.clone(true), meshes: [] };
+    const k = voxelKnight(scene);
     const holder = new THREE.Group();
-    holder.position.set(xs[i + 1], 0, 0);
-    holder.rotation.y = (angles[i + 1] * Math.PI) / 180;
+    holder.position.set(xs[i], 0, 0);
+    holder.rotation.y = ((i < 4 ? angles[i] : 0) * Math.PI) / 180;
     holder.add(k.group);
     scene.add(holder);
-    copies.push(holder);
+    holders.push(holder);
   }
-  // First extra copy (front-facing) also gets a slow spin: reuse the first voxel set on a turntable.
-  const spinner = voxelKnight(scene);
-  const spinHolder = new THREE.Group();
-  spinHolder.position.set(xs[5], 0, 0);
-  spinHolder.add(spinner.group);
-  scene.add(spinHolder);
-  copies.push(spinHolder);
 
-  const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+  const sun = new THREE.DirectionalLight('#ffffff', 2.4);
   sun.position.set(-6, 8, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+  sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
   scene.add(sun);
-  scene.add(new THREE.AmbientLight('#9090a0', 0.5));
+  scene.add(new THREE.AmbientLight('#b0b0c0', 0.6));
 
   const cam = new THREE.PerspectiveCamera(45, 1280 / 720, 0.1, 100);
-  cam.position.set(0, 1.2, 13);
+  cam.position.set(0, 1.5, 11.5);
   cam.lookAt(0, 0, 0);
 
   window.__ember.ready = true;
@@ -83,11 +77,9 @@ export async function create(ctx) {
     scene, camera: cam,
     update(dt) {
       t += dt;
-      spinHolder.rotation.y = t * 0.4;
+      holders[4].rotation.y = t * 0.4; // slowly turn the last copy
     },
     dispose() {
-      knight.dispose();
-      copies.forEach(() => {});
       disposables.forEach((d) => d.dispose && d.dispose());
     },
   };
