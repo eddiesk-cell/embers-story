@@ -50,16 +50,21 @@ const policy = (b) => {
   const d = (e) => Math.abs(e.x - u.x) + Math.abs(e.y - u.y);
   const nearest = enemies.reduce((a, e) => (d(e) < d(a) ? e : a));
   if (d(nearest) === 1) return { kind: 'attack', target: nearest };
-  if (!u.turn?.moved) {
-    const dx = Math.sign(nearest.x - u.x), dy = Math.sign(nearest.y - u.y);
-    return { kind: 'move', to: dx ? { x: u.x + dx, y: u.y } : { x: u.x, y: u.y + dy } };
-  }
+  if (!u.turn?.moved) return { kind: 'move', toward: nearest };
   return { kind: 'wait', facing: 'S' };
 };
 // One step of a battle: tick, or give the active unit a command; a refused command ends its turn.
 const step = (b, act) => {
   if (!b.waiting) return battleUpdate(b, 0.1);
-  if (!command(b, act(b)).ok) command(b, { kind: 'wait', facing: 'S' });
+  const a = act(b);
+  if (a.kind === 'move') { // walk as far as the engine allows toward the target, best tiles first
+    const u = b.active, t = a.toward, d = (p) => Math.abs(p.x - t.x) + Math.abs(p.y - t.y);
+    const tiles = [];
+    for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (dx || dy) tiles.push({ x: u.x + dx, y: u.y + dy });
+    tiles.sort((p, q) => d(p) - d(q));
+    if (tiles.some((to) => d(to) < d(u) && command(b, { kind: 'move', to }).ok)) return;
+  } else if (command(b, a).ok) return;
+  command(b, { kind: 'wait', facing: 'S' });
 };
 
 test('victory on b2 when all enemies defeated', () => {
