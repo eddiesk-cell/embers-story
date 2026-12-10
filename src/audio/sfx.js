@@ -1,5 +1,6 @@
 // m-audio-sfx — 36 one-shot effects, synthesized by code (AUDIO.md §SFX + §Ambience Beds).
-// Routes through synth.js (createSynth) when available; falls back to a bus-only stub.
+// Routes through synth.js (createSynth); when no synth is set, builds one via createSynth(new AudioContext()).
+import { createSynth } from './synth.js';
 const TABLE = [
   'Cursor move', 'Confirm', 'Cancel', 'Error', 'Menu open',
   'Grass', 'Stone', 'Wood', 'Sword swing', 'Sword hit',
@@ -11,16 +12,22 @@ const TABLE = [
   'Wind', 'River', 'Crackling fire', 'Night insects',
 ];
 
-let ctx = null;
 let synth = null;
 export const useSynth = (s) => { synth = s; };
-const getCtx = () => (ctx || (ctx = new AudioContext()));
-const getSynth = () => {
-  if (synth) return synth;
-  const c = getCtx();
-  synth = { buses: { sfx: c.destination, ui: c.destination, music: c.destination, ambience: c.destination } };
-  return synth;
+const getCtx = () => {
+  if (synth) return synth.ctx;
+  try { synth = createSynth(new AudioContext()); }
+  catch { synth = (() => {
+    const c = new AudioContext();
+    const buses = {};
+    for (const n of ['music','sfx','ui','ambience']) {
+      const g = c.createGain(); g.gain.value = 0.7; g.connect(c.destination); buses[n] = g;
+    }
+    return { ctx: c, buses };
+  })(); }
+  return synth.ctx;
 };
+const getSynth = () => { getCtx(); return synth; };
 
 // stub: createBiquadFilter() forces filterType='lowpass'; keep our real type visible.
 function makeFilter(c, type, freq, Q) {
