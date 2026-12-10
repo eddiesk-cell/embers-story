@@ -3,6 +3,7 @@
 // GDD §11: the UI dims everything outside the highlighted tile(s); the instruction
 // box is not dismissable; steps run in order, a step cannot be skipped.
 import { frame } from './frames.js';
+import { drawText } from '../art/font.js';
 import { TUTORIAL } from '../data/story/tutorial.js';
 import { PALETTE } from '../art/palette.js';
 
@@ -62,9 +63,7 @@ export function createTutorial(layer) {
     }
     if (cur) lines.push(cur);
     lines.slice(0, 2).forEach((line, i) => {
-      g.fillStyle = PALETTE.paper;
-      g.font = `${8 * S}px monospace`;
-      g.fillText(line, 8 * S, (20 + i * 10) * S);
+      drawText(g, line, 8 * S, (18 + i * 11) * S, { colour: PALETTE.paper, scale: 1 });
     });
     // Step tracking: a row of dots, one per step, filled up to the current one.
     const dotsY = (H - 8) * S;
