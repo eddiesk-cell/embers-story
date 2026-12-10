@@ -5,8 +5,8 @@ import { ABILITIES } from '../data/abilities.js';
 const THRESHOLDS = [40, 140, 330, 650, 1150, 1890, 2940, 4390, 6390];
 
 const jobOf = (jobId) => JOBS[String(jobId).charAt(0).toUpperCase() + String(jobId).slice(1)] ?? JOBS[jobId];
-const maxHp = (unit) => jobOf(unit.job).base.HP + jobOf(unit.job).growths[4] * (unit.level - 1);
-const maxMp = (unit) => jobOf(unit.job).base.MP + jobOf(unit.job).growths[5] * (unit.level - 1);
+export const maxHp = (unit) => jobOf(unit.job).base.HP + jobOf(unit.job).growths[4] * (unit.level - 1);
+export const maxMp = (unit) => jobOf(unit.job).base.MP + jobOf(unit.job).growths[5] * (unit.level - 1);
 
 export function gainExp(unit, exp) {
   unit.exp += exp;

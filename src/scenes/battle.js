@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getState } from '../core/state.js';
 import { startBattle, battleUpdate, command } from '../battle/engine.js';
+import { maxHp, maxMp } from '../core/progression.js';
 import { chooseAction } from '../battle/ai.js';
 import { moveRange } from '../battle/grid.js';
 import { buildTerrain } from '../render/terrain.js';
@@ -297,10 +298,11 @@ export function create(ctx) {
       member.level = u.level ?? member.level;
       member.exp = u.exp ?? member.exp;
       member.hp = u.hp;
-      // JP: copy each job key from battle unit to party member (same keys)
+      // JP: battle unit's job key is lowercase; party jp uses same keys
       if (u.jp && member.jp) {
         for (const jobKey of Object.keys(member.jp)) {
-          member.jp[jobKey] = u.jp[jobKey] ?? member.jp[jobKey] ?? 0;
+          const gained = u.jp[jobKey] ?? 0;
+          member.jp[jobKey] = Math.max(member.jp[jobKey] ?? 0, gained);
         }
       }
     }

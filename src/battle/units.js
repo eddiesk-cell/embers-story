@@ -97,8 +97,9 @@ export function fromMember(member, x, y) {
   const job = JOBS[jobName];
   const base = job ? job.base : {};
   const stats = member.stats || {};
-  const maxHp = stats.HP ?? base.HP;
-  const maxMp = stats.MP ?? base.MP;
+  const level = member.level ?? 1;
+  const maxHp = job ? job.base.HP + job.growths[4] * (level - 1) : (stats.HP ?? base.HP);
+  const maxMp = job ? job.base.MP + job.growths[5] * (level - 1) : (stats.MP ?? base.MP);
   const weapon = member.equipment?.weapon ? ITEMS.find((i) => i.id === member.equipment.weapon) : null;
   const u = {
     id: member.id,
@@ -108,11 +109,11 @@ export function fromMember(member, x, y) {
     side: 'player',
     x, y,
     facing: 'S',
-    hp: Math.min(member.hp ?? maxHp, maxHp),
+    hp: maxHp,
     maxHp,
-    mp: Math.min(member.mp ?? maxMp, maxMp),
+    mp: maxMp,
     maxMp,
-    level: member.level ?? 1,
+    level,
     exp: member.exp ?? 0,
     jp: { ...(member.jp || {}) },
     pa: stats.PA ?? base.PA,
