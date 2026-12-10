@@ -93,6 +93,9 @@ export function createSequencer(synth) {
         for (const e of events) e.offset += trackLen;
         trackLen += trackLen;
         scheduled = 0;
+      } else if (!track.loop && scheduled === events.length) {
+        clearInterval(timer);
+        timer = null;
       }
     }, 25);
   }
