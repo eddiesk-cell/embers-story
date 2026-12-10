@@ -19,12 +19,12 @@ export async function create(ctx) {
   const menu = open({ THREE, scene });
   disposables.push(menu);
 
+  menu.mesh.scale.setScalar(1 / DISPLAY);
+
   menu.key('confirm'); // open weapon slot panel
   menu.key('confirm'); // equip iron-sword to Seryn
   menu.key('down');    // move cursor to armor slot
   menu.key('confirm'); // open armor slot panel
-
-  menu.mesh.scale.setScalar(1 / DISPLAY);
 
   const cam = new THREE.OrthographicCamera(
     -window.innerWidth / 2, window.innerWidth / 2,
