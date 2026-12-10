@@ -182,29 +182,23 @@ export function create(ctx) {
         mg.ellipse(x, y + 2, 28, 8, 0, 0, Math.PI * 2);
         mg.fill();
         
-        // Shaded side (left half)
-        mg.fillStyle = PALETTE['sand-dark'];
-        mg.beginPath();
-        mg.moveTo(x - 25, y);
-        mg.quadraticCurveTo(x, y - 30, x + 25, y);
-        mg.closePath();
-        mg.fill();
-        
-        // Lit side (right half, offset up)
+        // Lit side (left)
         mg.fillStyle = PALETTE['sand-mid'];
         mg.beginPath();
-        mg.moveTo(x - 15, y - 5);
-        mg.quadraticCurveTo(x + 10, y - 35, x + 25, y - 5);
+        mg.moveTo(x - 25, y);
+        mg.quadraticCurveTo(x - 12, y - 30, x, y - 25);
+        mg.lineTo(x, y);
         mg.closePath();
         mg.fill();
         
-        // Outline
-        mg.strokeStyle = PALETTE.ink;
-        mg.lineWidth = 1;
+        // Shaded side (right)
+        mg.fillStyle = PALETTE['sand-dark'];
         mg.beginPath();
-        mg.moveTo(x - 25, y);
-        mg.quadraticCurveTo(x, y - 30, x + 25, y);
-        mg.stroke();
+        mg.moveTo(x, y);
+        mg.lineTo(x, y - 25);
+        mg.quadraticCurveTo(x + 12, y - 30, x + 25, y);
+        mg.closePath();
+        mg.fill();
       }
       
       // Snow-capped peaks behind Ember Gate
