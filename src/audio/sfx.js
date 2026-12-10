@@ -29,12 +29,9 @@ const getCtx = () => {
 };
 const getSynth = () => { getCtx(); return synth; };
 
-// stub: createBiquadFilter() forces filterType='lowpass'; keep our real type visible.
 function makeFilter(c, type, freq, Q) {
   const f = c.createBiquadFilter();
-  let ft = 'lowpass';
-  Object.defineProperty(f, 'filterType', { get: () => ft, set: (v) => { ft = v; f.type = v; } });
-  f.filterType = type;
+  f.type = type;
   f.frequency.value = freq;
   f.Q.value = Q || 1;
   return f;
