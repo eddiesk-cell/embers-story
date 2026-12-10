@@ -92,6 +92,13 @@ export async function create(ctx) {
 
     frame(g, width / 2 - 140, 330, 140, 80, '', 'panel');
 
+    const keys = 'Arrows: choose  Enter: confirm  Esc: back';
+    drawText(g, keys, (width - measure(keys).w * 2) / 2, 440, {
+      colour: PALETTE['stone-light'],
+      scale: 2,
+      shadow: true,
+    });
+
     const avail = availableItems();
     for (let i = 0; i < ITEMS.length; i++) {
       const y = 360 + i * 36;
