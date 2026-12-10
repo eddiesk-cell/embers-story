@@ -42,6 +42,7 @@ export function unitView(unit, scene, heights) {
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
+  mesh.userData.unitId = unit.id;
   const tileTop = (x, y) => (heights && heights[y] && heights[y][x] != null ? heights[y][x] : 0);
   let tile = { x: unit.x | 0, y: unit.y | 0 };
   mesh.position.set(tile.x + 0.5, tileTop(tile.x, tile.y) + H / 2, tile.y + 0.5);

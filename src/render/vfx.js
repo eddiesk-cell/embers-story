@@ -41,15 +41,15 @@ function tilePos(unitId, units, heights) {
 
 function makeNumber(amount, crit) {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 96;
+  c.width = 128; c.height = 48;
   const g = c.getContext('2d');
-  g.font = `bold ${crit ? 72 : 56}px monospace`;
+  g.font = `bold ${crit ? 36 : 28}px monospace`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 10; g.strokeStyle = PALETTE.ink;
+  g.lineWidth = 5; g.strokeStyle = PALETTE.ink;
   const txt = crit ? `${amount}!` : String(amount);
-  g.strokeText(txt, 128, 48);
+  g.strokeText(txt, 64, 24);
   g.fillStyle = crit ? PALETTE['ui-amber'] : PALETTE['ui-red'];
-  g.fillText(txt, 128, 48);
+  g.fillText(txt, 64, 24);
   const tex = new THREE.CanvasTexture(c);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   return tex;

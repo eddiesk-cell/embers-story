@@ -185,13 +185,14 @@ export function create(ctx) {
     const rng = a.kind === 'attack'
       ? { min: b.active.rngMin ?? 1, max: b.active.rngMax ?? 1 }
       : { min: a.ability?.rngMin ?? 0, max: a.ability?.rngMax ?? 99 };
-    menuState.targets = a.kind === 'attack' ? foes
+    const candidates = a.kind === 'attack'
+      ? foes
       : [...(a.kind === 'ability' && a.ability?.target === 'ally' ? allies : foes),
-         ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)]
-      .filter((u) => {
-        const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
-        return d >= rng.min && d <= rng.max;
-      });
+         ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)];
+    menuState.targets = candidates.filter((u) => {
+      const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
+      return d >= rng.min && d <= rng.max;
+    });
     if (!menuState.targets.length) { refuseMsg = 'No target in range'; refuseT = 1; }
     showHighlights();
   }
