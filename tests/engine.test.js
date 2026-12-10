@@ -116,6 +116,22 @@ test('charge ability: target hp unchanged after command, changes after battleUpd
   assert.notEqual(enemy.hp, before, 'enemy hp changed once the charge resolved');
 });
 
+test('player unit can attack again on its next turn', () => {
+  const b = startBattle('b2', party(), { seed: 1 });
+  b.phase = 'playing';
+  for (let i = 0; i < 500 && !b.waiting; i++) battleUpdate(b, 0.1);
+  const u = b.active;
+  const enemy = b.units.find(x => x.team === 'enemy' && x.hp > 0);
+  u.speed = 30; // outrank everyone so the next ready unit is u again
+  enemy.x = u.x + 1; enemy.y = u.y;
+  assert.equal(command(b, { kind: 'attack', target: enemy }).ok, true, 'first turn attack accepted');
+  for (let i = 0; i < 2000 && !(b.waiting && b.active === u); i++) battleUpdate(b, 0.1);
+  assert.equal(b.active, u, 'same unit is active again');
+  assert.equal(u.turn.acted, false, 'acted flag cleared on new turn');
+  assert.equal(u.turn.moved, false, 'moved flag cleared on new turn');
+  assert.equal(command(b, { kind: 'attack', target: enemy }).ok, true, 'second turn attack accepted');
+});
+
 test('unit:damaged event fires with unitId, amount, killed fields', () => {
   clear();
   const got = [];

@@ -64,7 +64,7 @@ export function battleUpdate(b, dt) {
     emit('turn:unit', { unitId: u.id });
 
     if (u.team === 'player') {
-      u.turn = u.turn || { moved: false, acted: false };
+      u.turn = { moved: false, acted: false };
       b.waiting = true;
       return;
     }
