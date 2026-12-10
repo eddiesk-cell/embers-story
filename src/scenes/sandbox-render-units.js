@@ -17,8 +17,6 @@ export async function create(ctx) {
   const battle = battleCamera(scene);
   const mid = { x: map.w / 2, y: 0, z: map.h / 2 };
   battle.frame(mid);
-  cam.position.set(mid.x + 6, 14, mid.z + 14);
-  cam.lookAt(mid.x, mid.y, mid.z);
 
   const units = [
     { id: 'seryn', job: 'Ashblade', team: 'player', x: 1, y: 6, facing: 'E' },
@@ -39,6 +37,10 @@ export async function create(ctx) {
     terrain.update(dt);
     rig.update(dt);
     views.forEach((v) => v.sync(t > 1.5 ? b : null, dt));
+    battle.update(dt);
+    const p = battle.camera.position;
+    cam.position.set(p.x, p.y, p.z);
+    cam.lookAt(mid.x, mid.y, mid.z);
   }
 
   return {
