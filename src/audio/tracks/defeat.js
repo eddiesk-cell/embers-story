@@ -42,16 +42,6 @@ const horn = [
   'A4 w',
 ];
 
-// Choir "ah" sustains the final chord (bar 6); silent before.
-const choir = [
-  'r w',
-  'r w',
-  'r w',
-  'r w',
-  'r w',
-  'A4 w',
-];
-
 export const DEFEAT = {
   bpm: 54,
   key: 'A minor',
@@ -61,7 +51,7 @@ export const DEFEAT = {
   parts: [
     { instrument: 'warm-strings', bars: chords },
     { instrument: 'low-drone', bars: bass },
-    { instrument: 'choir', bars: choir },
+    { instrument: 'choir-ah', bars: melody },
     { instrument: 'soft-horn', bars: horn },
   ],
 };
