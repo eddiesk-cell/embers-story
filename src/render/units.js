@@ -1,72 +1,89 @@
-// m-render-units — unit sprites as billboards on tiles: facing + move animation (ART §3/§4).
-// Exports: unitView(unit, scene) -> {sync(b), dispose()}. Imports three, art/sprites/index.js, battle/grid.js.
+// m-render-units — unit 3D figures on tiles: facing + move animation (ART §3/§4).
+// Exports: unitView(unit, scene, heights) -> {sync(b), lunge, hit, dispose()}. Imports three, figures/index.js, battle/grid.js.
 import * as THREE from 'three';
-import { unitSprite, swapPalette } from '../art/sprites/index.js';
+import { buildFigure } from './figures/index.js';
 import { facingBonus } from '../battle/grid.js';
 
-// ART §4: sprite quad 1.0x1.5 world units; idle 4 frames x 160ms, walk 6 frames x 110ms.
-// facing char -> sprite dir + canvas x-flip (only front/back sheets exist; left/right mirror at draw time).
-const W = 1.0, H = 1.5;
-const IDLE = { frames: 4, ms: 160 };
+// ART §4: step lasts 6 x 110ms, idle breathes on the same clock the figure rig expects.
 const WALK = { frames: 6, ms: 110 };
-const FACE = { N: ['back', false], S: ['front', false], E: ['back', true], W: ['front', true] };
+const IDLE = { ms: 160 };
+const SCALE = 1.9;
+const RING = { player: 0x5c82d0, enemy: 0xd06a5c };
+
+// soft round blob under the feet; one shared texture for every unit
+let _shadowTex;
+function shadowTex() {
+  if (_shadowTex) return _shadowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(0,0,0,0.55)');
+  r.addColorStop(0.55, 'rgba(0,0,0,0.30)');
+  r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  _shadowTex = new THREE.CanvasTexture(c);
+  return _shadowTex;
+}
 
 export function unitView(unit, scene, heights) {
   const job = String(unit.job ?? 'ashblade').toLowerCase();
-  let sheet = unitSprite(job);
-  if (unit.team === 'enemy' || unit.side === 'enemy') sheet = swapPalette(sheet, 'enemy');
-  const texCache = new Map();
-
-  function texture(dir, frame, flip) {
-    const key = dir + ':' + frame + ':' + flip;
-    if (texCache.has(key)) return texCache.get(key);
-    const src = sheet.frames[dir][frame % sheet.frames[dir].length];
-    const c = document.createElement('canvas');
-    c.width = W * 32; c.height = H * 48;
-    const g = c.getContext('2d');
-    if (flip) { g.translate(c.width, 0); g.scale(-1, 1); }
-    g.imageSmoothingEnabled = false;
-    g.drawImage(src, 0, 0, c.width, c.height);
-    const t = new THREE.CanvasTexture(c);
-    t.magFilter = t.minFilter = THREE.NearestFilter;
-    texCache.set(key, t);
-    return t;
+  const team = unit.team === 'enemy' || unit.side === 'enemy' ? 'enemy' : 'player';
+  let fig;
+  try {
+    fig = buildFigure(job, { team });
+  } catch {
+    fig = buildFigure('ashblade', { team }); // shortcut: unknown job id still gets a body
   }
+  const group = fig.group;
+  group.scale.setScalar(SCALE);
+  group.userData.unitId = unit.id;
 
-  const geo = new THREE.PlaneGeometry(W, H);
-  const mat = new THREE.MeshStandardMaterial({
-    map: texture('front', 0, false), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide,
-  });
-  mat.customDepthMaterial = new THREE.MeshDepthMaterial({
-    depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
-  mesh.userData.unitId = unit.id;
   const tileTop = (x, y) => (heights && heights[y] && heights[y][x] != null ? heights[y][x] : 0);
   let tile = { x: unit.x | 0, y: unit.y | 0 };
-  mesh.position.set(tile.x + 0.5, tileTop(tile.x, tile.y) + H / 2, tile.y + 0.5);
-  scene.add(mesh);
+  const top = tileTop(tile.x, tile.y);
+
+  // team-coloured ring + soft round shadow, both follow the figure
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.34, 0.46, 24),
+    new THREE.MeshBasicMaterial({ color: RING[team], transparent: true, opacity: 0.85, depthWrite: false }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 1.1),
+    new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+
+  group.position.set(tile.x + 0.5, top, tile.y + 0.5);
+  ring.position.y = 0.02;
+  shadow.position.y = 0.01;
+  scene.add(group);
+  group.add(ring, shadow);
+  group.traverse((o) => { if (o.isMesh) o.castShadow = o.castShadow || o.parent?.parent === group; });
 
   let facing = unit.facing ?? 'S';
+  fig.setFacing(facing);
   let animT = 0;
   let moving = false;
   let lunging = false, lungeT = 0, lungeDir = { x: 0, z: 0 };
-  let flashing = false, flashT = 0, shaking = false, shakeT = 0;
-  const from = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
-  let to = { x: mesh.position.x, z: mesh.position.z, y: mesh.position.y };
+  let flashing = false, flashT = 0, shakeT = -1;
+  const from = { x: group.position.x, y: group.position.y, z: group.position.z };
+  const to = { x: group.position.x, y: group.position.y, z: group.position.z };
 
   function lunge(dx, dz) {
     lungeDir = { x: dx, z: dz };
     lunging = true;
     lungeT = 0;
+    fig.play('attack');
   }
 
   function hit() {
     flashing = true;
     flashT = 0;
-    shaking = true;
     shakeT = 0;
+    fig.play('hit');
   }
 
   // sync(b, dt): live battle units keep tile in u.x/u.y (battle/units.js); walk tile -> tile.
@@ -81,60 +98,50 @@ export function unitView(unit, scene, heights) {
     if (nx !== tile.x || ny !== tile.y) {
       const dx = nx - tile.x, dy = ny - tile.y;
       facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+      fig.setFacing(facing);
       tile = { x: nx, y: ny };
-      from.x = mesh.position.x; from.y = mesh.position.y; from.z = mesh.position.z;
-      to.x = nx + 0.5; to.y = tileTop(nx, ny) + H / 2; to.z = ny + 0.5;
+      from.x = group.position.x; from.y = group.position.y; from.z = group.position.z;
+      to.x = nx + 0.5; to.y = tileTop(nx, ny); to.z = ny + 0.5;
       moving = true;
       animT = 0;
+      fig.play('walk');
     }
     if (moving) {
       animT += dt;
       const stepS = (WALK.frames * WALK.ms) / 1000;
       const f = Math.min(animT / stepS, 1);
-      mesh.position.x = from.x + (to.x - from.x) * f;
-      mesh.position.z = from.z + (to.z - from.z) * f;
-      mesh.position.y = from.y + (to.y - from.y) * f + Math.sin(f * Math.PI) * 0.1;
-      const wf = Math.floor((animT / WALK.ms) * WALK.frames) % WALK.frames;
-      mat.map = texture(FACE[facing][0], wf, FACE[facing][1]);
-      mat.needsUpdate = true;
+      group.position.x = from.x + (to.x - from.x) * f;
+      group.position.z = from.z + (to.z - from.z) * f;
+      group.position.y = from.y + (to.y - from.y) * f + Math.sin(f * Math.PI) * 0.1;
       if (f >= 1) { moving = false; animT = 0; }
     } else if (lunging) {
       lungeT += dt;
-      const lungeS = 0.3;
-      const lf = Math.min(lungeT / lungeS, 1);
+      const lf = Math.min(lungeT / 0.3, 1);
       const ease = Math.sin(lf * Math.PI) * 0.3;
-      mesh.position.x = to.x + lungeDir.x * ease;
-      mesh.position.z = to.z + lungeDir.z * ease;
-      const f = Math.floor((lungeT / IDLE.ms) * IDLE.frames) % IDLE.frames;
-      mat.map = texture(FACE[facing][0], f, FACE[facing][1]);
-      mat.needsUpdate = true;
+      group.position.x = to.x + lungeDir.x * ease;
+      group.position.z = to.z + lungeDir.z * ease;
       if (lf >= 1) { lunging = false; lungeT = 0; }
-    } else {
-      animT += dt;
-      const f = Math.floor((animT / IDLE.ms) * IDLE.frames) % IDLE.frames;
-      mat.map = texture(FACE[facing][0], f, FACE[facing][1]);
-      mat.needsUpdate = true;
     }
+    if (u.hp <= 0) {
+      if (!moving && !lunging) fig.play('ko');
+    }
+    fig.update(dt);
 
     if (flashing) {
       flashT += dt;
       if (flashT < 0.1) {
-        mat.color.setHex(0xffffff);
-        if (flashT >= 0.1) { flashing = false; mat.color.setHex(0xffffff); }
+        if (flashT >= dt * 0.5) fig.flash(); // white, every frame of the flash
+      } else if (flashT < 0.1 + dt) {
+        flashing = false;
+        fig.play('idle'); // restores materials by rebuilding colour state
       }
     }
 
-    if (shaking) {
+    if (shakeT >= 0) {
       shakeT += dt;
-      const shakeS = 0.15;
-      const sf = Math.min(shakeT / shakeS, 1);
-      if (sf < 1) {
-        const intensity = (1 - sf) * 0.05;
-        mesh.position.x += Math.sin(shakeT * 30) * intensity;
-      } else {
-        shaking = false;
-        shakeT = 0;
-      }
+      const intensity = Math.max(0, 1 - shakeT / 0.15) * 0.05;
+      group.position.x = to.x + Math.sin(shakeT * 30) * intensity;
+      if (shakeT >= 0.15) { shakeT = -1; }
     }
   }
 
@@ -142,16 +149,16 @@ export function unitView(unit, scene, heights) {
     sync,
     lunge,
     hit,
-    mesh,
+    group,
     facing() { return facing; },
     facingBonusVs(def) { return facingBonus({ facing }, def); },
     dispose() {
-      scene.remove(mesh);
-      geo.dispose();
-      mat.customDepthMaterial.dispose();
-      mat.dispose();
-      texCache.forEach((t) => t.dispose());
-      texCache.clear();
+      scene.remove(group);
+      ring.geometry.dispose();
+      ring.material.dispose();
+      shadow.geometry.dispose();
+      shadow.material.dispose();
+      fig.dispose();
     },
   };
 }
