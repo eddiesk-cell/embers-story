@@ -168,12 +168,11 @@ export function create(ctx) {
       return;
     }
     if (a.kind === 'wait') {
-      const before = b.active.facing;
       const r = command(b, { kind: 'wait', facing: a.facing });
       if (r.ok) {
         menuState = null;
         clearHighlights();
-        if (tutorialInstance && before !== b.active.facing) tutorialInstance.check('T8');
+        if (tutorialInstance) tutorialInstance.check('T8');
       }
       return;
     }
