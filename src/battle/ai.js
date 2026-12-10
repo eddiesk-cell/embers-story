@@ -22,8 +22,9 @@ function gridFor(state) {
 }
 
 // Dijkstra env for grid.js: units need pos/team; hostiles block the path (GDD §2).
+// Fallen units (0 HP) stay in the env so they block tiles, exactly as engine canMove sees them.
 function envFor(state, enemy, grid) {
-  const units = state.units.filter((u) => u !== enemy && alive(u))
+  const units = state.units.filter((u) => u !== enemy)
     .map((u) => ({ ...u, pos: { x: u.x, y: u.y }, team: u.side === enemy.side ? 'ally' : 'enemy' }));
   return { units, grid, w: grid.w, h: grid.h, tiles: grid.tiles };
 }
