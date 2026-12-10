@@ -6,23 +6,23 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { grade, PALETTE } from '../art/palette.js';
 
-// ART §7 per-map overrides: fog density, bloom strength, vignette edge alpha, gradeStrength, extras.
+// ART §7 per-map overrides: fog density, bloom strength, vignette edge alpha, gradeStrength, exposure multiplier, extras.
 // p5-light: gradeStrength lowered across the board so the warm grade tints stop
-// desaturating; b1 keeps the dawn tint strongest for art direction.
+// desaturating; per-map exposure multipliers so lava maps don't burn out and dusk maps don't go black.
 const MAPS = {
-  b1: { fog: 0.012, bloom: 0.5, vignette: 0.3, gradeStrength: 0.35, haze: 0.05 },
-  b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.25 },
-  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45 },
-  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255 },
-  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1 },
-  town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.25 },
-  world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.35, sepia: 1 },
-  title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.35 },
+  b1: { fog: 0.012, bloom: 0.5, vignette: 0.3, gradeStrength: 0.35, haze: 0.05, exposure: 1.0 },
+  b2: { fog: 0.008, bloom: 0.45, vignette: 0.25, gradeStrength: 0.25, exposure: 1.0 },
+  b3: { fog: 0.015, bloom: 0.6, vignette: 0.35, gradeStrength: 0.45, exposure: 1.2 },
+  b4: { fog: 0.022, bloom: 0.7, vignette: 0.45, gradeStrength: 0.55, grain: 3 / 255, exposure: 1.1 },
+  b5: { fog: 0.018, bloom: 0.8, vignette: 0.4, gradeStrength: 0.55, shimmer: 1, exposure: 0.85 },
+  town: { fog: 0.006, bloom: 0.4, vignette: 0.2, gradeStrength: 0.25, exposure: 1.0 },
+  world: { fog: 0, bloom: 0.3, vignette: 0.3, gradeStrength: 0.35, sepia: 1, exposure: 1.0 },
+  title: { fog: 0.01, bloom: 0.5, vignette: 0.5, gradeStrength: 0.35, exposure: 1.0 },
 };
-const NEUTRAL = { fog: 0, bloom: 0.55, vignette: 0.35, gradeStrength: 0.5 };
+const NEUTRAL = { fog: 0, bloom: 0.55, vignette: 0.35, gradeStrength: 0.5, exposure: 1.0 };
 
 // ART §7 defaults: bloom threshold 0.72 strength 0.55 radius 0.4; vignette edge 0.35 radius 0.75.
-// Tilt-shift: band 12% of screen height, blur ramps to max 6px at 30% past band edges.
+// Tilt-shift: band 15% of screen height, blur ramps to max 3px at 30% past band edges.
 // Grade: c = mix(c, c*tint, strength)*exposure then S-curve contrast +8%.
 const FinalShader = {
   uniforms: {
@@ -86,15 +86,15 @@ const ShimmerShader = {
   `,
 };
 
-// 2-pass box blur, masked to tilt-shift band (ART §7: band 12% of height, max 6px at 30% past edges).
+// 2-pass box blur, masked to tilt-shift band (ART §7: band 15% of height, max 3px at 30% past edges).
 const BlurShader = {
   uniforms: {
     tDiffuse: { value: null },
     uDir: { value: new THREE.Vector2(1, 0) },
     uRes: { value: new THREE.Vector2(1, 1) },
     uFocusY: { value: 0.5 },
-    uBand: { value: 0.06 },
-    uMaxPx: { value: 6 },
+    uBand: { value: 0.15 },
+    uMaxPx: { value: 3 },
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -154,7 +154,7 @@ export function createPostfx(renderer, scene, camera) {
     const g = grade(mapId);
     bloom.strength = cfg.bloom;
     final.uniforms.uGradeStrength.value = cfg.gradeStrength;
-    final.uniforms.uExposure.value = g.exposure * 3.95;
+    final.uniforms.uExposure.value = g.exposure * (cfg.exposure || 1.0);
     final.uniforms.uVignette.value = cfg.vignette;
     final.uniforms.uGrain.value = cfg.grain || 0;
     final.uniforms.uTint.value.set(g.tint);
