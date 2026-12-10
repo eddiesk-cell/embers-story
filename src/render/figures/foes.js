@@ -128,7 +128,7 @@ export function buildCinderKnight({ team } = {}) {
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.steel, beltHex: P.steelD,
     helmHex: 0x3a2a2a, weapon,
-  }, { armored: true, hooded: true, tall: true, wideTorso: true });
+  }, { armored: true, hooded: true, tall: true, wideTorso: true, thinLimbs: true });
 }
 
 export function buildSisterIlyra({ team } = {}) {
