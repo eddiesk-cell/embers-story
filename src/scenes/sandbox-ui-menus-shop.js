@@ -23,22 +23,21 @@ export async function create(ctx) {
   // Switch to Sell tab and confirm the owned Salve (sells for 30).
   menu.key('right');
   menu.key('confirm');
+  // Switch back to Buy to show the Buy list's top row and purse.
+  menu.key('left');
 
   window.__ember.marks = state.marks;
   window.__ember.salve = state.inventory.items['salve'] || 0;
 
-  const dispW = menu.mesh.geometry.parameters.width;
-  const dispH = menu.mesh.geometry.parameters.height;
-
-  const aspect = window.innerWidth / window.innerHeight;
-  const viewSize = Math.max(dispH * 2, 8);
+  // Pixel-exact camera: one canvas pixel is exactly one screen pixel.
   const cam = new THREE.OrthographicCamera(
-    -viewSize * aspect, viewSize * aspect,
-    viewSize, -viewSize,
+    -window.innerWidth / 2, window.innerWidth / 2,
+    window.innerHeight / 2, -window.innerHeight / 2,
     0.1, 100
   );
   cam.position.set(0, 0, 10);
   cam.lookAt(0, 0, 0);
+  menu.mesh.scale.setScalar(1 / DISPLAY);
 
   window.__ember.ready = true;
 

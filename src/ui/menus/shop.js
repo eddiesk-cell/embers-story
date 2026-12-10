@@ -60,7 +60,7 @@ export function renderShopMenu(state, tab, cursorIdx) {
   // Tabs row.
   const tabY = (TITLE_H + 1) * S;
   TABS.forEach((t, i) => {
-    const col = i === tab ? PALETTE['gold-light'] : PALETTE['stone-light'];
+    const col = t === tab ? PALETTE.gold : PALETTE['stone-light'];
     drawText(g, t, (PAD + i * 30) * S, tabY, { colour: col, scale: 1, shadow: false });
   });
 
@@ -91,7 +91,7 @@ export function renderShopMenu(state, tab, cursorIdx) {
 
 export function open(ctx) {
   const state = getState();
-  let tab = 0;
+  let tab = 'Buy';
   let cursorIdx = 0;
 
   const { canvas, w, h } = renderShopMenu(state, tab, cursorIdx);
@@ -121,7 +121,7 @@ export function open(ctx) {
     } else if (name === 'down') {
       cursorIdx = Math.min(list.length - 1, cursorIdx + 1);
     } else if (name === 'left' || name === 'right') {
-      tab = name === 'left' ? 0 : 1;
+      tab = name === 'left' ? 'Buy' : 'Sell';
       cursorIdx = 0;
     } else if (name === 'confirm') {
       const item = rows(state, tab)[cursorIdx]?.item || null;
