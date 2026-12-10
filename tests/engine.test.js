@@ -44,15 +44,22 @@ test('out-of-range command returns ok false and enemy hp unchanged', () => {
 });
 
 const policy = (b) => {
-  const u = b.units.find(x => x.team === 'player' && x.hp > 0);
+  const u = b.active;
   const enemies = b.units.filter(x => x.team === 'enemy' && x.hp > 0);
   if (!enemies.length) return { kind: 'wait', facing: 'S' };
-  const nearest = enemies.reduce((a, e) => Math.abs(a.x - u.x) + Math.abs(a.y - u.y) <= Math.abs(e.x - u.x) + Math.abs(e.y - u.y) ? a : e);
-  const dist = Math.abs(nearest.x - u.x) + Math.abs(nearest.y - u.y);
-  if (dist <= 1 && dist >= 1) return { kind: 'attack', target: nearest };
-  const dx = Math.sign(nearest.x - u.x), dy = Math.sign(nearest.y - u.y);
-  if (dx !== 0 || dy !== 0) return { kind: 'move', to: { x: u.x + dx, y: u.y + dy } };
+  const d = (e) => Math.abs(e.x - u.x) + Math.abs(e.y - u.y);
+  const nearest = enemies.reduce((a, e) => (d(e) < d(a) ? e : a));
+  if (d(nearest) === 1) return { kind: 'attack', target: nearest };
+  if (!u.turn?.moved) {
+    const dx = Math.sign(nearest.x - u.x), dy = Math.sign(nearest.y - u.y);
+    return { kind: 'move', to: dx ? { x: u.x + dx, y: u.y } : { x: u.x, y: u.y + dy } };
+  }
   return { kind: 'wait', facing: 'S' };
+};
+// One step of a battle: tick, or give the active unit a command; a refused command ends its turn.
+const step = (b, act) => {
+  if (!b.waiting) return battleUpdate(b, 0.1);
+  if (!command(b, act(b)).ok) command(b, { kind: 'wait', facing: 'S' });
 };
 
 test('victory on b2 when all enemies defeated', () => {
@@ -60,7 +67,7 @@ test('victory on b2 when all enemies defeated', () => {
   b.phase = 'playing';
   for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
   for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
-    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+    step(b, policy);
   }
   assert.equal(b.phase, 'victory', 'battle reaches victory phase');
 });
@@ -70,7 +77,7 @@ test('defeat on b2 when all players defeated', () => {
   b.phase = 'playing';
   for (const u of b.units) if (u.team === 'player') u.hp = 1;
   for (let i = 0; i < 3000 && b.phase !== 'defeat'; i++) {
-    if (b.waiting) command(b, { kind: 'wait', facing: 'S' }); else battleUpdate(b, 0.1);
+    step(b, () => ({ kind: 'wait', facing: 'S' }));
   }
   assert.equal(b.phase, 'defeat', 'battle reaches defeat phase');
 });
@@ -80,8 +87,8 @@ test('determinism: same seed produces identical serialized state after 200 steps
   const b = startBattle('b2', party(), { seed: 42 });
   a.phase = 'playing'; b.phase = 'playing';
   for (let i = 0; i < 200; i++) {
-    if (a.waiting) command(a, policy(a)); else battleUpdate(a, 0.1);
-    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+    step(a, policy);
+    step(b, policy);
   }
   assert.equal(JSON.stringify(serialize(a)), JSON.stringify(serialize(b)), 'serialize matches');
 });
@@ -111,7 +118,7 @@ test('unit:damaged event fires with unitId, amount, killed fields', () => {
   b.phase = 'playing';
   for (const u of b.units) if (u.team === 'enemy') u.hp = 1;
   for (let i = 0; i < 3000 && b.phase !== 'victory'; i++) {
-    if (b.waiting) command(b, policy(b)); else battleUpdate(b, 0.1);
+    step(b, policy);
   }
   assert.ok(got.length > 0, 'at least one unit:damaged event fired');
   assert.ok(typeof got[0].unitId !== 'undefined', 'got[0].unitId exists');
