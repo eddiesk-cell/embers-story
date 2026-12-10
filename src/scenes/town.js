@@ -13,6 +13,7 @@ import { save } from '../core/save.js';
 import { emit } from '../core/events.js';
 import { playTrack } from '../audio/tracks/index.js';
 import { bindInput } from '../ui/input.js';
+import { bindMenuMouse } from '../ui/mouse.js';
 import { makeRng } from '../core/rng.js';
 import { POOLS, recruit } from '../data/recruits.js';
 import { JOBS } from '../data/jobs.js';
@@ -124,6 +125,34 @@ export async function create(ctx) {
 
   drawHub();
 
+  const confirmHub = async () => {
+    if (busy) return;
+    busy = true;
+    canvas.style.display = 'none';
+
+    if (selected === 0) {
+      const m = openMenu('party', { scene: uiScene, input });
+      await m.done;
+    } else if (selected === 1) {
+      const m = openMenu('shop', { scene: uiScene, input });
+      await m.done;
+    } else if (selected === 2) {
+      // Tavern
+      inTavern = true;
+      canvas.style.display = '';
+      drawTavern();
+    } else {
+      // Leave
+      goto('worldmap');
+    }
+
+    if (selected !== 2 && selected !== 3) {
+      canvas.style.display = '';
+      drawHub();
+      busy = false;
+    }
+  };
+
   const keyHandler = async (e) => {
     if (inTavern) return tavernHandler(e);
     if (busy) return;
@@ -138,35 +167,54 @@ export async function create(ctx) {
       drawHub();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      busy = true;
-      canvas.style.display = 'none';
-
-      if (selected === 0) {
-        const m = openMenu('party', { scene: uiScene, input });
-        await m.done;
-      } else if (selected === 1) {
-        const m = openMenu('shop', { scene: uiScene, input });
-        await m.done;
-      } else if (selected === 2) {
-        // Tavern
-        inTavern = true;
-        canvas.style.display = '';
-        drawTavern();
-      } else {
-        // Leave
-        goto('worldmap');
-      }
-
-      if (selected !== 2 && selected !== 3) {
-        canvas.style.display = '';
-        drawHub();
-        busy = false;
-      }
+      confirmHub();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       goto('worldmap');
     }
   };
+
+  // Mouse: hover selects, left click confirms, right click is Esc.
+  const offMouse = bindMenuMouse(canvas, {
+    itemsAt: (px, py) => {
+      const items = [];
+      if (inTavern) {
+        const height = window.innerHeight;
+        for (let i = 0; i < tavernOffers.length; i++) {
+          const y = height - 200 + i * 50;
+          const offer = tavernOffers[i];
+          const { w } = measure(`${offer.name}  ${offer.job}  ${offer.cost}`);
+          if (px >= 70 && px <= 70 + w && py >= y - 4 && py <= y - 4 + 36) items.push({ t: 2 + i, x: 70, y: y - 4, w: w + 20, h: 36 });
+        }
+        return items;
+      }
+      const height = window.innerHeight;
+      for (let i = 0; i < ITEMS.length; i++) {
+        const y = height - 200 + i * 36;
+        const { w } = measure(ITEMS[i]);
+        if (px >= 58 && px <= 58 + w + 22 && py >= y - 4 && py <= y - 4 + 36) items.push({ t: i, x: 58, y: y - 4, w: w + 22, h: 36 });
+      }
+      return items;
+    },
+    onPick: (t, click) => {
+      if (inTavern) {
+        if (click) { selected = t; tavernEnter(); }
+        else if (selected !== t) { selected = t; drawTavern(); }
+        return;
+      }
+      if (click) { selected = t; confirmHub(); }
+      else if (selected !== t) { selected = t; drawHub(); }
+    },
+    onCancel: () => {
+      if (inTavern) {
+        inTavern = false;
+        selected = 2;
+        canvas.style.display = '';
+        drawHub();
+        busy = false;
+      } else goto('worldmap');
+    },
+  });
 
   let tavernOffers = [];
 
@@ -226,6 +274,38 @@ export async function create(ctx) {
     });
   }
 
+  const tavernEnter = () => {
+    const offer = tavernOffers[selected - 2];
+    if (!offer) return;
+
+    const bought = state.flags[`tavern${offer.battle}_${offer.index}`];
+    if (!bought && state.marks >= offer.cost) {
+      state.marks -= offer.cost;
+      state.flags[`tavern${offer.battle}_${offer.index}`] = true;
+
+      const proto = state.party[0];
+      const learned = starterAbilities(offer.job);
+      state.party.push({
+        ...proto,
+        id: offer.name.toLowerCase().replace(/\s+/g, '-'),
+        name: offer.name,
+        job: offer.job,
+        level: offer.battle + 1,
+        hp: proto.hp,
+        mp: proto.mp,
+        jp: { ashblade: 0, longshot: 0, hearthkeeper: 0, emberwright: 0, silkcut: 0 },
+        abilities: { learned, equipped: { actives: [], reaction: null, support: null } },
+        equipment: { weapon: null, armor: null, helm: null, accessory: null },
+        lost: false,
+        recruit: true,
+      });
+
+      emit('money:change', { delta: -offer.cost, total: state.marks });
+      save(state);
+      drawTavern();
+    }
+  };
+
   const tavernHandler = async (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -244,35 +324,7 @@ export async function create(ctx) {
       drawTavern();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const offer = tavernOffers[selected - 2];
-      if (!offer) return;
-
-      const bought = state.flags[`tavern${offer.battle}_${offer.index}`];
-      if (!bought && state.marks >= offer.cost) {
-        state.marks -= offer.cost;
-        state.flags[`tavern${offer.battle}_${offer.index}`] = true;
-
-        const proto = state.party[0];
-        const learned = starterAbilities(offer.job);
-        state.party.push({
-          ...proto,
-          id: offer.name.toLowerCase().replace(/\s+/g, '-'),
-          name: offer.name,
-          job: offer.job,
-          level: offer.battle + 1,
-          hp: proto.hp,
-          mp: proto.mp,
-          jp: { ashblade: 0, longshot: 0, hearthkeeper: 0, emberwright: 0, silkcut: 0 },
-          abilities: { learned, equipped: { actives: [], reaction: null, support: null } },
-          equipment: { weapon: null, armor: null, helm: null, accessory: null },
-          lost: false,
-          recruit: true,
-        });
-
-        emit('money:change', { delta: -offer.cost, total: state.marks });
-        save(state);
-        drawTavern();
-      }
+      tavernEnter();
     }
   };
 
@@ -293,6 +345,7 @@ export async function create(ctx) {
       ctx.renderer.autoClear = true;
     },
     dispose() {
+      offMouse();
       window.removeEventListener('keydown', keyHandler);
       window.removeEventListener('resize', onResize);
       ui.removeChild(canvas);

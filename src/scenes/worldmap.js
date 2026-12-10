@@ -6,6 +6,7 @@ import { PALETTE } from '../art/palette.js';
 import { frame, FRAME_STYLE } from '../ui/frames.js';
 import { portrait } from '../art/portraits.js';
 import { playTrack } from '../audio/tracks/index.js';
+import { bindMenuMouse } from '../ui/mouse.js';
 
 export function create(ctx) {
   const { ui, goto } = ctx;
@@ -39,6 +40,15 @@ export function create(ctx) {
   let t = 0;
   let mapCache = null;
   
+  const travel = () => {
+    const node = NODES[selected];
+    if (node.type === 'town') {
+      goto('town');
+    } else if (node.type === 'battle' && node.n === next) {
+      goto('battle', { battle: node.n });
+    }
+  };
+
   const keyHandler = (e) => {
     if (e.key === 'ArrowLeft') {
       selected = Math.max(0, selected - 1);
@@ -47,16 +57,39 @@ export function create(ctx) {
       selected = Math.min(NODES.length - 1, selected + 1);
       e.preventDefault();
     } else if (e.key === 'Enter') {
-      const node = NODES[selected];
-      if (node.type === 'town') {
-        goto('town');
-      } else if (node.type === 'battle' && node.n === next) {
-        goto('battle', { battle: node.n });
-      }
+      travel();
     }
   };
-  
+
   window.addEventListener('keydown', keyHandler);
+
+  // Mouse: hover selects a node, left click travels, right click does nothing
+  // (no Esc action here) but suppresses the browser context menu.
+  const offMouse = bindMenuMouse(canvas, {
+    itemsAt: (px, py) => {
+      const items = [];
+      for (let i = 0; i < NODES.length; i++) {
+        const node = NODES[i];
+        const x = w * node.x;
+        const y = h * node.y;
+        const r = 16;
+        const { w: lw } = measure(node.label);
+        const lx = x - lw / 2;
+        const ly = y + r + 8;
+        if ((px - x) ** 2 + (py - y) ** 2 <= (r + 4) ** 2) {
+          items.push({ t: i, x: x - r - 4, y: y - r - 4, w: (r + 4) * 2, h: (r + 4) * 2 });
+        } else if (px >= lx - 4 && px <= lx + lw + 4 && py >= ly - 4 && py <= ly + 20) {
+          items.push({ t: i, x: lx - 4, y: ly - 4, w: lw + 8, h: 24 });
+        }
+      }
+      return items;
+    },
+    onPick: (t, click) => {
+      if (click) { selected = t; travel(); }
+      else if (selected !== t) { selected = t; }
+    },
+    onCancel: () => {},
+  });
   
   function drawMap() {
     const w = window.innerWidth;
@@ -503,6 +536,7 @@ export function create(ctx) {
       drawMap();
     },
     dispose() {
+      offMouse();
       ui.removeChild(canvas);
       window.removeEventListener('keydown', keyHandler);
     }

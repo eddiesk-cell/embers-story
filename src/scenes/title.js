@@ -12,6 +12,7 @@ import { hasSave, load } from '../core/save.js';
 import { getState, resetState } from '../core/state.js';
 import { nextScene } from '../core/flow.js';
 import { playTrack } from '../audio/tracks/index.js';
+import { bindMenuMouse } from '../ui/mouse.js';
 
 export async function create(ctx) {
   const { ui, goto } = ctx;
@@ -139,26 +140,49 @@ export async function create(ctx) {
       selected = avail[(idx + 1) % avail.length];
       e.preventDefault();
     } else if (e.key === 'Enter' || e.key === ' ') {
-      const sel = ITEMS[selected];
-      if (selected === 0) {
-        resetState();
-        const n = nextScene(getState());
-        goto(n.name, n.params);
-      } else if (selected === 1 && canContinue()) {
-        Object.assign(getState(), load());
-        const n = nextScene(getState());
-        goto(n.name, n.params);
-      } else if (selected === 2) {
-        canvas.style.display = 'none';
-        openOptions(ctx.ui).then(() => {
-          canvas.style.display = '';
-          draw();
-        });
-      }
+      confirm();
       e.preventDefault();
     } else return;
     draw();
   };
+
+  const confirm = () => {
+    if (selected === 0) {
+      resetState();
+      const n = nextScene(getState());
+      goto(n.name, n.params);
+    } else if (selected === 1 && canContinue()) {
+      Object.assign(getState(), load());
+      const n = nextScene(getState());
+      goto(n.name, n.params);
+    } else if (selected === 2) {
+      canvas.style.display = 'none';
+      openOptions(ctx.ui).then(() => {
+        canvas.style.display = '';
+        draw();
+      });
+    }
+  };
+
+  // Mouse: hover selects, left click confirms, right click is Esc (no back
+  // action at the title, so it only suppresses the context menu).
+  const offMouse = bindMenuMouse(canvas, {
+    itemsAt: (px, py) => {
+      const items = [];
+      for (const i of availableItems()) {
+        const x = window.innerWidth / 2 - 100;
+        const y = 360 + i * 36;
+        const { w } = measure(ITEMS[i]);
+        if (px >= x - 20 && px <= x - 20 + w + 40 && py >= y - 4 && py <= y - 4 + 36) items.push({ t: i, x: x - 20, y: y - 4, w: w + 40, h: 36 });
+      }
+      return items;
+    },
+    onPick: (t, click) => {
+      if (click) { selected = t; draw(); confirm(); }
+      else if (selected !== t) { selected = t; draw(); }
+    },
+    onCancel: () => {},
+  });
 
   window.addEventListener('keydown', keyHandler);
 
@@ -176,6 +200,7 @@ export async function create(ctx) {
       postfx.render(dt);
     },
     dispose() {
+      offMouse();
       window.removeEventListener('keydown', keyHandler);
       window.removeEventListener('resize', onResize);
       ui.removeChild(canvas);

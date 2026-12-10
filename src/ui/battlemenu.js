@@ -7,6 +7,7 @@ import { getState } from '../core/state.js';
 import { byKind } from '../data/items.js';
 import { moveRange } from '../battle/grid.js';
 import { PALETTE } from '../art/palette.js';
+import { bindMenuMouse } from './mouse.js';
 
 const S = 2;
 const ROW_H = 12;
@@ -201,6 +202,24 @@ export function createBattleMenu(layer) {
     else if (name === 'cancel') cancel();
   }
 
+  // Mouse: hover selects, left click confirms, right click is Esc.
+  const offMouse = bindMenuMouse(canvas, {
+    itemsAt: () => {
+      const items = [];
+      const shown = Math.min(list.length, MAX_ROWS);
+      for (let i = scroll; i < scroll + shown; i++) {
+        const y = ROW_Y0 + (i - scroll) * ROW_H;
+        items.push({ t: i, x: 4 * S, y: y * S, w: (160 - 8) * S, h: ROW_H * S });
+      }
+      return items;
+    },
+    onPick: (t, click) => {
+      cursor = t; redraw();
+      if (click) confirm();
+    },
+    onCancel: () => cancel(),
+  });
+
   function drawFacing() {
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
@@ -219,6 +238,6 @@ export function createBattleMenu(layer) {
       return new Promise((r) => { resolve = r; });
     },
     key,
-    dispose() { canvas.remove(); },
+    dispose() { offMouse(); canvas.remove(); },
   };
 }
