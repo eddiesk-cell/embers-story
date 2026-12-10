@@ -9,6 +9,8 @@ import { BATTLE } from './battle.js';
 import { BOSS } from './boss.js';
 import { VICTORY } from './victory.js';
 import { DEFEAT } from './defeat.js';
+import { createSynth } from '../synth.js';
+import { useSynth } from '../sfx.js';
 
 export const TRACKS = new Map([
   ['TITLE', TITLE],
@@ -21,21 +23,29 @@ export const TRACKS = new Map([
   ['DEFEAT', DEFEAT],
 ]);
 
-// shortcut: sequencer built lazily; createSequencer only touches synth.ctx at play/stop time.
-// Upgrade trigger: if a shared synth/mixer arrives, inject it here instead.
-let seq = null;
-let current = null;
-const getSeq = () => seq || (seq = createSequencer({ ctx: { currentTime: 0 }, play() {} }));
+// One real synth, shared with sfx, in the browser; a silent stub under node (no AudioContext).
+let synth = null, seq = null, current = null;
+const getSeq = () => {
+  if (seq) return seq;
+  if (typeof AudioContext === 'undefined') synth = { ctx: { currentTime: 0 }, play() {} };
+  else { synth = createSynth(new AudioContext()); useSynth(synth); }
+  return (seq = createSequencer(synth));
+};
 
 export function playTrack(id) {
   const track = TRACKS.get(id);
-  if (!track) return current;
-  getSeq().play(track);
+  if (!track || id === current) return current;
+  const s = getSeq();
+  synth.ctx.resume?.(); // browsers start audio suspended until a key or click
+  s.stop();
+  s.play(track);
   current = id;
   return id;
 }
 
 export function stopTrack() {
-  try { getSeq().stop(); } catch {}
+  if (seq) seq.stop();
   current = null;
 }
+
+export const musicSynth = () => (getSeq(), synth); // the options screen sets volumes on it
