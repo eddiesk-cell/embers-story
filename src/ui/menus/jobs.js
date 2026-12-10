@@ -14,6 +14,7 @@ const NAME_W = 52;
 const COL_W = 40;
 const ROW_H = 12;
 const PAD = 8;
+const CURSOR_W = 16;
 const TITLE_H = 16;
 const HEADER_H = 10;
 const MEMBER_H = 12;
@@ -38,7 +39,7 @@ function drawCursor(g, x, y) {
 
 function renderMenu(state, memberIdx, cursorIdx) {
   const member = state.party[memberIdx];
-  const W = PAD * 2 + NAME_W + COL_W * COLS.length;
+  const W = CURSOR_W + PAD * 2 + NAME_W + COL_W * COLS.length;
   const H = TITLE_H + MEMBER_H + HEADER_H + PAD + ROW_H * Object.keys(JOBS).length + PAD;
 
   const c = document.createElement('canvas');
@@ -52,9 +53,9 @@ function renderMenu(state, memberIdx, cursorIdx) {
     PAD * S, (TITLE_H + 2) * S, { colour: PALETTE.gold, scale: 1, shadow: false });
 
   const headerY = (TITLE_H + MEMBER_H + HEADER_H - 2) * S;
-  drawText(g, 'Job', PAD * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+  drawText(g, 'Job', (CURSOR_W + PAD) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
   COLS.forEach((k, i) => {
-    drawText(g, k, (PAD + NAME_W + i * COL_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
+    drawText(g, k, (CURSOR_W + PAD + NAME_W + i * COL_W) * S, headerY, { colour: PALETTE['gold-light'], scale: 1, shadow: false });
   });
 
   Object.keys(JOBS).forEach((jobName, idx) => {
@@ -62,11 +63,11 @@ function renderMenu(state, memberIdx, cursorIdx) {
     const rowY = (TITLE_H + MEMBER_H + HEADER_H + PAD + idx * ROW_H) * S;
     const isCurrent = member.job === jobName.toLowerCase();
 
-    if (idx === cursorIdx) drawCursor(g, (PAD - 2) * S, rowY - 2 * S);
+    if (idx === cursorIdx) drawCursor(g, PAD * S, rowY - 2 * S);
 
-    drawText(g, jobName, PAD * S, rowY, { colour: isCurrent ? PALETTE.gold : PALETTE.paper, scale: 1, shadow: false });
+    drawText(g, jobName, (CURSOR_W + PAD) * S, rowY, { colour: isCurrent ? PALETTE.gold : PALETTE.paper, scale: 1, shadow: false });
     COLS.forEach((k, i) => {
-      drawText(g, String(jobStat(job, k)), (PAD + NAME_W + i * COL_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
+      drawText(g, String(jobStat(job, k)), (CURSOR_W + PAD + NAME_W + i * COL_W) * S, rowY, { colour: PALETTE.paper, scale: 1, shadow: false });
     });
   });
 
