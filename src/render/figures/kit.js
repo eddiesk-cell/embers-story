@@ -157,7 +157,7 @@ export function gripWeapon(hand, weapon, kind) {
   if (root) {
     root.add(weapon);
     weapon.position.copy(hand.getWorldPosition(new THREE.Vector3()));
-    weapon.position.x += side * 0.10;
+    weapon.position.x += side * 0.09;
   } else {
     hand.add(weapon);
   }
@@ -196,10 +196,10 @@ export function buildBow(limbHex, stringHex) {
 export function buildStaff(shaftHex, orbHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const shaft = part(cap(0.025, 1.2), shaftHex || P.ink, 0);
-  shaft.position.y = 0.62;
+  const shaft = part(cap(0.025, 2.0), shaftHex || P.ink, 0);
+  shaft.position.y = 1.02;
   const orb = part(cap(0.07, 0.07), orbHex || P.gold, 0);
-  orb.position.y = 1.22;
+  orb.position.y = 2.02;
   g.add(shaft, orb);
   return g;
 }

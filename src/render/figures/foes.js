@@ -5,7 +5,7 @@ import {
   tint, P, box, part, cyl, cap, cone,
 } from './kit.js';
 
-function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon, shield, visorHex }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs, veiled, kettle, twoHanded } = {}) {
+function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, weapon, shield, visorHex, weaponKind }, { shorter, robed, armored, hooded, tall, wideTorso, thinLimbs, veiled, kettle, twoHanded } = {}) {
   const root = new THREE.Group();
   const rig = makeRig();
 
@@ -104,8 +104,9 @@ function buildBase({ team }, { clothHex, tabardHex, bootHex, beltHex, helmHex, w
 
   assembleFigure(rig, {}, root);
   Object.values(rig).forEach((r) => root.add(r));
-  if (twoHanded) gripWeapon(armL.hand, weapon, 'up');
-  else gripWeapon(armR.hand, weapon, 'up');
+  const kind = weaponKind || 'up';
+  if (twoHanded) gripWeapon(armL.hand, weapon, kind);
+  else gripWeapon(armR.hand, weapon, kind);
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
@@ -138,7 +139,7 @@ export function buildCompactWarPriest({ team } = {}) {
   const weapon = buildStaff(P.goldL);
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.gold,
-    helmHex: P.gold, weapon,
+    helmHex: P.gold, weapon, weaponKind: 'down',
   }, { robed: true, shorter: true, wideTorso: true });
 }
 
