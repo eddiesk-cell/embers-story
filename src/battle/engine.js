@@ -70,6 +70,7 @@ export function battleUpdate(b, dt) {
     }
 
     runEnemyTurn(b, u);
+    return;
   }
 }
 
