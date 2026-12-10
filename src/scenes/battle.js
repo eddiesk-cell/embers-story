@@ -298,7 +298,7 @@ export function create(ctx) {
       member.level = u.level ?? member.level;
       member.exp = u.exp ?? member.exp;
       member.hp = u.hp;
-      // JP: battle unit's job key is lowercase; party jp uses same keys
+      // JP: battle unit stores job under lowercase key; party member uses same keys
       if (u.jp && member.jp) {
         for (const jobKey of Object.keys(member.jp)) {
           const gained = u.jp[jobKey] ?? 0;

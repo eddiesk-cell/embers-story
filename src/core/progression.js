@@ -22,15 +22,17 @@ export function gainExp(unit, exp) {
 }
 
 export function gainJp(unit, jp) {
-  unit.jp[unit.job] = (unit.jp[unit.job] ?? 0) + jp;
+  const key = unit.job.toLowerCase();
+  unit.jp[key] = (unit.jp[key] ?? 0) + jp;
 }
 
 export function learn(unit, abilityId) {
   const a = ABILITIES.find((x) => x.id === abilityId || x.name === abilityId);
   if (!a || unit.abilities.learned.includes(a.id)) return false;
-  const pool = unit.jp[unit.job] ?? 0;
+  const key = unit.job.toLowerCase();
+  const pool = unit.jp[key] ?? 0;
   if (pool < a.jp) return false;
-  unit.jp[unit.job] = pool - a.jp;
+  unit.jp[key] = pool - a.jp;
   unit.abilities.learned.push(a.id);
   return true;
 }
