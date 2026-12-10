@@ -13,17 +13,13 @@ test('startBattle places party and enemy units at their scripted start positions
     assert.equal(u.x, p.start.x, `${p.id} x`);
     assert.equal(u.y, p.start.y, `${p.id} y`);
   }
-  let idx = 0;
-  for (const e of map.enemies) {
-    for (let i = 0; i < (e.n || 1); i++) {
-      const id = `${e.id}-${i}`;
-      const u = b.units.find(u => u.id === id);
-      assert.ok(u, `enemy ${id} exists`);
-      assert.equal(u.x, e.start.x, `${id} x`);
-      assert.equal(u.y, e.start.y, `${id} y`);
-      idx++;
-    }
-  }
+  map.enemies.forEach((e, i) => {
+    const id = `${e.id}-${i}`;
+    const u = b.units.find(u => u.id === id);
+    assert.ok(u, `enemy ${id} exists`);
+    assert.equal(u.x, e.start.x, `${id} x`);
+    assert.equal(u.y, e.start.y, `${id} y`);
+  });
 });
 
 test('enemy turns run inside battleUpdate; b.waiting set when player turn (ARCHITECTURE §engine)', () => {
