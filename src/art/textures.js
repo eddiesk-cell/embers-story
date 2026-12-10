@@ -465,14 +465,21 @@ function drawProp(kind) {
     contactShadow(g, 16, 46);
     outline1px(g, 14, 20, 4, 26, PALETTE['wood-dark']);
     for (let i = 0; i < 3; i++) px(g, PALETTE['wood-mid'], 15, 22 + i * 8, 1);
-    // 5 branch polylines in wood-dark: each is a jagged polyline of 4-8 px
-    const branchSeeds = [[16, 22, 5, 0.3], [13, 26, 6, -0.2], [18, 30, 4, 0.4], [15, 34, 7, -0.3], [17, 38, 5, 0.2]];
+    // 5 clearly separate bare branches: spread outward from trunk, 8-12 px long
+    const branchSeeds = [
+      [16, 24, 10, -0.8],  // left-up
+      [14, 28, 11, -1.2],  // left-down
+      [18, 30, 10, 0.8],   // right-up
+      [17, 34, 12, 1.1],   // right-down
+      [15, 38, 9, -0.5],   // lower-left
+    ];
     for (const [sx, sy, len, angle] of branchSeeds) {
       let bx = sx, by = sy;
       for (let i = 0; i < len; i++) {
         px(g, PALETTE['wood-dark'], bx, by, 1);
-        bx += Math.round(Math.cos(angle + i * 0.2));
-        by -= 1;
+        bx += Math.round(Math.cos(angle) * 1.2);
+        by -= Math.round(Math.sin(angle) * 1.2);
+        if (i % 3 === 0) bx += (i % 2 === 0 ? 1 : -1);
       }
     }
   } else if (kind === 'rock') {
