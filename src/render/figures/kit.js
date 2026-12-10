@@ -104,8 +104,8 @@ export function buildTorso(clothHex, beltHex, tabardHex, capeHex) {
     g.add(tabard, trim, emblem);
   }
   if (capeHex) {
-    const cape = part(cap(0.16, 0.28), capeHex, 0);
-    cape.position.set(0, 0.16, -0.13);
+    const cape = part(box(0.3, 0.4, 0.025), capeHex, 0);
+    cape.position.set(0, 0.16, -0.16);
     g.add(cape);
   }
   g.add(body, belt, buckle, shoulderL, shoulderR);

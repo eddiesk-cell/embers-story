@@ -97,7 +97,7 @@ export function buildLongshot({ team } = {}) {
   rig.legL.position.set(-0.1, 0.42, 0);
   rig.legR.position.set(0.1, 0.42, 0);
 
-  rig.torso.add(buildTorso(clothHex, P.gold, null, null));
+  rig.torso.add(buildTorso(clothHex, null, null, null));
   rig.head.add(makeHeadWithFace(P.ink, P.skin));
 
   const hood = part(cap(0.16, 0.1), clothHex);
@@ -175,7 +175,7 @@ export function buildHearthkeeper({ team } = {}) {
   rig.legL.position.set(-0.12, 0.48, 0);
   rig.legR.position.set(0.12, 0.48, 0);
 
-  rig.torso.add(buildTorso(clothHex, P.gold, '#6a6a5a', null));
+  rig.torso.add(buildTorso(clothHex, null, null, null));
   rig.head.add(makeHeadWithFace(P.ink, P.skin));
 
   const hair = part(cap(0.15, 0.1), '#8a6a4a');
@@ -234,7 +234,7 @@ export function buildEmberwright({ team } = {}) {
   rig.legL.position.set(-0.11, 0.44, 0);
   rig.legR.position.set(0.11, 0.44, 0);
 
-  rig.torso.add(buildTorso(clothHex, P.gold, '#5a3a6a', null));
+  rig.torso.add(buildTorso(clothHex, null, null, null));
   rig.head.add(makeHeadWithFace(P.ink, P.skin));
 
   const hat = part(cone(0.2, 0.24), clothHex);
@@ -295,11 +295,11 @@ export function buildSilkcut({ team } = {}) {
   rig.legL.position.set(-0.1, 0.46, 0);
   rig.legR.position.set(0.1, 0.46, 0);
 
-  rig.torso.add(buildTorso(clothHex, P.gold, '#3a2a3a', null));
+  rig.torso.add(buildTorso(clothHex, null, null, null));
   rig.head.add(makeHeadWithFace(P.ink, P.skin));
 
   const mask = part(box(0.18, 0.08, 0.06), '#1a1a1a', 0);
-  mask.position.set(0, 0.07, 0.13);
+  mask.position.set(0, 0.04, 0.13);
   rig.head.add(mask);
 
   const armL = makeArmWithHand(-1, clothHex);
