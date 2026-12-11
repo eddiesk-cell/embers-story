@@ -5,6 +5,7 @@ import { maxHp, maxMp } from '../core/progression.js';
 import { chooseAction } from '../battle/ai.js';
 import { moveRange } from '../battle/grid.js';
 import { buildTerrain } from '../render/terrain.js';
+import { buildScenery } from '../render/scenery.js';
 import { lightRig } from '../render/lights.js';
 import { battleCamera } from '../render/camera.js';
 import { createPostfx } from '../render/postfx.js';
@@ -38,6 +39,7 @@ export function create(ctx) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#101828');
   buildTerrain(b.map, scene);
+  buildScenery(b.map, scene);
   const lights = lightRig(scene, mapId);
 
   // shortcut: battleCamera returns a mock camera for orbit logic; use a real
