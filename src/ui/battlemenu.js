@@ -105,7 +105,8 @@ export function createBattleMenu(layer) {
   }
 
   function drawKeys(g, y) {
-    drawText(g, KEYS, 6 * S, (y + 2) * S, { colour: PALETTE['stone-light'], scale: 1 });
+    // bone keeps the hint quieter than PALETTE.paper entries yet clears 7:1 on ink (#241c2c).
+    drawText(g, KEYS, 6 * S, (y + 2) * S, { colour: PALETTE.bone, scale: 1, shadow: false });
   }
 
   function modeLabel() {
