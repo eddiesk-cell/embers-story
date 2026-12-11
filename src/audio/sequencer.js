@@ -17,33 +17,17 @@ export function noteToFreq(name) {
 export function createSequencer(synth) {
   let timer = null;
   let events = [];
-  const live = [];
 
   function stop() {
     if (timer !== null) { clearInterval(timer); timer = null; }
     events = [];
     synth.releaseAll?.();
-    live.length = 0;
   }
 
   function play(track) {
     stop();
-    if (synth.buses) {
-      const g = synth.buses.music.gain;
-      const now = synth.ctx.currentTime;
-      g.cancelScheduledValues(now);
-      g.setValueAtTime(g.value, now);
-      g.linearRampToValueAtTime(1, now + 0.3);
-    }
+    synth.restoreMusic?.();
     const beatSec = 60 / track.bpm;
-
-    if (synth.buses) {
-      const g = synth.buses.music.gain;
-      const now = synth.ctx.currentTime;
-      g.cancelScheduledValues(now);
-      g.setValueAtTime(g.value, now);
-      g.linearRampToValueAtTime(1, now + 0.3);
-    }
 
     if (track.pattern) {
       const patch = get(track.instrument);
@@ -108,7 +92,7 @@ export function createSequencer(synth) {
 
       while (scheduled < events.length && events[scheduled].offset + startTime <= horizon) {
         const e = events[scheduled];
-        live.push(synth.play(e.patch, e.freq, e.offset + startTime, e.dur));
+        synth.play(e.patch, e.freq, e.offset + startTime, e.dur);
         scheduled++;
       }
 

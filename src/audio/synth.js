@@ -90,8 +90,6 @@ export function createSynth(ctx) {
         const len = Math.floor(RATE);
         src.buffer = ctx.createBuffer(1, len, RATE);
         const d = src.buffer.getChannelData(0);
-        const store = d;
-        src.buffer.getChannelData = (ch) => (ch === 0 ? store : src.buffer.getChannelData(ch));
         const color = patch.noise ? patch.noise.type : 'white';
         if (color === 'pink') {
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -208,6 +206,16 @@ export function createSynth(ctx) {
     revGain.gain.linearRampToValueAtTime(0, t + FADE);
   }
 
+  function restoreMusic() {
+    const t = ctx.currentTime;
+    buses.music.gain.cancelScheduledValues(t);
+    buses.music.gain.setValueAtTime(buses.music.gain.value, t);
+    buses.music.gain.linearRampToValueAtTime(DEFAULT_GAIN.music * vol, t + 0.3);
+    revGain.gain.cancelScheduledValues(t);
+    revGain.gain.setValueAtTime(revGain.gain.value, t);
+    revGain.gain.linearRampToValueAtTime(1, t + 0.3);
+  }
+
   function dispose() {
     for (const note of notes)
       for (const n of note.liveNodes) { try { n.stop(); } catch {} }
@@ -217,5 +225,5 @@ export function createSynth(ctx) {
     limiter.disconnect();
   }
 
-  return { play, release, releaseAll, setDucking, setVolume, dispose, buses, limiter, reverb, revGain, ctx };
+  return { play, release, releaseAll, restoreMusic, setDucking, setVolume, dispose, buses, limiter, reverb, revGain, ctx };
 }
