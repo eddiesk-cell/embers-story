@@ -35,7 +35,7 @@ for (const [gx, gy] of [[2, 7], [12, 7], [5, 1]]) tiles[gy][gx] = TILE('rubble',
 for (const [x, y] of [[4, 4], [10, 4], [4, 8], [10, 8], [6, 10], [8, 10], [6, 7], [8, 7]]) tiles[y][x] = TILE('rubble', 1, false);
 
 // 4 torch tiles: emit light, HP 20, take out 1 obstacle each if attacked.
-for (const [x, y] of [[3, 2], [11, 2], [3, 12], [11, 12]]) tiles[y][x] = { terrain: 'torch', h: 0, blocked: true, hp: 20, light: true };
+for (const [x, y] of [[3, 2], [11, 2], [3, 12], [11, 12]]) tiles[y][x] = { terrain: 'torch', h: 0, blocked: false, hp: 20, light: true };
 
 // 2 shallow puddles (cost 3 per GDD §2).
 tiles[6][5] = TILE('shallowwater', 0, false);
