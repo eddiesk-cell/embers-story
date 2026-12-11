@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { scene } from '../data/story/index.js';
 import { get } from '../data/maps/index.js';
 import { buildTerrain } from '../render/terrain.js';
+import { buildScenery } from '../render/scenery.js';
+import { PALETTE } from '../art/palette.js';
 import { lightRig } from '../render/lights.js';
 import { battleCamera } from '../render/camera.js';
 import { createPostfx } from '../render/postfx.js';
@@ -15,6 +17,13 @@ import { JOBS } from '../data/jobs.js';
 
 // Battle map closest to the scene's place; camera still (ARCHITECTURE §Scenes).
 const MAP_FOR = { S1: 'b1', S2: 'b1', S3: 'b3', S4: 'b3', S5: 'b4', S6: 'b5', S7: 'b1' };
+
+// Sky per scene, from each scene's own time of day in STORY.md (dawn/noon/dusk/night),
+// not the map's. Kept dark enough for the dialogue box text to stay readable.
+const SKY_FOR = {
+  S1: PALETTE['sun-dawn'], S2: PALETTE['sky-light'], S3: PALETTE['sky-dusk'],
+  S4: PALETTE['sky-night'], S5: PALETTE['sky-night'], S6: PALETTE['sun-dusk'], S7: PALETTE['sky-night'],
+};
 
 // Party changes on scene completion: remove ids, add {id, name, job}.
 const PARTY_CHANGES = {
@@ -33,9 +42,10 @@ export async function create(ctx) {
   const map = get(mapId);
 
   const scene3 = new THREE.Scene();
-  scene3.background = new THREE.Color('#101828');
+  scene3.background = new THREE.Color(SKY_FOR[id] || PALETTE['sky-night']);
 
   const terrain = buildTerrain(map, scene3);
+  buildScenery(map, scene3);
   const rig = lightRig(scene3, mapId);
 
   const battle = battleCamera({ lookAt: () => {} });
