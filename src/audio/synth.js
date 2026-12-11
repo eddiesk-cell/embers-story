@@ -38,8 +38,9 @@ export function createSynth(ctx) {
 
   const notes = [];
   let ducked = false;
-  let vol = 0.8;
-  const level = { ...DEFAULT_GAIN }; // per-part settings from the Options screen
+  let vol = 1.0;
+  let rawVol = 0.8; // the raw master slider value, for replaying on track changes
+  const level = { music: 1, sfx: 1, ui: 1, ambience: 1 }; // per-part multipliers from the Options screen
 
   function play(patch, freq, when = ctx.currentTime, dur) {
     const t = when;
@@ -179,13 +180,14 @@ export function createSynth(ctx) {
     const t = ctx.currentTime;
     buses.music.gain.cancelScheduledValues(t);
     buses.music.gain.setValueAtTime(buses.music.gain.value, t);
-    buses.music.gain.linearRampToValueAtTime(on ? 0.25 : DEFAULT_GAIN.music, t + 0.5);
+    buses.music.gain.linearRampToValueAtTime(on ? 0.25 * vol : DEFAULT_GAIN.music * level.music * vol, t + 0.5);
   }
 
   function setVolume(v) {
+    rawVol = v;
     vol = v;
     for (const name of Object.keys(DEFAULT_GAIN))
-      buses[name].gain.value = level[name] * vol;
+      buses[name].gain.value = DEFAULT_GAIN[name] * level[name] * vol;
     if (ducked) buses.music.gain.value = 0.25 * vol;
   }
 
@@ -211,18 +213,24 @@ export function createSynth(ctx) {
     const t = ctx.currentTime;
     buses.music.gain.cancelScheduledValues(t);
     buses.music.gain.setValueAtTime(buses.music.gain.value, t);
-    buses.music.gain.linearRampToValueAtTime(level.music * vol, t + 0.3);
+    buses.music.gain.linearRampToValueAtTime(DEFAULT_GAIN.music * level.music * vol, t + 0.3);
     revGain.gain.cancelScheduledValues(t);
     revGain.gain.setValueAtTime(revGain.gain.value, t);
     revGain.gain.linearRampToValueAtTime(1, t + 0.3);
   }
 
   // Options screen: { musicVolume, sfxVolume, uiVolume, ambienceVolume }, each 0.0-1.0.
+  // These are already normalized to 1.0 at defaults by the caller.
   function setLevels(l) {
-    const map = { music: l.musicVolume, sfx: l.sfxVolume, ui: l.uiVolume, ambience: l.ambienceVolume };
+    const map = {
+      music: l.musicVolume,
+      sfx: l.sfxVolume,
+      ui: l.uiVolume,
+      ambience: l.ambienceVolume,
+    };
     for (const name of Object.keys(map))
-      if (typeof map[name] === 'number') level[name] = DEFAULT_GAIN[name] * map[name];
-    setVolume(vol);
+      if (typeof map[name] === 'number' && isFinite(map[name])) level[name] = map[name];
+    setVolume(rawVol);
   }
 
   function dispose() {

@@ -10,6 +10,8 @@ import { PALETTE } from '../art/palette.js';
 import { musicSynth, setMusicLevels } from '../audio/tracks/index.js';
 
 // Push the chosen levels to the one shared synth, so the sound changes as the slider moves.
+// Divides each slider by its default so that at defaults the multipliers are 1.0 and the
+// untouched game and the game after opening Options play at the same loudness.
 function applyLevels() {
   const s = musicSynth();
   setMusicLevels({
