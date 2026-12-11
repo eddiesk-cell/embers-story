@@ -37,7 +37,7 @@ export function create(ctx) {
 
   const b = startBattle(mapId, getState().party, { seed });
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#101828');
+  scene.background = new THREE.Color('#ffb46e');
   buildTerrain(b.map, scene);
   buildScenery(b.map, scene);
   const lights = lightRig(scene, mapId);

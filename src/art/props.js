@@ -3,9 +3,9 @@ import { propTexture } from './textures.js';
 import { PALETTE } from './palette.js';
 
 const SIZES = {
-  tree: [32, 48], 'dead-tree': [32, 48], rock: [24, 16],
+  tree: [32, 80], 'dead-tree': [32, 64], rock: [24, 16],
   torch: [8, 24], fence: [32, 16], crate: [24, 24],
-  pillar: [16, 32], house: [32, 32],
+  pillar: [16, 32], house: [48, 64],
 };
 const BILLBOARD_KINDS = new Set(['tree', 'dead-tree', 'rock', 'torch', 'fence']);
 const BLOCK_KINDS = new Set(['crate', 'pillar', 'house']);
@@ -235,9 +235,9 @@ function billboard(kind) {
 function crateBlock() {
   const tex = crateTexture();
   const mat = new THREE.MeshStandardMaterial({ map: tex });
-  const geo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
+  const geo = new THREE.BoxGeometry(0.6, 0.6, 0.6);
   const m = new THREE.Mesh(geo, mat);
-  m.position.y = 0.375;
+  m.position.y = 0.3;
   m.castShadow = true;
   const group = new THREE.Group();
   group.add(m);
@@ -287,9 +287,9 @@ function houseBlock(mapId, x, z) {
     new THREE.MeshStandardMaterial({ map: tex }),
     new THREE.MeshStandardMaterial({ map: wallTex }),
   ];
-  const wallGeo = new THREE.BoxGeometry(0.8, 0.5, 0.8);
+  const wallGeo = new THREE.BoxGeometry(1.2, 1.4, 1.2);
   const wall = new THREE.Mesh(wallGeo, materials);
-  wall.position.y = 0.25;
+  wall.position.y = 0.7;
   wall.castShadow = true;
   group.add(wall);
 
@@ -299,9 +299,9 @@ function houseBlock(mapId, x, z) {
     roughness: 0.8,
     metalness: 0.1,
   });
-  const roofGeo = new THREE.ConeGeometry(0.5, 0.3, 4, 1, false);
+  const roofGeo = new THREE.ConeGeometry(0.85, 0.8, 4, 1, false);
   const roof = new THREE.Mesh(roofGeo, roofMat);
-  roof.position.y = 0.65;
+  roof.position.y = 1.8;
   roof.rotation.y = Math.PI / 4;
   roof.castShadow = true;
   group.add(roof);

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { prop } from '../art/props.js';
+import { PALETTE } from '../art/palette.js';
 
-// Battle 1: village outskirts at dawn. A village ring stands on ground just past the
-// board edge, so nothing sits on a tile a unit can walk on; the road (y 5-6) stays clear.
 const PLANS = {
   b1: [
     ...side(-2.5, 'z'), ...side(13.5, 'z'), ...side(-2.5, 'x'), ...side(13.5, 'x'),
@@ -11,8 +10,6 @@ const PLANS = {
   ],
 };
 
-// Ring of scenery along one edge; axis 'z' varies z at fixed x, 'x' varies x at fixed z.
-// Corners of the board are skipped so the play area stays open from every angle.
 function side(fixed, axis) {
   const kinds = axis === 'z'
     ? ['house', 'tree', 'dead-tree', 'fence', 'crate', 'rock', 'tree']
@@ -28,9 +25,22 @@ function side(fixed, axis) {
   return out;
 }
 
+function groundPlane(map, scene) {
+  const [w, h] = map.size;
+  const ext = 20;
+  const geo = new THREE.PlaneGeometry(w + ext * 2, h + ext * 2);
+  const mat = new THREE.MeshStandardMaterial({ color: PALETTE.grass });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(w / 2, 0, h / 2);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
 export function buildScenery(map, scene) {
   const group = new THREE.Group();
   scene.add(group);
+  groundPlane(map, scene);
   for (const [x, z, kind] of PLANS[map.id] || []) {
     const p = prop(kind, map.id, x, z);
     p.userData.prop = kind;
@@ -40,7 +50,6 @@ export function buildScenery(map, scene) {
   return group;
 }
 
-// Ground beyond the board edge: flat, at the neighbouring tile height, so nothing floats.
 function groundY(map, x, z) {
   const [w, h] = map.size;
   const gx = Math.min(w - 1, Math.max(0, Math.floor(x)));
