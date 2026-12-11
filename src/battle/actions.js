@@ -140,6 +140,10 @@ function doAbility(b, unit, action) {
     }
     const heal = Math.min(healAmount(ability.power ?? ability.heal, unit.ma ?? 0, t.maxHp), t.maxHp - t.hp);
     t.hp += heal;
+    // GDD §6: Mend removes poison from the target
+    if (ability.name === 'Mend') {
+      t.statuses = (t.statuses || []).filter((s) => s.id !== 'poison');
+    }
     if (ability.status) applyStatus(t, ability.status, ability.statusDuration ?? 4);
     return { kind: 'heal', target: t, heal, ability };
   }

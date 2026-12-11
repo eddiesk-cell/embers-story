@@ -26,7 +26,7 @@ export function tickStatuses(unit) {
       const amount = Math.max(1, Math.floor((unit.maxHp ?? unit.hp ?? 1) * pct));
       unit.hp = Math.min(unit.maxHp ?? Infinity, unit.hp + amount);
     } else {
-      const base = s.baseHp ?? unit.maxHp ?? unit.hp ?? 1;
+      const base = unit.maxHp ?? unit.hp ?? 1;
       const amount = Math.max(1, Math.floor(base * pct));
       unit.hp = Math.max(0, unit.hp - amount);
     }

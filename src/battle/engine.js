@@ -291,6 +291,11 @@ export function command(b, action) {
     unit.mp = (unit.mp ?? 0) - (ab.mp ?? 0);
     unit.turn.acted = true;
 
+    // GDD §6: Burn blocks delayed spells (charge > 0)
+    if ((ab.charge ?? 0) > 0 && unit.statuses?.some((s) => s.id === 'burn')) {
+      return { ok: false, reason: 'burned caster cannot start delayed spell' };
+    }
+
     if ((ab.charge ?? 0) > 0) {
       b.casts.push({
         ct: 0,

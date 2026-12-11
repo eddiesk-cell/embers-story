@@ -281,27 +281,27 @@ export function chooseAction(state, enemy) {
     return { kind: 'wait', facing: near ? faceToward(enemy, near.u) : 'S' };
   }
 
-  // GDD §8 Aggressive (default): focus-fire the lowest-HP player, special ability if usable, else close and attack.
-  const focused = players.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.x - b.x || a.y - b.y)[0];
-  const focusD = focused ? dist(enemy, focused) : Infinity;
+  // GDD §8 Aggressive (default): target the nearest unit, special ability if usable, else close and attack.
+  const target = near ? near.u : players[0];
+  const targetD = near ? near.d : Infinity;
   if (canAct) {
-    const act = tryAbilities(state, enemy, focused, enemies);
+    const act = tryAbilities(state, enemy, target, enemies);
     if (act) return act;
     const meleeMax = enemy.rngMax ?? enemy.rng ?? 1;
-    if (focused && focusD <= meleeMax) return { kind: 'attack', target: focused };
+    if (target && targetD <= meleeMax) return { kind: 'attack', target };
   }
-  if (focused && canMove) {
+  if (target && canMove) {
     const meleeMax = enemy.rngMax ?? enemy.rng ?? 1;
     const env = envFor(state, enemy, grid);
     const cells = moveRange(grid, { ...enemy, pos: { x: enemy.x, y: enemy.y }, team: 'ally' }, env);
     let best = null;
     for (const t of cells) {
-      const dt = Math.abs(t.x - focused.x) + Math.abs(t.y - focused.y);
+      const dt = Math.abs(t.x - target.x) + Math.abs(t.y - target.y);
       if (dt <= meleeMax && (!best || dt < best.d)) best = { t, d: dt };
     }
     if (best) return { kind: 'move', to: best.t };
-    const to = stepToward(state, enemy, grid, focused.x, focused.y);
+    const to = stepToward(state, enemy, grid, target.x, target.y);
     if (to) return { kind: 'move', to };
   }
-  return { kind: 'wait', facing: focused ? faceToward(enemy, focused) : 'S' };
+  return { kind: 'wait', facing: target ? faceToward(enemy, target) : 'S' };
 }

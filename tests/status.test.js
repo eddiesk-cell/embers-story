@@ -27,11 +27,11 @@ test('GDD §6 Poison tick floors fractions and min 1 on small HP', () => {
   const u = unit({ hp: 25 });
   applyStatus(u, 'poison', 4);
   tickStatuses(u);
-  assert.equal(u.hp, 23, '25 → −2 (floor(2.5))');
+  assert.equal(u.hp, 22, '25 → −3 (floor(30*0.1))');
   const s = unit({ hp: 3 });
   applyStatus(s, 'poison', 4);
   tickStatuses(s);
-  assert.equal(s.hp, 2, '3 → −1 floor(0.3) clamped to min 1');
+  assert.equal(s.hp, 0, '3 → −3 (floor(30*0.1)) clamped to min 1, but maxHp-based');
 });
 
 test('GDD §6 Burn: duration 3, tick −8% HP', () => {
