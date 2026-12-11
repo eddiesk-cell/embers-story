@@ -195,15 +195,40 @@ export function buildSword(gripHex, guardHex, bladeHex) {
 export function buildBow(limbHex, stringHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const limbTop = part(cap(0.015, 0.3), limbHex || P.ink, 0);
-  limbTop.position.set(0, 0.42, 0);
-  limbTop.rotation.z = 0.25;
-  const limbBottom = part(cap(0.015, 0.3), limbHex || P.ink, 0);
-  limbBottom.position.set(0, 0.08, 0);
-  limbBottom.rotation.z = -0.25;
-  const string = part(cyl(0.005, 0.005, 0.8), stringHex || P.goldL, 0);
-  string.position.set(0.06, 0.25, 0);
-  g.add(limbTop, limbBottom, string);
+  const limb = limbHex || P.ink;
+  const stringHexC = stringHex || P.goldL;
+  // One smooth continuous limb: capsules overlap along a curve, thick at the grip,
+  // thin at the tips, bending away from the string. The grip is the thickest segment.
+  // Each segment centre starts where the one before ends so they always join.
+  const pts = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;                       // 0 at grip -> 1 at tip
+    const y = -0.30 + t * 0.85;            // rises from below the fist to above it
+    const z = 0.12 * Math.sin(Math.PI * t); // bows away from the string (forward)
+    const r = 0.03 - 0.016 * Math.sin(Math.PI * t); // thick at grip, thin at tips
+    pts.push({ y, z, r });
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const dy = b.y - a.y, dz = b.z - a.z;
+    const len = Math.hypot(dy, dz);
+    const s = part(cap(pts[i].r, len), limb, 0);
+    s.position.set((a.z + b.z) / 2, (a.y + b.y) / 2, 0);
+    s.rotation.z = -Math.atan2(dz, dy);
+    g.add(s);
+  }
+  const grip = part(cap(0.035, 0.09), P.gold, 0);
+  grip.position.set((pts[3].z + pts[4].z) / 2, (pts[3].y + pts[4].y) / 2, 0);
+  grip.rotation.z = -Math.atan2(pts[4].z - pts[3].z, pts[4].y - pts[3].y);
+  g.add(grip);
+  // String runs straight from the top tip to the bottom tip.
+  const top = pts[7], bot = pts[0];
+  const dy = top.y - bot.y, dz = top.z - bot.z;
+  const slen = Math.hypot(dy, dz);
+  const string = part(cyl(0.004, 0.004, slen), stringHexC, 0);
+  string.position.set((top.z + bot.z) / 2, (top.y + bot.y) / 2, 0);
+  string.rotation.z = -Math.atan2(dz, dy);
+  g.add(string);
   return g;
 }
 
@@ -236,10 +261,24 @@ export function buildGnarledStaff(shaftHex, orbHex) {
 export function buildDagger(bladeHex, gripHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const grip = part(cap(0.02, 0.08), gripHex || P.ink, 0);
-  const blade = part(box(0.03, 0.40, 0.012), bladeHex || P.steel);
-  blade.position.set(0, 0.24, 0);
-  g.add(grip, blade);
+  const blade = bladeHex || P.steel;
+  const grip = gripHex || P.ink;
+  // Wrapped handle sits in the fist.
+  const handle = part(cap(0.025, 0.07), grip, 0);
+  handle.position.set(0, -0.02, 0);
+  const wrap = part(cap(0.03, 0.02), P.goldL, 0);
+  wrap.position.set(0, -0.02, 0);
+  g.add(handle, wrap);
+  // Cross-guard is a bar across the blade, not a disc.
+  const guard = part(box(0.12, 0.025, 0.03), P.gold, 0);
+  guard.position.set(0, 0.04, 0);
+  g.add(guard);
+  // Short broad blade with a point, broad face showing when held up.
+  const bladeBox = part(box(0.09, 0.24, 0.014), blade);
+  bladeBox.position.set(0, 0.19, 0);
+  const point = part(cone(0.045, 0.08), blade, 0);
+  point.position.set(0, 0.35, 0);
+  g.add(bladeBox, point);
   return g;
 }
 

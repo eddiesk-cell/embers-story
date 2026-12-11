@@ -129,7 +129,7 @@ export function buildCompactCrossbow({ team } = {}) {
   const weapon = buildCrossbow();
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.steelD,
-    helmHex: 0x5a4a3a, weapon,
+    helmHex: 0x5a4a3a, weapon, weaponKind: 'forward',
   }, { shorter: true, hooded: true, thinLimbs: true, twoHanded: true });
 }
 
@@ -166,13 +166,34 @@ export function buildSisterIlyra({ team } = {}) {
 function buildCrossbow() {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const stock = part(box(0.07, 0.38, 0.05), 0x4a3a2a);
-  stock.position.set(0, 0.19, 0);
-  const bow = part(box(0.38, 0.05, 0.05), P.steelD);
-  bow.position.set(0, 0.30, 0.03);
-  const string = part(box(0.02, 0.02, 0.36), P.ink, 0);
-  string.position.set(0, 0.30, -0.15);
-  g.add(stock, bow, string);
+  const wood = 0x4a3a2a, woodD = 0x33261a, steel = P.steel, steelD = P.steelD;
+  // wooden stock, running up the arm so both hands hold it
+  const stock = part(box(0.07, 0.50, 0.07), wood);
+  stock.position.set(0, 0.24, 0);
+  const grip = part(box(0.06, 0.12, 0.06), woodD);
+  grip.position.set(0, 0.03, -0.05);
+  // curved limbs crosswise at the front end, each built from segments
+  const limb = (s) => {
+    const l = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const seg = part(box(0.12, 0.05, 0.045), i === 2 ? woodD : steel);
+      seg.position.set(s * (0.08 + i * 0.10), 0.42 - i * 0.03, 0.01);
+      seg.rotation.z = -s * 0.3;
+      l.add(seg);
+    }
+    return l;
+  };
+  const limbL = limb(-1), limbR = limb(1);
+  // string drawn back, plus the bolt lying on top of the stock
+  const string = part(box(0.34, 0.025, 0.025), P.ink, 0);
+  string.position.set(0, 0.36, -0.03);
+  const bolt = part(box(0.03, 0.36, 0.03), 0x8a7a5a, 0);
+  bolt.position.set(0, 0.28, 0.06);
+  const boltTip = part(cone(0.035, 0.08), steel);
+  boltTip.position.set(0, 0.49, 0.06);
+  const latch = part(box(0.06, 0.06, 0.06), steelD);
+  latch.position.set(0, 0.36, 0.03);
+  g.add(stock, grip, limbL, limbR, string, bolt, boltTip, latch);
   return g;
 }
 

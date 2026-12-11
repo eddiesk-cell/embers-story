@@ -29,22 +29,18 @@ export function createSynth(ctx) {
     revData[c] = d;
   }
   revBuf.getChannelData = (c) => revData[c];
+  const revGain = ctx.createGain();
+  revGain.gain.value = 1;
   const reverb = ctx.createConvolver();
   reverb.buffer = revBuf;
-  reverb.connect(limiter);
-
-  ctx.createBuffer = ((orig) => (c, l, r) => {
-    const b = orig(c, l, r);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1;
-    const origGet = b.getChannelData.bind(b);
-    b.getChannelData = (ch) => (ch === 0 ? d : origGet(ch));
-    return b;
-  })(ctx.createBuffer.bind(ctx));
+  reverb.connect(revGain);
+  revGain.connect(limiter);
 
   const notes = [];
   let ducked = false;
-  let vol = 0.8;
+  let vol = 1.0;
+  let rawVol = 0.8; // the raw master slider value, for replaying on track changes
+  const level = { music: 1, sfx: 1, ui: 1, ambience: 1 }; // per-part multipliers from the Options screen
 
   function play(patch, freq, when = ctx.currentTime, dur) {
     const t = when;
@@ -152,17 +148,17 @@ export function createSynth(ctx) {
       for (const n of note.liveNodes) { try { n.stop(relTime + env.release + 0.01); } catch {} }
     }
 
-    return {
-      release(at) {
-        const rt = at != null ? at : ctx.currentTime;
-        note.amp.gain.cancelScheduledValues(rt);
-        note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), rt);
-        note.amp.gain.exponentialRampToValueAtTime(0.0001, rt + env.release);
-        for (const n of note.liveNodes) { try { n.stop(rt + env.release + 0.01); } catch {} }
-        const idx = notes.indexOf(note);
-        if (idx >= 0) notes.splice(idx, 1);
-      }
+    note.release = (at) => {
+      const rt = at != null ? at : ctx.currentTime;
+      note.amp.gain.cancelScheduledValues(rt);
+      note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), rt);
+      note.amp.gain.exponentialRampToValueAtTime(0.0001, rt + env.release);
+      for (const n of note.liveNodes) { try { n.stop(rt + env.release + 0.01); } catch {} }
+      const idx = notes.indexOf(note);
+      if (idx >= 0) notes.splice(idx, 1);
     };
+
+    return note;
   }
 
   function release(patch) {
@@ -184,14 +180,57 @@ export function createSynth(ctx) {
     const t = ctx.currentTime;
     buses.music.gain.cancelScheduledValues(t);
     buses.music.gain.setValueAtTime(buses.music.gain.value, t);
-    buses.music.gain.linearRampToValueAtTime(on ? 0.25 : DEFAULT_GAIN.music, t + 0.5);
+    buses.music.gain.linearRampToValueAtTime(on ? 0.25 * vol : DEFAULT_GAIN.music * level.music * vol, t + 0.5);
   }
 
   function setVolume(v) {
+    rawVol = v;
     vol = v;
-    for (const [name, gain] of Object.entries(DEFAULT_GAIN))
-      buses[name].gain.value = gain * v;
-    if (ducked) buses.music.gain.value = 0.25 * v;
+    for (const name of Object.keys(DEFAULT_GAIN))
+      buses[name].gain.value = DEFAULT_GAIN[name] * level[name] * vol;
+    if (ducked) buses.music.gain.value = 0.25 * vol;
+  }
+
+  function releaseAll() {
+    const t = ctx.currentTime;
+    const FADE = 0.05;
+    for (const note of notes) {
+      note.amp.gain.cancelScheduledValues(t);
+      note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), t);
+      note.amp.gain.exponentialRampToValueAtTime(0.0001, t + FADE);
+      for (const n of note.liveNodes) { try { n.stop(t + FADE + 0.01); } catch {} }
+    }
+    notes.length = 0;
+    buses.music.gain.cancelScheduledValues(t);
+    buses.music.gain.setValueAtTime(buses.music.gain.value, t);
+    buses.music.gain.linearRampToValueAtTime(0, t + FADE);
+    revGain.gain.cancelScheduledValues(t);
+    revGain.gain.setValueAtTime(revGain.gain.value, t);
+    revGain.gain.linearRampToValueAtTime(0, t + FADE);
+  }
+
+  function restoreMusic() {
+    const t = ctx.currentTime;
+    buses.music.gain.cancelScheduledValues(t);
+    buses.music.gain.setValueAtTime(buses.music.gain.value, t);
+    buses.music.gain.linearRampToValueAtTime(DEFAULT_GAIN.music * level.music * vol, t + 0.3);
+    revGain.gain.cancelScheduledValues(t);
+    revGain.gain.setValueAtTime(revGain.gain.value, t);
+    revGain.gain.linearRampToValueAtTime(1, t + 0.3);
+  }
+
+  // Options screen: { musicVolume, sfxVolume, uiVolume, ambienceVolume }, each 0.0-1.0.
+  // These are already normalized to 1.0 at defaults by the caller.
+  function setLevels(l) {
+    const map = {
+      music: l.musicVolume,
+      sfx: l.sfxVolume,
+      ui: l.uiVolume,
+      ambience: l.ambienceVolume,
+    };
+    for (const name of Object.keys(map))
+      if (typeof map[name] === 'number' && isFinite(map[name])) level[name] = map[name];
+    setVolume(rawVol);
   }
 
   function dispose() {
@@ -203,5 +242,5 @@ export function createSynth(ctx) {
     limiter.disconnect();
   }
 
-  return { play, release, setDucking, setVolume, dispose, buses, limiter, reverb, ctx };
+  return { play, release, releaseAll, restoreMusic, setDucking, setVolume, setLevels, dispose, buses, limiter, reverb, revGain, ctx };
 }

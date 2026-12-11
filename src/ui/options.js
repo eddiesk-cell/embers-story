@@ -7,6 +7,21 @@
 import { frame } from './frames.js';
 import { drawText } from '../art/font.js';
 import { PALETTE } from '../art/palette.js';
+import { musicSynth, setMusicLevels } from '../audio/tracks/index.js';
+
+// Push the chosen levels to the one shared synth, so the sound changes as the slider moves.
+// Divides each slider by its default so that at defaults the multipliers are 1.0 and the
+// untouched game and the game after opening Options play at the same loudness.
+function applyLevels() {
+  const s = musicSynth();
+  setMusicLevels({
+    musicVolume: last.musicVolume / 0.7,
+    sfxVolume: last.sfxVolume / 0.8,
+    uiVolume: last.uiVolume / 0.9,
+    ambienceVolume: last.ambienceVolume / 0.6,
+  });
+  s.setVolume?.(last.volume / 0.8);
+}
 
 // AUDIO "Levels and Ducking": five sliders, these defaults, 0.0-1.0 each.
 export const VOLUME_SLIDERS = [
@@ -23,9 +38,12 @@ const S = 2;
 const TRACK_W = 120, TRACK_H = 8;
 const W = 264, H = 30 + VOLUME_SLIDERS.length * 16 + 16 + 8;
 
+// The values chosen last time the Options screen was open, so it reopens showing them.
+const last = Object.fromEntries(VOLUME_SLIDERS.map((s) => [s.key, s.value]));
+
 export async function openOptions(layer) {
-  const settings = { volume: 0.8, sfxVolume: 0.8, speed: 2 };
-  const values = VOLUME_SLIDERS.map((s) => s.value);
+  const settings = { ...last };
+  const values = VOLUME_SLIDERS.map((s) => settings[s.key]);
   let sel = 0, resolve = null;
 
   const canvas = document.createElement('canvas');
@@ -64,6 +82,11 @@ export async function openOptions(layer) {
     });
   }
 
+  function apply() {
+    for (let i = 0; i < VOLUME_SLIDERS.length; i++) last[VOLUME_SLIDERS[i].key] = values[i];
+    applyLevels();
+  }
+
   function key(e) {
     const n = VOLUME_SLIDERS.length;
     if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { done(); return; }
@@ -75,22 +98,22 @@ export async function openOptions(layer) {
       else {
         settings.speed = Math.max(1, Math.min(SPEEDS.length, settings.speed + (e.key === 'ArrowRight' ? 1 : -1)));
       }
+      if (sel < n) apply();
     } else return;
     e.preventDefault();
     draw();
   }
 
   function done() {
-    settings.volume = values[0];
-    settings.musicVolume = values[1];
-    settings.sfxVolume = values[2];
-    settings.uiVolume = values[3];
-    settings.ambienceVolume = values[4];
+    Object.assign(settings, Object.fromEntries(VOLUME_SLIDERS.map((s, i) => [s.key, values[i]])));
+    Object.assign(last, settings);
+    apply();
     resolve?.(settings);
     canvas.remove();
     window.removeEventListener('keydown', key, true);
   }
 
+  apply();
   draw();
   window.addEventListener('keydown', key, true);
   return new Promise((r) => { resolve = r; });

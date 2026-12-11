@@ -92,6 +92,69 @@ export function create(ctx) {
 
   const tileTop = (x, y) => (b.map.heights ? b.map.heights[y]?.[x] ?? 0 : 0);
 
+  // p8-pillars: 3D torches and columns on specific tiles.
+  const TILE_PROPS = {
+    b4: { torch: [[3, 2, 2.99, 2.5], [11, 2, 11.5, 1.99], [3, 12, 2.99, 12.5], [11, 12, 12.01, 12.5]], pillar: [] },
+    b5: { torch: [], pillar: [[4, 4], [11, 4], [4, 8], [11, 8], [6, 10], [9, 10]] },
+  };
+  const tileProps = TILE_PROPS[mapId] || { torch: [], pillar: [] };
+  const torchTiles = new Set(tileProps.torch.map(([x, z]) => `${x},${z}`));
+  const pillarTiles = new Set(tileProps.pillar.map(([x, z]) => `${x},${z}`));
+
+  // Flatten terrain blocks on pillar tiles to floor level so columns replace the block.
+  scene.traverse((o) => {
+    if (o.userData?.tile && o.geometry?.attributes?.position) {
+      const key = `${o.userData.tile.x},${o.userData.tile.y}`;
+      if (pillarTiles.has(key)) {
+        const pos = o.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) pos.setY(i, 0);
+        pos.needsUpdate = true;
+        o.geometry.computeBoundingSphere();
+      }
+    }
+  });
+
+  for (const [tx, tz, px, pz] of tileProps.torch) {
+    const group = new THREE.Group();
+    group.userData.prop = 'torch';
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.9 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8), poleMat);
+    pole.position.y = 0.4;
+    group.add(pole);
+    const bracketMat = new THREE.MeshStandardMaterial({ color: '#2a2020', roughness: 0.7 });
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.08), bracketMat);
+    bracket.position.y = 0.8;
+    group.add(bracket);
+    const flameMat = new THREE.MeshStandardMaterial({
+      color: '#ff6600',
+      emissive: '#ff6600',
+      emissiveIntensity: 1.0,
+      roughness: 0.3,
+    });
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), flameMat);
+    flame.position.y = 0.95;
+    group.add(flame);
+    const h = tileTop(tx, tz);
+    group.position.set(px, h, pz);
+    scene.add(group);
+  }
+  for (const [tx, tz] of tileProps.pillar) {
+    const group = new THREE.Group();
+    group.userData.prop = 'pillar';
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#8a7a6a', roughness: 0.8 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.2, 16), stoneMat);
+    base.position.y = 0.1;
+    group.add(base);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.2, 16), stoneMat);
+    shaft.position.y = 0.8;
+    group.add(shaft);
+    const capital = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.2, 16), stoneMat);
+    capital.position.y = 1.5;
+    group.add(capital);
+    group.position.set(tx + 0.5, 0, tz + 0.5);
+    scene.add(group);
+  }
+
   function clearHighlights() {
     for (const m of hlGroup.children) { m.geometry.dispose(); m.material.dispose(); }
     hlGroup.clear();

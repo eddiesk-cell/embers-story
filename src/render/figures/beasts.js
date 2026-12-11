@@ -47,11 +47,11 @@ function swingAttack(rig, k) {
   rig.torso.rotation.y = -swing * 0.25;
 }
 
-function makeEyes(positions, hex) {
+function makeEyes(positions, hex, r = 0.022) {
   const g = new THREE.Group();
   g.name = 'eyes';
   for (const p of positions) {
-    const eye = part(cap(0.022, 0.01), hex, 0);
+    const eye = part(cap(r, 0.005), hex, 0);
     eye.position.set(...p);
     g.add(eye);
   }
@@ -162,75 +162,94 @@ export function buildMossToad({ team } = {}) {
   rig.armL.name = 'armL'; rig.armR.name = 'armR';
   rig.legL.name = 'legL'; rig.legR.name = 'legR';
 
-  // Wide, low, squat body
+  // Wide squat body with pale belly and moss patches on the back
   const bodyG = new THREE.Group();
   bodyG.name = 'body';
-  const torso = part(cap(0.24, 0.08), C.moss);
+  const torso = part(cap(0.24, 0.1), C.moss);
   torso.position.y = 0.14;
-  for (let i = 0; i < 5; i++) {
-    const a = i * 1.3;
-    const lump = part(cap(0.04, 0.02), i % 2 ? C.mossD : C.mossL, 0);
+  const belly = part(cap(0.2, 0.06), C.bone, 0);
+  belly.position.set(0, 0.08, 0.12);
+  bodyG.add(torso, belly);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9;
+    const lump = part(cap(0.055, 0.02), i % 2 ? C.mossD : C.mossL, 0);
     lump.rotation.x = Math.PI / 2;
-    lump.position.set(Math.cos(a) * 0.16, 0.16 + Math.sin(a) * 0.06, 0.16);
+    lump.position.set(Math.cos(a) * 0.16, 0.32 - Math.abs(Math.cos(a)) * 0.04, -0.08 + Math.sin(a) * 0.14);
     bodyG.add(lump);
   }
-  // Wide mouth line
-  const mouth = part(box(0.3, 0.03, 0.03), C.mossD, 0);
-  mouth.position.set(0, 0.06, 0.22);
-  bodyG.add(torso, mouth);
+  for (let i = 0; i < 3; i++) {
+    const x = -0.09 + i * 0.09, z = -0.16 + (i % 2) * 0.09;
+    const stem = part(cyl(0.02, 0.028, 0.07), C.bone, 0);
+    stem.position.set(x, 0.33, z);
+    const shroom = part(cap(0.045, 0.005), C.red, 0);
+    shroom.position.set(x, 0.375, z);
+    bodyG.add(stem, shroom);
+  }
 
-  // Head: bulging eyes on top at the front, big mouth below
+  // Wide flat head, wider than tall: mouth line lies on the face, raised eyes with pupils
   const headG = new THREE.Group();
   headG.name = 'head';
-  const skull = part(cap(0.17, 0.06), C.moss);
-  skull.position.y = 0.1;
+  const skull = part(cap(0.15, 0.16), C.moss);
+  skull.rotation.z = Math.PI / 2;
+  skull.scale.set(1, 0.9, 0.75);
+  skull.position.y = 0.02;
+  const mouth = part(box(0.24, 0.03, 0.03), C.mossD, 0);
+  mouth.position.set(0, 0.0, 0.115);
   for (const x of [-0.09, 0.09]) {
-    const dome = part(cap(0.06, 0.02), C.mossL);
-    dome.position.set(x, 0.22, 0.04);
+    const dome = part(cap(0.055, 0.025), C.mossL);
+    dome.position.set(x, 0.12, 0.06);
     headG.add(dome);
   }
-  const eyesG = makeEyes([[-0.09, 0.26, 0.14], [0.09, 0.26, 0.14]], C.water);
-  headG.add(skull, eyesG);
+  const eyesG = makeEyes([[-0.09, 0.14, 0.11], [0.09, 0.14, 0.11]], C.glow, 0.035);
+  eyesG.children.forEach((e) => {
+    const pupil = part(cap(0.015, 0.005), P.ink, 0);
+    pupil.position.set(e.position.x, e.position.y, e.position.z + 0.03);
+    headG.add(pupil);
+  });
+  headG.add(skull, mouth, eyesG);
 
-  // Folded back legs (thigh + calf folded)
-  const mkLeg = (side) => {
+  // Folded hind legs (thigh + folded calf + foot), splayed front feet
+  const mkLeg = () => {
     const g = new THREE.Group();
-    g.name = side;
-    const thigh = part(cap(0.07, 0.08), C.moss);
-    thigh.position.set(0, -0.04, -0.04);
-    thigh.rotation.x = 0.6;
-    const calf = part(cap(0.05, 0.06), C.mossD);
-    calf.position.set(0, -0.1, 0.04);
-    calf.rotation.x = -0.4;
-    const foot = part(cap(0.07, 0.02), C.mossD);
-    foot.position.set(0, -0.14, 0.08);
+    const thigh = part(cap(0.08, 0.1), C.moss);
+    thigh.position.set(0, 0.02, -0.04);
+    thigh.rotation.x = 0.7;
+    const calf = part(cap(0.055, 0.08), C.mossD);
+    calf.position.set(0, -0.05, 0.05);
+    calf.rotation.x = -0.5;
+    const foot = part(cap(0.08, 0.03), C.mossD);
+    foot.position.set(0, -0.12, 0.14);
     g.add(thigh, calf, foot);
     return g;
   };
-
-  // Front stubby arms
   const mkArm = (side) => {
     const g = new THREE.Group();
     g.name = side;
-    const limb = part(cap(0.05, 0.05), C.moss);
-    limb.position.y = -0.05;
-    const foot = part(cap(0.06, 0.02), C.mossD);
-    foot.position.y = -0.1;
+    const limb = part(cap(0.05, 0.06), C.moss);
+    limb.position.y = -0.06;
+    const foot = part(cap(0.05, 0.02), C.mossD);
+    foot.position.set(0, -0.12, 0.03);
+    for (let i = -1; i <= 1; i++) {
+      const toe = part(cap(0.018, 0.015), C.mossD, 0);
+      toe.rotation.x = Math.PI / 2;
+      toe.position.set(i * 0.035, -0.13, 0.09);
+      g.add(toe);
+    }
     g.add(limb, foot);
     return g;
   };
 
-  rig.torso.position.set(0, 0.28, 0);
-  rig.head.position.set(0, 0.52, 0.19);
-  rig.armL.position.set(-0.2, 0.38, 0.1);
-  rig.armR.position.set(0.2, 0.38, 0.1);
-  rig.legL.position.set(-0.16, 0.28, -0.1);
-  rig.legR.position.set(0.16, 0.28, -0.1);
+  rig.torso.position.set(0, 0.1, 0);
+  rig.head.position.set(0, 0.32, 0.36);
+  rig.armL.position.set(-0.2, 0.28, 0.12);
+  rig.armR.position.set(0.2, 0.28, 0.12);
+  rig.legL.position.set(-0.18, 0.24, -0.12);
+  rig.legR.position.set(0.18, 0.24, -0.12);
 
   rig.armL.add(mkArm('armL'));
   rig.armR.add(mkArm('armR'));
-  rig.legL.add(mkLeg('legL'));
-  rig.legR.add(mkLeg('legR'));
+  rig.legL.add(mkLeg());
+  rig.legR.add(mkLeg());
 
   Object.values(rig).forEach((r) => root.add(r));
   rig.torso.add(bodyG);
@@ -247,7 +266,7 @@ export function buildMossToad({ team } = {}) {
     },
     idle: (r, b) => { r.torso.scale.setScalar(1 + b * 0.03); },
     attack: (r, k) => {
-      r.head.position.z = 0.3 * ease(k < 0.5 ? k / 0.5 : 1 - (k - 0.5) / 0.5);
+      r.head.position.z = 0.54 + 0.3 * ease(k < 0.5 ? k / 0.5 : 1 - (k - 0.5) / 0.5);
       r.head.rotation.x = -0.2 * k;
       r.torso.rotation.x = 0.12 * k;
     },
@@ -264,69 +283,80 @@ export function buildAshWraith({ team } = {}) {
   rig.armL.name = 'armL'; rig.armR.name = 'armR';
   rig.legL.name = 'legL'; rig.legR.name = 'legR';
 
-  // Floating hooded robe: cone tapering to ragged hem below
+  // Robe: wide ragged hem below, narrow shoulders above, so it widens downward
   const bodyG = new THREE.Group();
   bodyG.name = 'body';
-  const robe = part(cone(0.24, 0.5), C.stone);
-  robe.rotation.x = Math.PI;
-  robe.position.y = 0.18;
-  // Ragged hem wisps
-  for (let i = 0; i < 4; i++) {
-    const w = part(cone(0.04, 0.1), C.stoneD);
-    w.rotation.x = Math.PI;
-    w.position.set(-0.09 + i * 0.06, -0.1, 0);
-    bodyG.add(w);
+  const robe = part(cone(0.15, 0.55), C.stoneD);
+  robe.position.y = 0.27;
+  const hem = [];
+  for (let i = 0; i < 6; i++) {
+    const len = 0.12 + (i % 3) * 0.05;
+    const strip = part(cone(0.045, len), C.stoneD);
+    strip.rotation.x = Math.PI;
+    strip.position.set(-0.1 + i * 0.04, 0.05 - len / 2, (i % 2) * 0.06 - 0.03);
+    hem.push(strip);
+    bodyG.add(strip);
   }
   bodyG.add(robe);
+  // Drifting embers close to the body
+  for (const [ex, ey, ez] of [[0.2, 0.4, 0.1], [-0.14, 0.45, -0.02], [0.05, 0.15, 0.18]]) {
+    const ember = part(cap(0.02, 0.005), C.emberL, 0);
+    ember.position.set(ex, ey, ez);
+    bodyG.add(ember);
+  }
 
-  // Hood: dark face with glowing eyes under the hood
+  // Deep hood: stone shell with dark interior and two glowing eyes inside
   const headG = new THREE.Group();
   headG.name = 'head';
-  const hood = part(cap(0.14, 0.1), C.stone);
+  const hood = part(cap(0.15, 0.08), C.stoneD);
   hood.position.y = 0.06;
-  const dark = part(cap(0.11, 0.04), P.ink, 0);
-  dark.position.set(0, 0.04, 0.08);
-  const eyesG = makeEyes([[-0.05, 0.05, 0.14], [0.05, 0.05, 0.14]], C.water);
-  headG.add(hood, dark, eyesG);
+  const brow = part(cone(0.16, 0.12), C.stoneD);
+  brow.position.set(0, 0.14, 0.02);
+  const dark = part(cap(0.11, 0.05), P.ink, 0);
+  dark.position.set(0, 0.05, 0.1);
+  const eyesG = makeEyes([[-0.05, 0.07, 0.17], [0.05, 0.07, 0.17]], C.glow, 0.03);
+  headG.add(hood, brow, dark, eyesG);
 
-  // Thin clawed arms
+  // Thin arms out of wide sleeves, ending in clawed hands
   const mkArm = (side) => {
     const g = new THREE.Group();
     g.name = side;
-    const arm = part(cap(0.04, 0.16), C.stone);
-    arm.position.y = -0.12;
+    const sleeve = part(cone(0.11, 0.18), C.stoneD);
+    sleeve.position.y = -0.09;
+    const arm = part(cap(0.035, 0.14), C.stone);
+    arm.position.y = -0.20;
     const hand = part(cap(0.04, 0.02), C.stoneD);
-    hand.position.y = -0.25;
-    for (const dx of [-0.02, 0, 0.02]) {
-      const claw = part(cone(0.015, 0.06), C.stoneD, 0);
+    hand.position.y = -0.30;
+    for (const dx of [-0.025, 0, 0.025]) {
+      const claw = part(cone(0.014, 0.06), C.stone, 0);
       claw.rotation.x = Math.PI;
-      claw.position.set(dx, -0.3, 0.01);
+      claw.position.set(dx, -0.35, 0.01);
       g.add(claw);
     }
-    g.add(arm, hand);
+    g.add(sleeve, arm, hand);
     return g;
   };
 
-  // Floating: no real legs, just wisps (legL/legR hold the bottom wisps)
+  // Floating: legL/legR carry the two long hem wisps that trail below
   const wispL = new THREE.Group();
   wispL.name = 'legL';
-  const wl = part(cone(0.05, 0.3), C.stoneD);
+  const wl = part(cone(0.05, 0.32), C.stoneD);
   wl.rotation.x = Math.PI;
-  wl.position.y = -0.25;
+  wl.position.y = -0.16;
   wispL.add(wl);
   const wispR = new THREE.Group();
   wispR.name = 'legR';
-  const wr = part(cone(0.05, 0.3), C.stoneD);
+  const wr = part(cone(0.04, 0.22), C.stoneD);
   wr.rotation.x = Math.PI;
-  wr.position.y = -0.25;
+  wr.position.y = -0.11;
   wispR.add(wr);
 
   rig.torso.position.set(0, 0.45, 0);
-  rig.head.position.set(0, 0.83, 0.06);
-  rig.armL.position.set(-0.22, 0.75, 0);
-  rig.armR.position.set(0.22, 0.75, 0);
-  rig.legL.position.set(-0.08, 0.45, 0);
-  rig.legR.position.set(0.08, 0.45, 0);
+  rig.head.position.set(0, 0.85, 0.06);
+  rig.armL.position.set(-0.22, 0.72, 0);
+  rig.armR.position.set(0.22, 0.72, 0);
+  rig.legL.position.set(-0.08, 0.3, 0);
+  rig.legR.position.set(0.08, 0.3, 0);
 
   rig.armL.add(mkArm('armL'));
   rig.armR.add(mkArm('armR'));

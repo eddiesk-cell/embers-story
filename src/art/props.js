@@ -247,17 +247,20 @@ function crateBlock() {
 function pillarBlock(seed) {
   const tex = pillarTexture(seed);
   const mat = new THREE.MeshStandardMaterial({ map: tex });
-  const geo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
   const group = new THREE.Group();
   const r = rng(seed);
-  const removed = r.int(2);
-  for (let i = 0; i < 2; i++) {
-    if (i === removed) continue;
-    const m = new THREE.Mesh(geo, mat);
-    m.position.y = 0.375 + i * 0.75;
-    m.castShadow = true;
-    group.add(m);
-  }
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.2, 16), mat);
+  base.position.y = 0.1;
+  base.castShadow = true;
+  group.add(base);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.2, 16), mat);
+  shaft.position.y = 0.8;
+  shaft.castShadow = true;
+  group.add(shaft);
+  const capital = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.2, 16), mat);
+  capital.position.y = 1.5;
+  capital.castShadow = true;
+  group.add(capital);
   const rubbleMat = new THREE.MeshStandardMaterial({ color: PALETTE['stone-mid'] });
   const rubbleGeo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
   for (let i = 0; i < 4; i++) {

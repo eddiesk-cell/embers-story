@@ -21,10 +21,12 @@ export function createSequencer(synth) {
   function stop() {
     if (timer !== null) { clearInterval(timer); timer = null; }
     events = [];
+    synth.releaseAll?.();
   }
 
   function play(track) {
     stop();
+    synth.restoreMusic?.();
     const beatSec = 60 / track.bpm;
 
     if (track.pattern) {
