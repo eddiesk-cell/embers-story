@@ -64,10 +64,11 @@ export function battleUpdate(b, dt) {
     b.turnCount++;
     emit('turn:unit', { unitId: u.id });
 
-    // GDD §6: Down countdown — when a unit is Down (ko, hp 0), decrement countdown on owner's team turns; at 0 it's gone.
+    // GDD §6: Down countdown — owner's team turns decrement it, but the turn it falls does not count.
     if (u.team === 'player') {
       for (const unit of b.units) {
         if (unit.ko && unit.koCountdown > 0 && unit.team === 'player') {
+          if (b.turnCount === unit.koTurn) continue;
           unit.koCountdown--;
           if (unit.koCountdown <= 0) {
             unit.gone = true;
@@ -115,6 +116,7 @@ function runEnemyTurn(b, enemy) {
         target: action.target,
         ability: ab,
         at: action.at,
+        turn: b.turnCount,
       });
       enemy.turn.acted = true;
       processResults(b, enemy, results);
@@ -195,7 +197,7 @@ function resolveCasts(b) {
 
     if (ab.heal != null) {
       if (t && t.hp > 0) {
-        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t });
+        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount });
         processResults(b, c.caster, results);
       }
     } else if (rad > 0 && c.at) {
@@ -204,11 +206,11 @@ function resolveCasts(b) {
         Math.abs(u.x - c.at.x) + Math.abs(u.y - c.at.y) <= rad
       );
       for (const target of hits) {
-        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target, at: c.at });
+        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target, at: c.at, turn: b.turnCount });
         processResults(b, c.caster, results);
       }
     } else if (t && t.hp > 0) {
-      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t });
+      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount });
       processResults(b, c.caster, results);
     }
 
@@ -260,7 +262,7 @@ export function command(b, action) {
     if (!target || target.hp <= 0 || target.team === unit.team) return { ok: false, reason: 'invalid target' };
     const dist = Math.abs(unit.x - target.x) + Math.abs(unit.y - target.y);
     if (dist < 1 || dist > (unit.rngMax ?? 1)) return { ok: false, reason: 'out of range' };
-    const results = resolve(b, unit, { kind: 'attack', target });
+      const results = resolve(b, unit, { kind: 'attack', target, turn: b.turnCount });
     processResults(b, unit, results);
     endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
     b.active = null;
@@ -302,7 +304,7 @@ export function command(b, action) {
         done: false,
       });
     } else {
-      const results = resolve(b, unit, { kind: 'ability', ability: ab, target, at: action.at });
+      const results = resolve(b, unit, { kind: 'ability', ability: ab, target, at: action.at, turn: b.turnCount });
       processResults(b, unit, results);
     }
 

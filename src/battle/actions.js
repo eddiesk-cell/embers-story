@@ -19,8 +19,8 @@ export function canAct(b, unit, target, ability) {
 }
 
 // GDD §6 KO: 0 HP = Down with 3-turn countdown, never removed here.
-function checkKO(u) {
-  if (u.hp <= 0 && !u.ko) { u.ko = true; u.koCountdown = 3; }
+function checkKO(u, koTurn) {
+  if (u.hp <= 0 && !u.ko) { u.ko = true; u.koCountdown = 3; u.koTurn = koTurn; }
 }
 
 // GDD §3: facing bonus from target's facing direction relative to attacker position.
@@ -65,7 +65,7 @@ function doAttack(b, unit, action) {
   const cc = critChance(unit, t);
   const crit = b.rng.chance(cc / 100);
   const applied = applyDamage(t, dmg, { crit });
-  checkKO(t);
+  checkKO(t, action.turn);
   return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, damage: dmg, crit };
 }
 
@@ -87,6 +87,7 @@ function doLastRite(b, unit, t, ability) {
     t.hp = Math.floor(t.maxHp / 2);
     t.ko = false;
     t.koCountdown = 0;
+    t.koTurn = undefined;
   }
   return { kind: 'last-rite', target: t, ability };
 }
@@ -156,7 +157,7 @@ function doAbility(b, unit, action) {
         : magicalDamage({ MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
             { mdef: target.maDef ?? 0, element: target.element, absorb: target.absorb, null: target.null, immune: target.immune, resists: target.resists, weak: target.weak });
       applyDamage(target, dmg);
-      checkKO(target);
+      checkKO(target, action.turn);
       if (ability.status && (isAlly || dmg > 0)) applyStatus(target, ability.status, ability.statusDuration ?? 4);
     }
     return { kind: 'ability', target: t, at: { x: ax, y: ay }, rad, hits, ability };
@@ -173,7 +174,7 @@ function doAbility(b, unit, action) {
     : magicalDamage({ MA: unit.ma ?? 0, power: ability.power ?? 100, element: ability.element },
         { mdef: t.maDef ?? 0, element: t.element, absorb: t.absorb, null: t.null, immune: t.immune, resists: t.resists, weak: t.weak });
   const applied = dmg >= 0 ? applyDamage(t, dmg) : (t.hp = Math.min(t.maxHp, t.hp - dmg), -dmg);
-  checkKO(t);
+  checkKO(t, action.turn);
   if (ability.status && (isAlly || dmg > 0)) applyStatus(t, ability.status, ability.statusDuration ?? 4);
   return { kind: 'ability', target: t, damage: dmg, ability };
 }
