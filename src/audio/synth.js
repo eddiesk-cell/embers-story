@@ -29,18 +29,12 @@ export function createSynth(ctx) {
     revData[c] = d;
   }
   revBuf.getChannelData = (c) => revData[c];
+  const revGain = ctx.createGain();
+  revGain.gain.value = 1;
   const reverb = ctx.createConvolver();
   reverb.buffer = revBuf;
-  reverb.connect(limiter);
-
-  ctx.createBuffer = ((orig) => (c, l, r) => {
-    const b = orig(c, l, r);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1;
-    const origGet = b.getChannelData.bind(b);
-    b.getChannelData = (ch) => (ch === 0 ? d : origGet(ch));
-    return b;
-  })(ctx.createBuffer.bind(ctx));
+  reverb.connect(revGain);
+  revGain.connect(limiter);
 
   const notes = [];
   let ducked = false;
@@ -96,6 +90,8 @@ export function createSynth(ctx) {
         const len = Math.floor(RATE);
         src.buffer = ctx.createBuffer(1, len, RATE);
         const d = src.buffer.getChannelData(0);
+        const store = d;
+        src.buffer.getChannelData = (ch) => (ch === 0 ? store : src.buffer.getChannelData(ch));
         const color = patch.noise ? patch.noise.type : 'white';
         if (color === 'pink') {
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -152,17 +148,17 @@ export function createSynth(ctx) {
       for (const n of note.liveNodes) { try { n.stop(relTime + env.release + 0.01); } catch {} }
     }
 
-    return {
-      release(at) {
-        const rt = at != null ? at : ctx.currentTime;
-        note.amp.gain.cancelScheduledValues(rt);
-        note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), rt);
-        note.amp.gain.exponentialRampToValueAtTime(0.0001, rt + env.release);
-        for (const n of note.liveNodes) { try { n.stop(rt + env.release + 0.01); } catch {} }
-        const idx = notes.indexOf(note);
-        if (idx >= 0) notes.splice(idx, 1);
-      }
+    note.release = (at) => {
+      const rt = at != null ? at : ctx.currentTime;
+      note.amp.gain.cancelScheduledValues(rt);
+      note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), rt);
+      note.amp.gain.exponentialRampToValueAtTime(0.0001, rt + env.release);
+      for (const n of note.liveNodes) { try { n.stop(rt + env.release + 0.01); } catch {} }
+      const idx = notes.indexOf(note);
+      if (idx >= 0) notes.splice(idx, 1);
     };
+
+    return note;
   }
 
   function release(patch) {
@@ -194,6 +190,24 @@ export function createSynth(ctx) {
     if (ducked) buses.music.gain.value = 0.25 * v;
   }
 
+  function releaseAll() {
+    const t = ctx.currentTime;
+    const FADE = 0.05;
+    for (const note of notes) {
+      note.amp.gain.cancelScheduledValues(t);
+      note.amp.gain.setValueAtTime(Math.max(note.amp.gain.value, 0.0001), t);
+      note.amp.gain.exponentialRampToValueAtTime(0.0001, t + FADE);
+      for (const n of note.liveNodes) { try { n.stop(t + FADE + 0.01); } catch {} }
+    }
+    notes.length = 0;
+    buses.music.gain.cancelScheduledValues(t);
+    buses.music.gain.setValueAtTime(buses.music.gain.value, t);
+    buses.music.gain.linearRampToValueAtTime(0, t + FADE);
+    revGain.gain.cancelScheduledValues(t);
+    revGain.gain.setValueAtTime(revGain.gain.value, t);
+    revGain.gain.linearRampToValueAtTime(0, t + FADE);
+  }
+
   function dispose() {
     for (const note of notes)
       for (const n of note.liveNodes) { try { n.stop(); } catch {} }
@@ -203,5 +217,5 @@ export function createSynth(ctx) {
     limiter.disconnect();
   }
 
-  return { play, release, setDucking, setVolume, dispose, buses, limiter, reverb, ctx };
+  return { play, release, releaseAll, setDucking, setVolume, dispose, buses, limiter, reverb, revGain, ctx };
 }

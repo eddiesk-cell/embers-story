@@ -45,6 +45,7 @@ export function playTrack(id) {
 
 export function stopTrack() {
   if (seq) seq.stop();
+  synth.releaseAll?.();
   current = null;
 }
 
