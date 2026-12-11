@@ -111,23 +111,21 @@ function doAbility(b, unit, action) {
   const rad = ability.rad ?? 0;
   const isAlly = ability.target === 'ally';
 
+  if (!action.paid) unit.mp = (unit.mp ?? 0) - mpCost;
+
   if (ability.name === 'Cleanse') {
-    unit.mp = (unit.mp ?? 0) - mpCost;
     return doCleanse(b, unit, t);
   }
 
   if (ability.name === 'Renewal') {
-    unit.mp = (unit.mp ?? 0) - mpCost;
     return doRenewal(b, unit, t, ability);
   }
 
   if (ability.name === 'Last Rite') {
-    unit.mp = (unit.mp ?? 0) - mpCost;
     return doLastRite(b, unit, t, ability);
   }
 
   if (ability.heal != null) {
-    unit.mp = (unit.mp ?? 0) - mpCost;
     if (rad > 0 && action.at) {
       const ax = action.at.x, ay = action.at.y;
       const targets = b.units.filter(u => u.hp > 0 && u.team === unit.team &&
@@ -148,8 +146,6 @@ function doAbility(b, unit, action) {
     if (ability.status) applyStatus(t, ability.status, ability.statusDuration ?? 4);
     return { kind: 'heal', target: t, heal, ability };
   }
-
-  unit.mp = (unit.mp ?? 0) - mpCost;
   if ((ability.charge ?? 0) > 0) {
     return { kind: 'cast', pending: true, cast: { ct: 0, charge: ability.charge, caster: unit, ability, at: action.at }, target: t };
   }
@@ -231,7 +227,7 @@ export function resolve(b, unit, action) {
     unit.turn.acted = true;
     results.push(doAttack(b, unit, action));
   } else if (action.kind === 'ability') {
-    if (!canAct(b, unit, action.target, action.ability)) return results;
+    if (!action.paid && !canAct(b, unit, action.target, action.ability)) return results;
     unit.turn.acted = true;
     results.push(doAbility(b, unit, action));
   } else if (action.kind === 'item') {
