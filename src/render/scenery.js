@@ -2,22 +2,25 @@ import * as THREE from 'three';
 import { prop } from '../art/props.js';
 import { PALETTE } from '../art/palette.js';
 
+// The battle camera frames the ACTIVE UNIT and tracks it every frame (battle.js), so what
+// the opening view sees is a band around that unit, not the whole board. B1 opens on the
+// village party at 0,6; the visible far ground is the band z < -2 at x -6.5..-2.5. Anything
+// placed at z 13.5+ falls off the near edge of frame and is never seen.
 const PLANS = {
   b1: [
-    // Village cluster behind far rows (y 13.5) — houses grouped
-    [-2.5, 13.5, 'house'], [0.5, 13.5, 'house'], [3.5, 13.5, 'house'],
-    [-1.5, 15.5, 'house'], [1.5, 15.5, 'house'],
-    // Fences along board sides (x -2.5 and x 13.5, outside the play area)
+    // Village on the visible far side, houses grouped
+    [-4.5, -2.5, 'house'], [-2.5, -2.5, 'house'], [-6.5, -2.5, 'house'],
+    [-4.5, -4.5, 'house'],
+    // Fences along board sides (outside the play area)
     [-2.5, 0.5, 'fence'], [-2.5, 2.5, 'fence'], [-2.5, 4.5, 'fence'], [-2.5, 6.5, 'fence'], [-2.5, 8.5, 'fence'],
     [13.5, 0.5, 'fence'], [13.5, 2.5, 'fence'], [13.5, 4.5, 'fence'], [13.5, 6.5, 'fence'], [13.5, 8.5, 'fence'],
     // Crates beside houses
-    [-3.5, 14.5, 'crate'], [-0.5, 14.5, 'crate'], [2.5, 14.5, 'crate'],
+    [-3.5, -3.5, 'crate'], [-5.5, -3.5, 'crate'], [-0.5, -3.5, 'crate'],
     // Trees around the village and board edges
-    [-2.5, 16.5, 'tree'], [4.5, 15.5, 'tree'], [6.5, 14.5, 'tree'], [8.5, 15.5, 'tree'],
-    [-4.5, -2.5, 'tree'], [-2.5, -2.5, 'dead-tree'], [6, -4.5, 'tree'], [13.5, -2.5, 'dead-tree'],
-    [13.5, 10.5, 'tree'], [-2.5, 10.5, 'dead-tree'],
+    [-6.5, -4.5, 'tree'], [4.5, -4.5, 'tree'], [-6.5, 0.5, 'tree'], [-6.5, 4.5, 'tree'],
+    [-4.5, 10.5, 'dead-tree'], [-2.5, 10.5, 'dead-tree'], [13.5, 10.5, 'tree'],
     // Rocks scattered
-    [6, 16.5, 'rock'], [10.5, 13.5, 'rock'], [-4.5, 6, 'rock'], [-4.5, 9, 'rock'],
+    [-4.5, 6, 'rock'], [-4.5, 9, 'rock'], [6, -6.5, 'rock'], [10.5, -4.5, 'rock'],
   ],
 };
 
