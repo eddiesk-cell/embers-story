@@ -132,17 +132,21 @@ function tryAbilities(state, enemy, target, allies) {
 }
 
 // GDD §8 Hollow Warden boss script: phase-gated abilities on their turn counts.
+// GDD §6: a burned caster never starts a delayed spell — skip it and fall through.
 function bossScript(state, enemy) {
+  const burned = enemy.statuses?.some((s) => s.id === 'burn');
   const ph = enemy.phase || 1;
   const t = enemy.turnsInPhase || 0;
   if (ph === 3 && t % 2 === 0 && t > 0) {
     const ab = (enemy.abilities || []).find((a) => a.name === 'Emberfall');
+    if (burned && (ab?.charge ?? 0) > 0) return null;
     const pool = state.units.filter((u) => u.side === 'player' && alive(u));
     if (ab && canAct(state, enemy, pool[0], ab) && pool.some((u) => dist(enemy, u) <= 5 && u.hp / u.maxHp < 0.6))
       return { kind: 'ability', ability: ab.name, target: pool.filter((u) => dist(enemy, u) <= 5).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] };
   }
   if (ph === 2 && t % 3 === 0 && t > 0) {
     const ab = (enemy.abilities || []).find((a) => a.name === 'Cinder Wall');
+    if (burned && (ab?.charge ?? 0) > 0) return null;
     if (ab && canAct(state, enemy, enemy, ab)) return { kind: 'ability', ability: ab.name, target: enemy };
   }
   return null;
