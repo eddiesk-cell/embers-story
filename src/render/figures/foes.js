@@ -129,7 +129,7 @@ export function buildCompactCrossbow({ team } = {}) {
   const weapon = buildCrossbow();
   return buildBase({ team }, {
     clothHex: cloth, tabardHex: tabard, bootHex: P.ink, beltHex: P.steelD,
-    helmHex: 0x5a4a3a, weapon,
+    helmHex: 0x5a4a3a, weapon, weaponKind: 'forward',
   }, { shorter: true, hooded: true, thinLimbs: true, twoHanded: true });
 }
 
