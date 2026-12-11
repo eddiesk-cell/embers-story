@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { get } from '../data/maps/index.js';
 import { buildTerrain } from '../render/terrain.js';
+import { buildScenery } from '../render/scenery.js';
 import { lightRig } from '../render/lights.js';
 import { battleCamera } from '../render/camera.js';
 import { createPostfx } from '../render/postfx.js';
@@ -20,9 +21,11 @@ export async function create(ctx) {
   const map = get(mapId);
 
   const scene3 = new THREE.Scene();
-  scene3.background = new THREE.Color('#101828');
+  // p7-scenery-story: dawn sky (B1's time of day, per ART.md §1 sky-dawn) instead of one flat colour.
+  scene3.background = new THREE.Color(PALETTE['sun-dawn']);
 
   const terrain = buildTerrain(map, scene3);
+  buildScenery(map, scene3);
   const rig = lightRig(scene3, mapId);
 
   const battle = battleCamera({ lookAt: () => {} });
