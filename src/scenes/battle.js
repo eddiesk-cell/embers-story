@@ -101,17 +101,13 @@ export function create(ctx) {
   const torchTiles = new Set(tileProps.torch.map(([x, z]) => `${x},${z}`));
   const pillarTiles = new Set(tileProps.pillar.map(([x, z]) => `${x},${z}`));
 
-  // Shrink terrain blocks on pillar tiles so they don't read as square blocks.
+  // Flatten terrain blocks on pillar tiles to floor level so columns replace the block.
   scene.traverse((o) => {
     if (o.userData?.tile && o.geometry?.attributes?.position) {
       const key = `${o.userData.tile.x},${o.userData.tile.y}`;
       if (pillarTiles.has(key)) {
-        const cx = o.userData.tile.x + 0.5, cz = o.userData.tile.y + 0.5;
         const pos = o.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          pos.setX(i, cx + (pos.getX(i) - cx) * 0.9);
-          pos.setZ(i, cz + (pos.getZ(i) - cz) * 0.9);
-        }
+        for (let i = 0; i < pos.count; i++) pos.setY(i, 0);
         pos.needsUpdate = true;
         o.geometry.computeBoundingSphere();
       }
@@ -155,8 +151,7 @@ export function create(ctx) {
     const capital = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.2, 16), stoneMat);
     capital.position.y = 1.5;
     group.add(capital);
-    const h = tileTop(tx, tz);
-    group.position.set(tx + 0.5, h, tz + 0.5);
+    group.position.set(tx + 0.5, 0, tz + 0.5);
     scene.add(group);
   }
 
