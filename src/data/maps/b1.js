@@ -3,7 +3,7 @@
 // haystacks 2,8 / 8,3 / 9,9 h 2 blocked, shallow water 10,6. heights[y][x] = tiles[y][x].h * 0.5
 // (plain numbers, world units, ART §2); kinds[y][x] = ART §2 render kind (road->dirt, hay->sand,
 // shallowwater->water). Party: Seryn 1,6; Tomas 1,7; Mother Heslop 0,6.
-// Enemies: 3x Moss Toad Lv1 at 8,4 / 9,6 / 7,5. Reward 300 marks / 120 EXP / 60 JP.
+// Enemies: 3x Compact Soldier Lv1 at 8,4 / 9,6 / 7,9. Reward 300 marks / 120 EXP / 60 JP.
 import { makeRng } from '../../core/rng.js';
 import { PALETTE, grade } from '../../art/palette.js';
 
@@ -51,9 +51,9 @@ export const B1 = {
     { id: 'heslop', name: 'Mother Heslop', job: 'Emberwright', start: { x: 0, y: 6 } },
   ],
   enemies: [
-    { id: 'moss-toad', name: 'Moss Toad', lv: 1, n: 1, start: { x: 8, y: 4 } },
-    { id: 'moss-toad', name: 'Moss Toad', lv: 1, n: 1, start: { x: 9, y: 6 } },
-    { id: 'moss-toad', name: 'Moss Toad', lv: 1, n: 1, start: { x: 7, y: 5 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 8, y: 4 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 9, y: 6 } },
+    { id: 'compact-soldier', name: 'Compact Soldier', lv: 1, n: 1, start: { x: 7, y: 5 } },
   ],
   objective: 'Defeat all enemies (guided, tutorial §11).',
   reward: { marks: 300, exp: 120, jp: 60 },
