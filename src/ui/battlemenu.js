@@ -224,12 +224,17 @@ export function createBattleMenu(layer) {
   });
 
   function drawFacing() {
+    const rows = 1;
+    const h = ROW_Y0 + rows * ROW_H + PAD + KEYS_H;
+    canvas.width = 160 * S; canvas.height = h * S;
+    canvas.style.width = `${160 * S}px`;
+    canvas.style.height = `${h * S}px`;
     const g = canvas.getContext('2d');
     g.imageSmoothingEnabled = false;
-    frame(g, 0, 0, 160, ROW_Y0 + ROW_H + PAD + KEYS_H, 'Wait — face', 'panel');
+    frame(g, 0, 0, 160, h, 'Wait: face', 'panel');
     drawText(g, DIRS[facingIdx], 20 * S, ROW_Y0 * S, { colour: PALETTE.paper, scale: 1 });
     drawCursor(g, 4 * S, ROW_Y0 * S);
-    drawKeys(g, ROW_Y0 + ROW_H);
+    drawKeys(g, ROW_Y0 + rows * ROW_H);
   }
 
   return {
