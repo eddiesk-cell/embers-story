@@ -21,8 +21,12 @@ function elementMul(attEl, def) {
 }
 
 // GDD §3: dmg = round(PA * weaponPower / 100 * 100 / (def + 100))
+// GDD §6: Burn reduces physical damage by 15%.
 export function physicalDamage(att, def) {
-  return Math.round(att.PA * (att.weaponPower ?? 100) / 100 * 100 / ((def.pdef ?? 0) + 100));
+  let dmg = Math.round(att.PA * (att.weaponPower ?? 100) / 100 * 100 / ((def.pdef ?? 0) + 100));
+  const burn = att.burn || (att.statuses || []).some((s) => s.id === 'burn');
+  if (burn) dmg = Math.floor(dmg * 0.85);
+  return dmg;
 }
 
 // GDD §3: dmg = round(MA * abilityPower / 100 * 100 / (mdef + 100)), then elemental multiplier

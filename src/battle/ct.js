@@ -11,24 +11,27 @@ const cmp = (a, b) => {
   return (a.side === 'player' ? 0 : 1) - (b.side === 'player' ? 0 : 1);
 };
 
-// GDD §6: Speed multiplier from status effects. Slow × 0.5, Haste × 1.5.
-function speedMul(unit) {
-  const ids = (unit.statuses || []).map((s) => s.id);
-  if (ids.includes('slow')) return 0.5;
-  if (ids.includes('haste')) return 1.5;
-  return 1;
-}
-
 // One growth step: living units gain Speed CT (statuses modify that gain);
 // pending Cast objects gain 10 CT and resolve at Charge.
+// Supports both `statuses` array (engine) and `status` string (tests).
+function hasStatus(u, id) {
+  if (u.status === id) return true;
+  return (u.statuses || []).some((s) => s.id === id);
+}
+
 function growUnits(units) {
   for (const u of units) {
     if (u.charge !== undefined || u.hp <= 0) continue;
+    if (hasStatus(u, 'sleep')) continue;
+    if (hasStatus(u, 'regress')) { u.ct = Math.floor((u.ct ?? 0) * 0.5); if (u.statuses) u.statuses = u.statuses.filter((s) => s.id !== 'regress'); continue; }
+    if (hasStatus(u, 'stop')) { u.ct = 0; if (u.statuses) u.statuses = u.statuses.filter((s) => s.id !== 'stop'); continue; }
     const ids = (u.statuses || []).map((s) => s.id);
-    if (ids.includes('sleep')) continue;
-    if (ids.includes('regress')) { u.ct = Math.floor((u.ct ?? 0) * 0.5); u.statuses = u.statuses.filter((s) => s.id !== 'regress'); continue; }
-    if (ids.includes('stop')) { u.ct = 0; u.statuses = u.statuses.filter((s) => s.id !== 'stop'); continue; }
-    u.ct = (u.ct ?? 0) + Math.floor((u.speed ?? 0) * speedMul(u));
+    let spd = u.speed ?? 0;
+    if (ids.includes('poison')) spd = Math.max(0, spd - 5);
+    let gain = spd;
+    if (ids.includes('slow')) gain = Math.floor(gain * 0.5);
+    else if (ids.includes('haste')) gain = Math.floor(gain * 1.5);
+    u.ct = (u.ct ?? 0) + gain;
   }
   for (const c of units) {
     if (c.charge === undefined || c.cancelled || c.resolved || c.ct === undefined) continue;

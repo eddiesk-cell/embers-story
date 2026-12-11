@@ -61,7 +61,7 @@ function doAttack(b, unit, action) {
   const t = action.target;
   const hit = rollHit(b, unit, t, 90);
   if (!hit) return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, miss: true };
-  const dmg = physicalDamage({ PA: unit.pa ?? 0, weaponPower: action.weapon?.power ?? 100 }, { pdef: t.paDef ?? 0 });
+  const dmg = physicalDamage({ PA: unit.pa ?? 0, weaponPower: action.weapon?.power ?? 100, burn: unit.burn, statuses: unit.statuses }, { pdef: t.paDef ?? 0 });
   const cc = critChance(unit, t);
   const crit = b.rng.chance(cc / 100);
   const applied = applyDamage(t, dmg, { crit });
@@ -69,16 +69,26 @@ function doAttack(b, unit, action) {
   return { kind: 'attack', from: { x: unit.x ?? 0, y: unit.y ?? 0 }, target: t, damage: dmg, crit };
 }
 
-// GDD §6: Cleanse removes all negative statuses from target.
+// GDD §6: Cleanse removes all negative statuses and heals 20% max HP.
 function doCleanse(b, unit, t) {
   t.statuses = (t.statuses || []).filter((s) => s.id !== 'poison' && s.id !== 'burn' && s.id !== 'slow');
-  return { kind: 'cleanse', target: t, ability: { name: 'Cleanse' } };
+  const heal = Math.floor((t.maxHp ?? 30) * 0.2);
+  t.hp = Math.min(t.maxHp ?? t.hp, t.hp + heal);
+  return { kind: 'cleanse', target: t, heal, ability: { name: 'Cleanse' } };
 }
 
-// GDD §6: Renewal applies Regen status to target.
+// GDD §6: Renewal applies Regen status to target and all allies within rad 2,
+// heals each on entry. Heal scales with MA (healAmount formula).
 function doRenewal(b, unit, t, ability) {
-  applyStatus(t, 'regen', ability.statusDuration ?? 3);
-  return { kind: 'renewal', target: t, ability };
+  const rad = ability.rad ?? 2;
+  const targets = b.units.filter(u => u.hp > 0 && u.team === unit.team &&
+    Math.abs(u.x - t.x) + Math.abs(u.y - t.y) <= rad);
+  for (const ally of targets) {
+    const heal = Math.min(healAmount(ability.power ?? 100, unit.ma ?? 0, ally.maxHp), ally.maxHp - ally.hp);
+    ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+    applyStatus(ally, 'regen', ability.statusDuration ?? 3);
+  }
+  return { kind: 'renewal', target: t, targets, ability };
 }
 
 // GDD §6: Last Rite revives a Down ally at 50% HP, clears KO countdown.
