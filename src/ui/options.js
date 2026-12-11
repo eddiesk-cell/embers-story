@@ -12,8 +12,13 @@ import { musicSynth, setMusicLevels } from '../audio/tracks/index.js';
 // Push the chosen levels to the one shared synth, so the sound changes as the slider moves.
 function applyLevels() {
   const s = musicSynth();
-  setMusicLevels({ musicVolume: last.musicVolume, sfxVolume: last.sfxVolume, uiVolume: last.uiVolume, ambienceVolume: last.ambienceVolume });
-  s.setVolume?.(last.volume);
+  setMusicLevels({
+    musicVolume: last.musicVolume / 0.7,
+    sfxVolume: last.sfxVolume / 0.8,
+    uiVolume: last.uiVolume / 0.9,
+    ambienceVolume: last.ambienceVolume / 0.6,
+  });
+  s.setVolume?.(last.volume / 0.8);
 }
 
 // AUDIO "Levels and Ducking": five sliders, these defaults, 0.0-1.0 each.
