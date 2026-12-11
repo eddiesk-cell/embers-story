@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { grade, PALETTE } from '../art/palette.js';
+import { get as getMap } from '../data/maps/index.js';
 
 // ART §7 per-map overrides: fog density, bloom strength, vignette edge alpha, gradeStrength, exposure multiplier, extras.
 // p5-light: gradeStrength lowered across the board so the warm grade tints stop
@@ -148,8 +149,10 @@ export function createPostfx(renderer, scene, camera) {
   const focusPos = new THREE.Vector3(0, 0, 0);
   const proj = new THREE.Vector3();
   let hasFocus = false;
+  let boardSize = null;
 
   function setMap(mapId) {
+    boardSize = getMap(mapId)?.size || null;
     const cfg = MAPS[String(mapId || '').toLowerCase()] || NEUTRAL;
     const g = grade(mapId);
     bloom.strength = cfg.bloom;
@@ -189,9 +192,8 @@ export function createPostfx(renderer, scene, camera) {
   // Board size is read from the battle once when the map is set; the band then covers the
   // board's projected screen extent each frame instead of only the active unit's row.
   function boardBand() {
-    const size = window.__b?.map?.size;
-    if (!size) return null;
-    const w = size[0], h = size[1];
+    if (!boardSize) return null;
+    const [w, h] = boardSize;
     let minY = 1, maxY = 0;
     for (const [x, z] of [[0, 0], [w, 0], [0, h], [w, h]]) {
       const y = (proj.set(x, 0, z).project(camera).y * 0.5 + 0.5);
