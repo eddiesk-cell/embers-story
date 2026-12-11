@@ -39,6 +39,7 @@ export function createSynth(ctx) {
   const notes = [];
   let ducked = false;
   let vol = 0.8;
+  const level = { ...DEFAULT_GAIN }; // per-part settings from the Options screen
 
   function play(patch, freq, when = ctx.currentTime, dur) {
     const t = when;
@@ -183,9 +184,9 @@ export function createSynth(ctx) {
 
   function setVolume(v) {
     vol = v;
-    for (const [name, gain] of Object.entries(DEFAULT_GAIN))
-      buses[name].gain.value = gain * v;
-    if (ducked) buses.music.gain.value = 0.25 * v;
+    for (const name of Object.keys(DEFAULT_GAIN))
+      buses[name].gain.value = level[name] * vol;
+    if (ducked) buses.music.gain.value = 0.25 * vol;
   }
 
   function releaseAll() {
@@ -210,10 +211,18 @@ export function createSynth(ctx) {
     const t = ctx.currentTime;
     buses.music.gain.cancelScheduledValues(t);
     buses.music.gain.setValueAtTime(buses.music.gain.value, t);
-    buses.music.gain.linearRampToValueAtTime(DEFAULT_GAIN.music * vol, t + 0.3);
+    buses.music.gain.linearRampToValueAtTime(level.music * vol, t + 0.3);
     revGain.gain.cancelScheduledValues(t);
     revGain.gain.setValueAtTime(revGain.gain.value, t);
     revGain.gain.linearRampToValueAtTime(1, t + 0.3);
+  }
+
+  // Options screen: { musicVolume, sfxVolume, uiVolume, ambienceVolume }, each 0.0-1.0.
+  function setLevels(l) {
+    const map = { music: l.musicVolume, sfx: l.sfxVolume, ui: l.uiVolume, ambience: l.ambienceVolume };
+    for (const name of Object.keys(map))
+      if (typeof map[name] === 'number') level[name] = DEFAULT_GAIN[name] * map[name];
+    setVolume(vol);
   }
 
   function dispose() {
@@ -225,5 +234,5 @@ export function createSynth(ctx) {
     limiter.disconnect();
   }
 
-  return { play, release, releaseAll, restoreMusic, setDucking, setVolume, dispose, buses, limiter, reverb, revGain, ctx };
+  return { play, release, releaseAll, restoreMusic, setDucking, setVolume, setLevels, dispose, buses, limiter, reverb, revGain, ctx };
 }

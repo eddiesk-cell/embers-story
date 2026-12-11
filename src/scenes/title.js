@@ -160,9 +160,12 @@ export async function create(ctx) {
       goto(n.name, n.params);
     } else if (selected === 2) {
       canvas.style.display = 'none';
+      window.removeEventListener('keydown', keyHandler);
       openOptions(ctx.ui).then(() => {
         canvas.style.display = '';
+        selected = 0;
         draw();
+        setTimeout(() => window.addEventListener('keydown', keyHandler), 0);
       });
     }
   };

@@ -24,7 +24,7 @@ export const TRACKS = new Map([
 ]);
 
 // One real synth, shared with sfx, in the browser; a silent stub under node (no AudioContext).
-let synth = null, seq = null, current = null;
+let synth = null, seq = null, current = null, levels = null;
 const getSeq = () => {
   if (seq) return seq;
   if (typeof AudioContext === 'undefined') synth = { ctx: { currentTime: 0 }, play() {} };
@@ -39,6 +39,7 @@ export function playTrack(id) {
   synth.ctx.resume?.(); // browsers start audio suspended until a key or click
   s.stop();
   s.play(track);
+  if (levels) synth.setLevels?.(levels); // keep the chosen volumes across the track change
   current = id;
   return id;
 }
@@ -50,3 +51,10 @@ export function stopTrack() {
 }
 
 export const musicSynth = () => (getSeq(), synth); // the options screen sets volumes on it
+
+// The Options screen calls this with the chosen parts; kept and replayed on every track.
+export function setMusicLevels(l) {
+  levels = l;
+  const s = musicSynth();
+  s.setLevels?.(l);
+}
