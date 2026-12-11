@@ -242,6 +242,8 @@ export function create(ctx) {
     if (menuState.mode === 'main') {
       menu.key(e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' ? 'up'
         : e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' ? 'down'
+        : e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' ? 'left'
+        : e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' ? 'right'
         : e.key === 'Enter' || e.key === ' ' ? 'confirm'
         : e.key === 'Escape' ? 'cancel' : null);
     } else if (menuState.mode === 'move') {
