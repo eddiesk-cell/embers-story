@@ -170,34 +170,37 @@ export function buildMossToad({ team } = {}) {
   const belly = part(cap(0.2, 0.06), C.bone, 0);
   belly.position.set(0, 0.08, 0.12);
   bodyG.add(torso, belly);
-  for (let i = 0; i < 5; i++) {
-    const a = i * 1.3;
-    const lump = part(cap(0.045, 0.02), i % 2 ? C.mossD : C.mossL, 0);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9;
+    const lump = part(cap(0.055, 0.02), i % 2 ? C.mossD : C.mossL, 0);
     lump.rotation.x = Math.PI / 2;
-    lump.position.set(Math.cos(a) * 0.15, 0.3 - Math.abs(Math.cos(a)) * 0.06, -0.06 + Math.sin(a) * 0.12);
+    lump.position.set(Math.cos(a) * 0.16, 0.32 - Math.abs(Math.cos(a)) * 0.04, -0.08 + Math.sin(a) * 0.14);
     bodyG.add(lump);
   }
   for (let i = 0; i < 3; i++) {
-    const stem = part(cyl(0.015, 0.02, 0.04), C.bone, 0);
-    stem.position.set(-0.06 + i * 0.06, 0.36, -0.1 + i * 0.05);
-    const shroom = part(cap(0.03, 0.005), C.red, 0);
-    shroom.position.set(-0.06 + i * 0.06, 0.39, -0.1 + i * 0.05);
+    const x = -0.09 + i * 0.09, z = -0.16 + (i % 2) * 0.09;
+    const stem = part(cyl(0.02, 0.028, 0.07), C.bone, 0);
+    stem.position.set(x, 0.33, z);
+    const shroom = part(cap(0.045, 0.005), C.red, 0);
+    shroom.position.set(x, 0.375, z);
     bodyG.add(stem, shroom);
   }
 
-  // Wide flat head: long dark mouth line, two big raised eyes with pupils
+  // Wide flat head, wider than tall: mouth line lies on the face, raised eyes with pupils
   const headG = new THREE.Group();
   headG.name = 'head';
-  const skull = part(cap(0.2, 0.08), C.moss);
+  const skull = part(cap(0.15, 0.16), C.moss);
+  skull.rotation.z = Math.PI / 2;
+  skull.scale.set(1, 0.9, 0.75);
   skull.position.y = 0.02;
-  const mouth = part(box(0.3, 0.025, 0.06), C.mossD, 0);
-  mouth.position.set(0, 0.0, 0.21);
-  for (const x of [-0.1, 0.1]) {
-    const dome = part(cap(0.055, 0.03), C.mossL);
-    dome.position.set(x, 0.14, 0.08);
+  const mouth = part(box(0.24, 0.03, 0.03), C.mossD, 0);
+  mouth.position.set(0, 0.0, 0.115);
+  for (const x of [-0.09, 0.09]) {
+    const dome = part(cap(0.055, 0.025), C.mossL);
+    dome.position.set(x, 0.12, 0.06);
     headG.add(dome);
   }
-  const eyesG = makeEyes([[-0.1, 0.17, 0.14], [0.1, 0.17, 0.14]], C.glow, 0.035);
+  const eyesG = makeEyes([[-0.09, 0.14, 0.11], [0.09, 0.14, 0.11]], C.glow, 0.035);
   eyesG.children.forEach((e) => {
     const pupil = part(cap(0.015, 0.005), P.ink, 0);
     pupil.position.set(e.position.x, e.position.y, e.position.z + 0.03);
@@ -237,7 +240,7 @@ export function buildMossToad({ team } = {}) {
   };
 
   rig.torso.position.set(0, 0.1, 0);
-  rig.head.position.set(0, 0.32, 0.24);
+  rig.head.position.set(0, 0.32, 0.36);
   rig.armL.position.set(-0.2, 0.28, 0.12);
   rig.armR.position.set(0.2, 0.28, 0.12);
   rig.legL.position.set(-0.18, 0.24, -0.12);
@@ -263,7 +266,7 @@ export function buildMossToad({ team } = {}) {
     },
     idle: (r, b) => { r.torso.scale.setScalar(1 + b * 0.03); },
     attack: (r, k) => {
-      r.head.position.z = 0.42 + 0.3 * ease(k < 0.5 ? k / 0.5 : 1 - (k - 0.5) / 0.5);
+      r.head.position.z = 0.54 + 0.3 * ease(k < 0.5 ? k / 0.5 : 1 - (k - 0.5) / 0.5);
       r.head.rotation.x = -0.2 * k;
       r.torso.rotation.x = 0.12 * k;
     },
@@ -280,24 +283,23 @@ export function buildAshWraith({ team } = {}) {
   rig.armL.name = 'armL'; rig.armR.name = 'armR';
   rig.legL.name = 'legL'; rig.legR.name = 'legR';
 
-  // Robe: cone falling from the shoulders, ragged hem of strips at uneven lengths
+  // Robe: wide ragged hem below, narrow shoulders above, so it widens downward
   const bodyG = new THREE.Group();
   bodyG.name = 'body';
-  const robe = part(cone(0.26, 0.55), C.stoneD);
-  robe.rotation.x = Math.PI;
+  const robe = part(cone(0.15, 0.55), C.stoneD);
   robe.position.y = 0.27;
   const hem = [];
   for (let i = 0; i < 6; i++) {
     const len = 0.12 + (i % 3) * 0.05;
     const strip = part(cone(0.045, len), C.stoneD);
     strip.rotation.x = Math.PI;
-    strip.position.set(-0.1 + i * 0.04, 0.02 - len / 2, (i % 2) * 0.04 - 0.02);
+    strip.position.set(-0.1 + i * 0.04, 0.05 - len / 2, (i % 2) * 0.06 - 0.03);
     hem.push(strip);
     bodyG.add(strip);
   }
   bodyG.add(robe);
   // Drifting embers close to the body
-  for (const [ex, ey, ez] of [[0.2, 0.4, 0.1], [-0.22, 0.55, -0.05], [0.05, 0.15, 0.18]]) {
+  for (const [ex, ey, ez] of [[0.2, 0.4, 0.1], [-0.14, 0.45, -0.02], [0.05, 0.15, 0.18]]) {
     const ember = part(cap(0.02, 0.005), C.emberL, 0);
     ember.position.set(ex, ey, ez);
     bodyG.add(ember);
@@ -312,7 +314,7 @@ export function buildAshWraith({ team } = {}) {
   brow.position.set(0, 0.14, 0.02);
   const dark = part(cap(0.11, 0.05), P.ink, 0);
   dark.position.set(0, 0.05, 0.1);
-  const eyesG = makeEyes([[-0.05, 0.07, 0.16], [0.05, 0.07, 0.16]], C.glow);
+  const eyesG = makeEyes([[-0.05, 0.07, 0.17], [0.05, 0.07, 0.17]], C.glow, 0.03);
   headG.add(hood, brow, dark, eyesG);
 
   // Thin arms out of wide sleeves, ending in clawed hands
@@ -320,7 +322,7 @@ export function buildAshWraith({ team } = {}) {
     const g = new THREE.Group();
     g.name = side;
     const sleeve = part(cone(0.09, 0.16), C.stoneD);
-    sleeve.position.y = -0.06;
+    sleeve.position.y = -0.08;
     const arm = part(cap(0.035, 0.14), C.stone);
     arm.position.y = -0.18;
     const hand = part(cap(0.04, 0.02), C.stoneD);
