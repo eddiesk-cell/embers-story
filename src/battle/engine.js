@@ -111,12 +111,15 @@ function runEnemyTurn(b, enemy) {
     if (action.kind === 'attack' || action.kind === 'ability') {
       if (enemy.turn.acted) break;
       const ab = action.kind === 'ability' ? findAbility(enemy, action.ability) : null;
+      if (ab && (enemy.mp ?? 0) < (ab.mp ?? 0)) break;
+      if (ab) enemy.mp = (enemy.mp ?? 0) - (ab.mp ?? 0);
       const results = resolve(b, enemy, {
         kind: action.kind,
         target: action.target,
         ability: ab,
         at: action.at,
         turn: b.turnCount,
+        paid: !!ab,
       });
       enemy.turn.acted = true;
       processResults(b, enemy, results);
@@ -197,7 +200,7 @@ function resolveCasts(b) {
 
     if (ab.heal != null) {
       if (t && t.hp > 0) {
-        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount });
+      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount, paid: true });
         processResults(b, c.caster, results);
       }
     } else if (rad > 0 && c.at) {
@@ -206,11 +209,11 @@ function resolveCasts(b) {
         Math.abs(u.x - c.at.x) + Math.abs(u.y - c.at.y) <= rad
       );
       for (const target of hits) {
-        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target, at: c.at, turn: b.turnCount });
+        const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target, at: c.at, turn: b.turnCount, paid: true });
         processResults(b, c.caster, results);
       }
     } else if (t && t.hp > 0) {
-      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount });
+      const results = resolve(b, c.caster, { kind: 'ability', ability: ab, target: t, turn: b.turnCount, paid: true });
       processResults(b, c.caster, results);
     }
 
@@ -309,7 +312,7 @@ export function command(b, action) {
         done: false,
       });
     } else {
-      const results = resolve(b, unit, { kind: 'ability', ability: ab, target, at: action.at, turn: b.turnCount });
+      const results = resolve(b, unit, { kind: 'ability', ability: ab, target, at: action.at, turn: b.turnCount, paid: true });
       processResults(b, unit, results);
     }
 
