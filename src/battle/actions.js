@@ -4,6 +4,7 @@ import { physicalDamage, magicalDamage, critChance, hitChance, healAmount, apply
 import { applyStatus } from './status.js';
 import { endTurn } from './ct.js';
 import { makeRng } from '../core/rng.js';
+import { getState } from '../core/state.js';
 
 // GDD §2: tile enterable and within move budget (grid Dijkstra decides pathability).
 export function canMove(b, unit, tile) {
@@ -193,14 +194,25 @@ function doAbility(b, unit, action) {
   return { kind: 'ability', target: t, damage: dmg, ability };
 }
 
-// GDD §7 item: flat heal, overflow wasted. Remove from inventory.
+// GDD §7 item: effect by kind of item, target an ally within range.
 function doItem(b, unit, action) {
   const t = action.target;
   const item = action.item || {};
-  const heal = Math.min(item.heal ?? 0, t.maxHp - t.hp);
-  t.hp += heal;
-  if (b.inventory && b.inventory[item.id]) b.inventory[item.id]--;
-  return { kind: 'item', target: t, heal };
+  let heal = 0;
+  if (item.heal) { heal = Math.min(item.heal, t.maxHp - t.hp); t.hp += heal; }
+  if (item.mp) t.mp = (t.mp ?? 0) + item.mp;
+  if (item.removes) {
+    const bad = item.removes === 'all-bad' ? ['poison', 'burn', 'slow'] : [item.removes];
+    t.statuses = (t.statuses || []).filter((s) => !bad.includes(s.id));
+  }
+  if (item.status) applyStatus(t, item.status, 4);
+  if (item.reviveHpPct && t.hp <= 0 && t.ko) {
+    t.hp = Math.max(1, Math.floor(t.maxHp * item.reviveHpPct / 100));
+    t.ko = false; t.koCountdown = 0; t.koTurn = undefined;
+  }
+  const inv = getState().inventory;
+  if (inv?.items?.[item.id]) { inv.items[item.id]--; if (!inv.items[item.id]) delete inv.items[item.id]; }
+  return { kind: 'item', target: t, item: item.id, heal };
 }
 
 // Resolve an action; GDD §1: one turn, one CT cost. Track unit.turn across calls.
