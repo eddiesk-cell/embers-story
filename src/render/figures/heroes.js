@@ -302,6 +302,7 @@ export function buildSilkcut({ team } = {}) {
   Object.values(rig).forEach((r) => root.add(r));
   gripWeapon(armL.hand, buildDagger(P.steel, P.ink), 'forward');
   gripWeapon(armR.hand, buildDagger(P.steel, P.ink), 'forward');
+  root.traverse((o) => { if (o.name === 'weapon') { o.rotation.x -= 0.9; } });
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
