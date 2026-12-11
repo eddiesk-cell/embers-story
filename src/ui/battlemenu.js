@@ -134,7 +134,6 @@ export function createBattleMenu(layer) {
 
   function enter(m) {
     mode = m; cursor = 0; scroll = 0; facingIdx = 2;
-    if (window.__menu) window.__menu.mode = m === 'status' ? 'main' : m === 'act' ? 'move' : m === 'target' ? 'target' : m;
     if (m === 'target') list = targets();
     else list = entries(m);
     redraw();
@@ -162,7 +161,7 @@ export function createBattleMenu(layer) {
       if (e.text === 'Act') enter('act');
       else if (e.text === 'Status') enter('status');
       else if (e.text === 'Move') done({ kind: 'move' });
-      else if (e.text === 'Wait') { mode = 'wait'; if (window.__menu) window.__menu.mode = 'wait'; redraw(); return; }
+      else if (e.text === 'Wait') { mode = 'wait'; redraw(); return; }
       return;
     }
     if (mode === 'act') {

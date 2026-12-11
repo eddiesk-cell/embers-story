@@ -87,7 +87,7 @@ export function create(ctx) {
   scene.add(hlGroup);
 
   let menuState = null; // { mode: 'main'|'move'|'target'|'wait', pending, cells, targets }
-  Object.defineProperty(window, '__menu', { get: () => menuState, configurable: true });
+
   let menuPromise = null, menuOpenFor = null, refuseMsg = '', refuseT = 0, refuseEl = null;
 
   const tileTop = (x, y) => (b.map.heights ? b.map.heights[y]?.[x] ?? 0 : 0);
@@ -162,7 +162,7 @@ export function create(ctx) {
   on('turn:unit', () => { menuState = null; menuOpenFor = null; }),
   ];
 
-  window.__b = b;
+
   window.__ember = window.__ember || {};
   window.__ember.battle = { turn: b.turnCount, result: b.phase, map: mapId };
 
