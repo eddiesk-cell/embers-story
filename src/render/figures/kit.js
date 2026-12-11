@@ -195,15 +195,30 @@ export function buildSword(gripHex, guardHex, bladeHex) {
 export function buildBow(limbHex, stringHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const limbTop = part(cap(0.015, 0.3), limbHex || P.ink, 0);
-  limbTop.position.set(0, 0.42, 0);
-  limbTop.rotation.z = 0.25;
-  const limbBottom = part(cap(0.015, 0.3), limbHex || P.ink, 0);
-  limbBottom.position.set(0, 0.08, 0);
-  limbBottom.rotation.z = -0.25;
-  const string = part(cyl(0.005, 0.005, 0.8), stringHex || P.goldL, 0);
-  string.position.set(0.06, 0.25, 0);
-  g.add(limbTop, limbBottom, string);
+  const limb = limbHex || P.ink;
+  const stringHexC = stringHex || P.goldL;
+  // Curved limbs: three tapered segments per side, curving forward. The grip sits at
+  // the bottom so the whole bow rises above the fist and never dips into the floor.
+  const seg = (y, r, len, bend, z) => {
+    const s = part(cap(r, len), limb, 0);
+    s.position.set(z, y, 0);
+    s.rotation.z = bend;
+    return s;
+  };
+  g.add(
+    seg(0.62, 0.012, 0.16, 0.35, 0.05),
+    seg(0.48, 0.016, 0.16, 0.28, 0.04),
+    seg(0.34, 0.02, 0.16, 0.2, 0.02),
+    seg(0.20, 0.02, 0.16, -0.2, 0.02),
+    seg(0.06, 0.016, 0.16, -0.28, 0.04),
+    seg(-0.08, 0.012, 0.16, -0.35, 0.05),
+  );
+  const grip = part(cap(0.03, 0.1), P.gold, 0);
+  grip.position.y = 0.0;
+  g.add(grip);
+  const string = part(cyl(0.004, 0.004, 0.86), stringHexC, 0);
+  string.position.set(0.06, 0.27, 0);
+  g.add(string);
   return g;
 }
 
@@ -236,10 +251,13 @@ export function buildGnarledStaff(shaftHex, orbHex) {
 export function buildDagger(bladeHex, gripHex) {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const grip = part(cap(0.02, 0.08), gripHex || P.ink, 0);
-  const blade = part(box(0.03, 0.40, 0.012), bladeHex || P.steel);
-  blade.position.set(0, 0.24, 0);
-  g.add(grip, blade);
+  const handle = part(cap(0.02, 0.06), gripHex || P.ink, 0);
+  const guard = part(cap(0.045, 0.012), P.gold, 0);
+  guard.rotation.x = Math.PI / 2;
+  guard.position.y = 0.05;
+  const blade = part(box(0.09, 0.27, 0.014), bladeHex || P.steel);
+  blade.position.set(0, 0.2, 0);
+  g.add(handle, guard, blade);
   return g;
 }
 
