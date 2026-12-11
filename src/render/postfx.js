@@ -185,13 +185,38 @@ export function createPostfx(renderer, scene, camera) {
   window.addEventListener('resize', () => setSize());
 
   let time = 0;
+  // p8-focus: sharp zone = the whole board wherever the camera looks (ART §7 tilt-shift).
+  // Board size is read from the battle once when the map is set; the band then covers the
+  // board's projected screen extent each frame instead of only the active unit's row.
+  function boardBand() {
+    const size = window.__b?.map?.size;
+    if (!size) return null;
+    const w = size[0], h = size[1];
+    let minY = 1, maxY = 0;
+    for (const [x, z] of [[0, 0], [w, 0], [0, h], [w, h]]) {
+      const y = (proj.set(x, 0, z).project(camera).y * 0.5 + 0.5);
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    return { mid: (minY + maxY) / 2, half: (maxY - minY) / 2 };
+  }
   function render(dt) {
     time += dt;
     setSize();
     // ART §7: focus band centred on the active unit's screen position, projected each frame.
     const focusY = hasFocus ? THREE.MathUtils.clamp(proj.copy(focusPos).project(camera).y * 0.5 + 0.5, 0, 1) : 0.5;
-    blurH.uniforms.uFocusY.value = focusY;
-    blurV.uniforms.uFocusY.value = focusY;
+    const band = boardBand();
+    if (band) {
+      blurH.uniforms.uFocusY.value = band.mid;
+      blurV.uniforms.uFocusY.value = band.mid;
+      blurH.uniforms.uBand.value = band.half;
+      blurV.uniforms.uBand.value = band.half;
+    } else {
+      blurH.uniforms.uFocusY.value = focusY;
+      blurV.uniforms.uFocusY.value = focusY;
+      blurH.uniforms.uBand.value = 0.15;
+      blurV.uniforms.uBand.value = 0.15;
+    }
     shimmer.uniforms.uTime.value = time;
     final.uniforms.uTime.value = time;
     composer.render();
