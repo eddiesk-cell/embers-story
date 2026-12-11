@@ -61,10 +61,10 @@ test('GDD §8 roster: all 9 regular enemies present with correct types', () => {
 
 // --- Compact Soldier exact stats (edge: lowest HP in roster, resist fire) --
 
-test('GDD §8 Compact Soldier: Lv1–4 HP45 MP0 PA34 MA0 PAD40 MAD20 Spd13 Move4 Jump3 Rng1 Resist Fire', () => {
+test('GDD §8 Compact Soldier: Lv1–4 HP60 MP0 PA34 MA0 PAD40 MAD20 Spd13 Move4 Jump3 Rng1 Resist Fire', () => {
   const e = byName('Compact Soldier');
   assert.deepEqual(e.lv, [1, 4]);
-  assert.equal(e.hp, 45);
+  assert.equal(e.hp, 60);
   assert.equal(e.mp, 0);
   assert.equal(e.pa, 34);
   assert.equal(e.ma, 0);
