@@ -166,13 +166,34 @@ export function buildSisterIlyra({ team } = {}) {
 function buildCrossbow() {
   const g = new THREE.Group();
   g.name = 'weapon';
-  const stock = part(box(0.07, 0.38, 0.05), 0x4a3a2a);
-  stock.position.set(0, 0.19, 0);
-  const bow = part(box(0.38, 0.05, 0.05), P.steelD);
-  bow.position.set(0, 0.30, 0.03);
-  const string = part(box(0.02, 0.02, 0.36), P.ink, 0);
-  string.position.set(0, 0.30, -0.15);
-  g.add(stock, bow, string);
+  const wood = 0x4a3a2a, woodD = 0x33261a, steel = P.steel, steelD = P.steelD;
+  // wooden stock, running up the arm so both hands hold it
+  const stock = part(box(0.06, 0.40, 0.06), wood);
+  stock.position.set(0, 0.20, 0);
+  const grip = part(box(0.05, 0.10, 0.05), woodD);
+  grip.position.set(0, 0.02, -0.04);
+  // curved limbs crosswise at the front end, each built from segments
+  const limb = (s) => {
+    const l = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const seg = part(box(0.09, 0.04, 0.035), i === 2 ? woodD : steel);
+      seg.position.set(s * (0.06 + i * 0.075), 0.34 - i * 0.022, 0.01);
+      seg.rotation.z = -s * 0.28;
+      l.add(seg);
+    }
+    return l;
+  };
+  const limbL = limb(-1), limbR = limb(1);
+  // string drawn back, plus the bolt lying on top of the stock
+  const string = part(box(0.26, 0.02, 0.02), P.ink, 0);
+  string.position.set(0, 0.30, -0.02);
+  const bolt = part(box(0.02, 0.30, 0.02), 0x8a7a5a, 0);
+  bolt.position.set(0, 0.24, 0.045);
+  const boltTip = part(cone(0.025, 0.06), steel);
+  boltTip.position.set(0, 0.40, 0.045);
+  const latch = part(box(0.05, 0.05, 0.05), steelD);
+  latch.position.set(0, 0.30, 0.02);
+  g.add(stock, grip, limbL, limbR, string, bolt, boltTip, latch);
   return g;
 }
 
