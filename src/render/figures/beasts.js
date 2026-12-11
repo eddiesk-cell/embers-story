@@ -321,16 +321,16 @@ export function buildAshWraith({ team } = {}) {
   const mkArm = (side) => {
     const g = new THREE.Group();
     g.name = side;
-    const sleeve = part(cone(0.09, 0.16), C.stoneD);
-    sleeve.position.y = -0.08;
+    const sleeve = part(cone(0.11, 0.18), C.stoneD);
+    sleeve.position.y = -0.09;
     const arm = part(cap(0.035, 0.14), C.stone);
-    arm.position.y = -0.18;
+    arm.position.y = -0.20;
     const hand = part(cap(0.04, 0.02), C.stoneD);
-    hand.position.y = -0.28;
+    hand.position.y = -0.30;
     for (const dx of [-0.025, 0, 0.025]) {
       const claw = part(cone(0.014, 0.06), C.stone, 0);
       claw.rotation.x = Math.PI;
-      claw.position.set(dx, -0.33, 0.01);
+      claw.position.set(dx, -0.35, 0.01);
       g.add(claw);
     }
     g.add(sleeve, arm, hand);
@@ -353,8 +353,8 @@ export function buildAshWraith({ team } = {}) {
 
   rig.torso.position.set(0, 0.45, 0);
   rig.head.position.set(0, 0.85, 0.06);
-  rig.armL.position.set(-0.24, 0.72, 0);
-  rig.armR.position.set(0.24, 0.72, 0);
+  rig.armL.position.set(-0.22, 0.72, 0);
+  rig.armR.position.set(0.22, 0.72, 0);
   rig.legL.position.set(-0.08, 0.3, 0);
   rig.legR.position.set(0.08, 0.3, 0);
 
