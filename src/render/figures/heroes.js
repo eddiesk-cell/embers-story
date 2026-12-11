@@ -137,7 +137,8 @@ export function buildLongshot({ team } = {}) {
   rig.torso.add(feather2);
 
   Object.values(rig).forEach((r) => root.add(r));
-  gripWeapon(armL.hand, buildBow('#5a3a2a', P.goldL), 'up');
+  const bow = gripWeapon(armL.hand, buildBow('#5a3a2a', P.goldL), 'level');
+  bow.position.x -= 0.16;
 
   const animator = makeAnimator(rig, root);
   return makeFigure(root, animator);
