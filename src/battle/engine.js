@@ -288,13 +288,13 @@ export function command(b, action) {
       if (dist < (ab.rngMin ?? 0) || dist > (ab.rngMax ?? 99)) return { ok: false, reason: 'out of range' };
     }
 
-    unit.mp = (unit.mp ?? 0) - (ab.mp ?? 0);
-    unit.turn.acted = true;
-
-    // GDD §6: Burn blocks delayed spells (charge > 0)
+    // GDD §6: Burn blocks delayed spells (charge > 0) — checked before the spend so the refusal costs nothing.
     if ((ab.charge ?? 0) > 0 && unit.statuses?.some((s) => s.id === 'burn')) {
       return { ok: false, reason: 'burned caster cannot start delayed spell' };
     }
+
+    unit.mp = (unit.mp ?? 0) - (ab.mp ?? 0);
+    unit.turn.acted = true;
 
     if ((ab.charge ?? 0) > 0) {
       b.casts.push({

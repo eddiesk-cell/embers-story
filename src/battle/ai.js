@@ -78,8 +78,10 @@ function leashed(state, enemy, grid, tx, ty) {
 // GDD §8 ability choice over the unit's ability list. Returns { kind:'ability', ... } or null.
 function tryAbilities(state, enemy, target, allies) {
   const grid = gridFor(state);
+  const burned = enemy.statuses?.some((s) => s.id === 'burn');
   for (const ab of enemy.abilities || []) {
     if (!canAct(state, enemy, target, ab)) continue;
+    if (burned && (ab.charge ?? 0) > 0) continue;   // GDD §6: burn blocks delayed spells; pick another action instead
     const side = ab.target === 'ally' ? 'enemy' : 'player';
     const pool = side === 'enemy' ? allies.filter((u) => u !== enemy && alive(u)) : state.units.filter((u) => u.side === 'player' && alive(u));
     const band = pool.filter((u) => inBand(dist(enemy, u), ab, enemy));
