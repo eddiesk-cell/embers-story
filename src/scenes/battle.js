@@ -87,6 +87,7 @@ export function create(ctx) {
   scene.add(hlGroup);
 
   let menuState = null; // { mode: 'main'|'move'|'target'|'wait', pending, cells, targets }
+
   let menuPromise = null, menuOpenFor = null, refuseMsg = '', refuseT = 0, refuseEl = null;
 
   const tileTop = (x, y) => (b.map.heights ? b.map.heights[y]?.[x] ?? 0 : 0);
@@ -161,6 +162,7 @@ export function create(ctx) {
   on('turn:unit', () => { menuState = null; menuOpenFor = null; }),
   ];
 
+
   window.__ember = window.__ember || {};
   window.__ember.battle = { turn: b.turnCount, result: b.phase, map: mapId };
 
@@ -182,20 +184,35 @@ export function create(ctx) {
     menuState.mode = 'target';
     menuState.pending = a;
     menuState.cursor = 0;
-    const living = b.units.filter((u) => u !== b.active && u.hp > 0);
-    const foes = living.filter((u) => (u.team || u.side) !== 'player');
-    const allies = living.filter((u) => (u.team || u.side) === 'player');
-    const rng = a.kind === 'attack'
-      ? { min: b.active.rngMin ?? 1, max: b.active.rngMax ?? 1 }
-      : { min: a.ability?.rngMin ?? 0, max: a.ability?.rngMax ?? 99 };
-    const candidates = a.kind === 'attack'
-      ? foes
-      : [...(a.kind === 'ability' && a.ability?.target === 'ally' ? allies : foes),
-         ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)];
-    menuState.targets = candidates.filter((u) => {
-      const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
-      return d >= rng.min && d <= rng.max;
-    });
+    const living = b.units.filter((u) => u.hp > 0);
+    const foes = living.filter((u) => u !== b.active && (u.team || u.side) !== 'player');
+    const allies = living.filter((u) => u !== b.active && (u.team || u.side) === 'player');
+    if (a.kind === 'item') {
+      // GDD §7: items heal/buff allies only — the user's own tile, never an enemy.
+      const self = { x: b.active.x, y: b.active.y };
+      const min = a.item.rngMin ?? 1, max = a.item.rngMax ?? 6;
+      const ok = (u) => {
+        const d = Math.abs(u.x - self.x) + Math.abs(u.y - self.y);
+        if (u === b.active) return d <= max; // own tile is always in range (dist 0 < min)
+        if (d > max || d < min) return false;
+        if (u.hp <= 0) return !!a.item.reviveHpPct;
+        return true;
+      };
+      const pool = a.item.reviveHpPct ? b.units.filter((u) => (u.team || u.side) === 'player') : allies;
+      menuState.targets = [b.active, ...pool].filter(ok);
+    } else {
+      const rng = a.kind === 'attack'
+        ? { min: b.active.rngMin ?? 1, max: b.active.rngMax ?? 1 }
+        : { min: a.ability?.rngMin ?? 0, max: a.ability?.rngMax ?? 99 };
+      const candidates = a.kind === 'attack'
+        ? foes
+        : [...(a.kind === 'ability' && a.ability?.target === 'ally' ? allies : foes),
+           ...(a.kind === 'ability' && a.ability?.target === 'ally' ? foes : allies)];
+      menuState.targets = candidates.filter((u) => {
+        const d = Math.abs(u.x - b.active.x) + Math.abs(u.y - b.active.y);
+        return d >= rng.min && d <= rng.max;
+      });
+    }
     if (!menuState.targets.length) { refuseMsg = 'No target in range'; refuseT = 1; }
     showHighlights();
   }

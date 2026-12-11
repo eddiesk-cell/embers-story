@@ -22,6 +22,51 @@ const PLANS = {
     // Rocks scattered
     [-4.5, 6, 'rock'], [-4.5, 9, 'rock'], [6, -6.5, 'rock'], [10.5, -4.5, 'rock'],
   ],
+  // B2 forest ravine: the party opens at 0,2, so the far band is z -4..-1 at x -9..6.
+  b2: [
+    [-4.5, -1.5, 'tree'], [-2.5, -1.5, 'tree'], [-0.5, -1.5, 'tree'], [2.5, -1.5, 'tree'],
+    [-6.5, -2.5, 'tree'], [-3.5, -2.5, 'dead-tree'], [-1.5, -2.5, 'tree'], [4.5, -2.5, 'dead-tree'],
+    [-5.5, -3.5, 'dead-tree'], [-2.5, -3.5, 'tree'], [0.5, -3.5, 'tree'], [3.5, -3.5, 'dead-tree'],
+    // Rocks along the ravine lip
+    [-4.5, -4.5, 'rock'], [-1.5, -4.5, 'rock'], [1.5, -4.5, 'rock'], [5.5, -4.5, 'rock'],
+    // Trees down the left flank, inside the visible band
+    [-1.5, 0.5, 'tree'], [-1.5, 2.5, 'dead-tree'], [-1.5, 4.5, 'tree'],
+  ],
+  // B3 river crossing: party opens at 6,5; the far band is z -5..-1 across x -6..12.
+  b3: [
+    [-2.5, -1.5, 'tree'], [0.5, -1.5, 'tree'], [3.5, -1.5, 'dead-tree'], [6.5, -1.5, 'tree'], [9.5, -1.5, 'tree'],
+    [-4.5, -2.5, 'dead-tree'], [-1.5, -2.5, 'tree'], [2.5, -2.5, 'dead-tree'], [5.5, -2.5, 'tree'], [8.5, -2.5, 'tree'], [11.5, -2.5, 'dead-tree'],
+    [-5.5, -3.5, 'tree'], [-2.5, -3.5, 'dead-tree'], [1.5, -3.5, 'tree'], [4.5, -3.5, 'dead-tree'], [7.5, -3.5, 'tree'], [10.5, -3.5, 'tree'],
+    // Rocks in the ford
+    [-3.5, -4.5, 'rock'], [0.5, -4.5, 'rock'], [5.5, -4.5, 'rock'], [9.5, -4.5, 'rock'],
+    // Fences along the near bank
+    [-2.5, 0.5, 'fence'], [-2.5, 2.5, 'fence'], [-2.5, 4.5, 'fence'], [-2.5, 6.5, 'fence'],
+    // Trees down the left flank
+    [-1.5, 8.5, 'tree'], [-1.5, 10.5, 'dead-tree'],
+  ],
+  // B4 ruined chapel at night: party opens at 7,12, so the far band is z 0..11 at x -9..-1.
+  b4: [
+    [-2.5, 0.5, 'pillar'], [-2.5, 2.5, 'pillar'], [-2.5, 4.5, 'pillar'], [-2.5, 6.5, 'pillar'],
+    [-4.5, 1.5, 'dead-tree'], [-4.5, 5.5, 'dead-tree'], [-4.5, 8.5, 'dead-tree'],
+    [-5.5, 3.5, 'tree'], [-5.5, 6.5, 'tree'], [-6.5, 9.5, 'dead-tree'],
+    // Torches line the nave
+    [-2.5, 9.5, 'torch'], [-2.5, 10.5, 'torch'], [-2.5, 8.5, 'torch'], [-2.5, 7.5, 'torch'],
+    // Rubble and rock
+    [-3.5, 10.5, 'rock'], [-6.5, 11.5, 'rock'], [-4.5, 12.5, 'rock'], [-7.5, 12.5, 'rock'],
+    // Crates by the chapel wall
+    [-3.5, 13.5, 'crate'], [-5.5, 13.5, 'crate'],
+  ],
+  // B5 burning gate: party opens at 7,12; far band z 0..15 at x -10..-1.
+  b5: [
+    [-2.5, 0.5, 'pillar'], [-2.5, 3.5, 'pillar'], [-2.5, 6.5, 'pillar'], [-2.5, 9.5, 'pillar'],
+    [-4.5, 1.5, 'dead-tree'], [-4.5, 5.5, 'dead-tree'], [-4.5, 8.5, 'dead-tree'], [-4.5, 11.5, 'dead-tree'],
+    [-5.5, 3.5, 'tree'], [-5.5, 7.5, 'dead-tree'], [-6.5, 10.5, 'tree'],
+    // Torches either side of the gate
+    [-2.5, 12.5, 'torch'], [-2.5, 13.5, 'torch'], [-2.5, 11.5, 'torch'], [-2.5, 10.5, 'torch'],
+    // Ember-lit rocks and crates
+    [-3.5, 14.5, 'rock'], [-6.5, 13.5, 'rock'], [-4.5, 15.5, 'rock'], [-7.5, 14.5, 'rock'],
+    [-3.5, 16.5, 'crate'], [-5.5, 16.5, 'crate'],
+  ],
 };
 
 function groundPlane(map, scene) {
@@ -51,7 +96,9 @@ export function buildScenery(map, scene) {
 
 function groundY(map, x, z) {
   const [w, h] = map.size;
-  const gx = Math.min(w - 1, Math.max(0, Math.floor(x)));
-  const gz = Math.min(h - 1, Math.max(0, Math.floor(z)));
-  return map.heights[gz][gx] || 0;
+  // Off-board cells have no tile, so they rest on the ground plane, not on the clamped edge
+  // tile's height (clamping lifted scenery a whole unit above the grass).
+  const fx = Math.floor(x), fz = Math.floor(z);
+  if (fx < 0 || fz < 0 || fx > w - 1 || fz > h - 1) return 0;
+  return map.heights[fz][fx] || 0;
 }

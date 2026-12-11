@@ -324,8 +324,13 @@ export function command(b, action) {
     if (unit.turn.acted) return { ok: false, reason: 'already acted' };
     const item = action.item;
     if (!item) return { ok: false, reason: 'unknown item' };
-    if (!action.target) return { ok: false, reason: 'no target' };
-    const results = resolve(b, unit, { kind: 'item', item, target: action.target });
+    const target = action.target;
+    if (!target || target.team !== unit.team) return { ok: false, reason: 'invalid target' };
+    const self = target === unit;
+    if (target.hp <= 0 && !self && !item.reviveHpPct) return { ok: false, reason: 'invalid target' };
+    const dist = Math.abs(unit.x - target.x) + Math.abs(unit.y - target.y);
+    if (dist > 0 && (dist < (item.rngMin ?? 1) || dist > (item.rngMax ?? 6))) return { ok: false, reason: 'out of range' };
+    const results = resolve(b, unit, { kind: 'item', item, target });
     processResults(b, unit, results);
     endTurn(unit, { moved: unit.turn.moved, acted: unit.turn.acted });
     b.active = null;
