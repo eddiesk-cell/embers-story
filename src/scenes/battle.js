@@ -645,6 +645,8 @@ export function create(ctx) {
         }
       }
 
+      if (b.phase !== 'playing' && !battleEnded) endBattle();
+
       // open the player menu when a player unit becomes active (not during dialogue)
       if (!dialogueDispose && !autoplay && b.waiting && b.active && (b.active.team || b.active.side) === 'player' && menuOpenFor !== b.active.id) {
         clearHighlights();
