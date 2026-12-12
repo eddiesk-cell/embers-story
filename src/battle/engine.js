@@ -4,7 +4,7 @@ import { emit } from '../core/events.js';
 import { fromMember, fromEnemy } from './units.js';
 import { makeGrid } from './grid.js';
 import { tick, endTurn } from './ct.js';
-import { canMove, resolve } from './actions.js';
+import { canMove, resolve, checkKO } from './actions.js';
 import { chooseAction } from './ai.js';
 import { tickStatuses } from './status.js';
 
@@ -81,6 +81,8 @@ export function battleUpdate(b, dt) {
     if (u.team === 'player') {
       u.turn = { moved: false, acted: false };
       tickStatuses(u);
+      statusKO(b, u);
+      if (u.ko) continue; // fell on its own turn — the engine moves on
       b.waiting = true;
       checkCountdown(b);
       return;
@@ -91,9 +93,15 @@ export function battleUpdate(b, dt) {
   }
 }
 
+function statusKO(b, u) {
+  if (u.hp <= 0 && !u.ko) { checkKO(u, b.turnCount); emit('unit:ko', { unitId: u.id }); }
+}
+
 function runEnemyTurn(b, enemy) {
   enemy.turn = { moved: false, acted: false };
   tickStatuses(enemy);
+  statusKO(b, enemy);
+  if (enemy.ko) { checkVictory(b); return; } // fell on its own turn — it loses it
   for (let i = 0; i < 2; i++) {
     const action = chooseAction(b, enemy);
     if (!action) break;

@@ -20,7 +20,7 @@ export function canAct(b, unit, target, ability) {
 }
 
 // GDD §6 KO: 0 HP = Down with 3-turn countdown, never removed here.
-function checkKO(u, koTurn) {
+export function checkKO(u, koTurn) {
   if (u.hp <= 0 && !u.ko) { u.ko = true; u.koCountdown = 3; u.koTurn = koTurn; }
 }
 
